@@ -39,6 +39,15 @@ Five new hooks promoting the highest-impact methodology rules from documentation
 **Registry and full report** — `lib/frozen_copies.py` (`COPIES`); `python3 .claude/hooks/lib/frozen_copies.py [--strict]`.
 **Tests** — `tests/test_frozen_copies.py` (18 cases, 11 on a real temporary repo). Speaks once per new state of Kata (last HEAD judged kept in `.claude/state/`), on any git command — commit, merge, pull, `git -C` from another project —, reads the committed content, not the disk.
 
+### Deadline on commands that can hang — `guards/pre-bash-secret-mask.py` + `lib/bounded_run.py` (added 2026-11-29)
+
+**Why** — about 55 `wsl.exe` and their pipe ends (grep, head, the secret filter) alive for days: WSL was stuck, a tool timeout moves a command to the background instead of killing it, and the Windows Bash tool has no kill-on-close job (anthropics/claude-code#62659).
+**Action** — the same rewrite that masks secrets also runs the command under a supervisor that takes the WHOLE tree down (Windows Job Object, process group elsewhere) and exits 124 with a `[LIMITE]` line. A command running `wsl`, or a masked command, gets ONE cap of 2 h: above any tool timeout, so a long deploy is never cut. `wsl` from the PowerShell tool: refused.
+**Escape** — `# SANS-LIMITE: <reason>`.
+**Side effects** — a bounded command runs in a child shell: a `cd` in it does not carry to the next call, and the tool shell's functions and aliases are not there.
+**Limits** — only commands the hook sees (Bash tool, plus the PowerShell refusal). Not bounded: a script that itself calls `wsl`; `wsl ... &` or `nohup wsl` inside a command that returns (what it leaves running survives); a hang of a program that is neither `wsl` nor masked; PowerShell `bash -c`, `iex`, a variable holding `wsl`, or `wsl` inside `"$( )"`. A background server or `logs -f` started through `wsl` (or masked) is stopped at 2 h too. No sweep kills processes already alive: a blind kill could take another session's work.
+**Tests** — `tests/test_bounded_run.py` (fake `wsl` that never returns, real bash).
+
 ### D2 — `guards/pre-deploy-vault-check.py` (PreToolUse Bash, BLOCK)
 
 **Trigger** — Bash command matching a deploy verb (`docker compose up`, `systemctl restart`, `deploy.sh`, `vercel --prod`, `fly deploy`, `kubectl apply`, `helm upgrade`, `ssh ... docker|systemctl`, etc.).

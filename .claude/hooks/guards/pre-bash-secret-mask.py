@@ -14,9 +14,13 @@ command actually runs instead of the original). So the mask has to be baked
 into the COMMAND before it runs, by piping its combined output through the
 shared masker (lib/secret_mask.py).
 
-RECOVERY PRINCIPLE: this hook never blocks. It masks, it does not forbid —
+RECOVERY PRINCIPLE: on Bash this hook never blocks. It masks, it does not forbid —
 the sortie is already produced when a hook could see it; blocking protects
 nothing and breaks the work (brief §3).
+
+Deadline (2026-11-29): the same rewrite also bounds commands that run `wsl` and
+masked commands (lib/bounded_wrap.py), so a stuck pipe cannot live for days.
+`wsl` run from the PowerShell tool is refused: no bounded rewrite exists there.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+import bounded_wrap  # noqa: E402
 import common  # noqa: E402
 
 _FILTER_MARKER = "secret_mask.py"
@@ -151,23 +156,36 @@ def wrap_command(command: str) -> str:
         return command  # already wrapped, do not nest
     return (
         f"{_WRAPPED_PREFIX}"
-        f"( {command} ) 2>&1 | "
+        # The newline: a trailing comment or heredoc delimiter in `command`
+        # would otherwise swallow the closing parenthesis and the filter.
+        f"( {command}\n) 2>&1 | "
         f'python3 "{_FILTER_ABS_PATH}" --filter; '
         f"exit ${{PIPESTATUS[0]}}"
     )
 
 
 def build_decision(data: dict) -> dict | None:
+    """One rewrite for both needs: two hooks returning `updatedInput` would
+    overwrite each other. `updatedInput` REPLACES the whole tool input, so the
+    other fields (timeout, run_in_background...) are carried over."""
     command = common.get_command(data)
-    if not command or not is_suspicious(command):
+    if not command or bounded_wrap.is_wrapped(command):
         return None
+    tool_input = common.get_tool_input(data)
+    masked = is_suspicious(command)
+    limit = bounded_wrap.limit_for(command, masked)
+    if not masked and limit is None:
+        return None
+    rewritten = wrap_command(command) if masked else command
+    if limit is not None:
+        rewritten = bounded_wrap.wrap(rewritten, limit)
     output = {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
-            "updatedInput": {"command": wrap_command(command)},
+            "updatedInput": {**tool_input, "command": rewritten},
         }
     }
-    if has_own_redirection(command):
+    if masked and has_own_redirection(command):
         # Wrapping still runs (harmless), but it cannot mask what this
         # command already redirects to a file — say so instead of implying
         # protection that cannot exist here.
@@ -181,8 +199,24 @@ def build_decision(data: dict) -> dict | None:
     return output
 
 
+_POWERSHELL_REFUSAL = (
+    "BLOCKED: wsl depuis PowerShell n'a aucune limite : s'il se bloque, ses processus restent des jours.\n"
+    "RECOVERY: lance-le avec l'outil Bash (la limite y est posee automatiquement), ou ajoute "
+    "`# SANS-LIMITE: <raison>`."
+)
+
+
+def check_powershell(data: dict) -> None:
+    command = common.get_command(data)
+    if bounded_wrap.powershell_runs_wsl(command) and not bounded_wrap.opted_out(command):
+        common.block(_POWERSHELL_REFUSAL)
+
+
 def main() -> None:
     _, data = common.read_hook_input()
+    if data.get("tool_name") == "PowerShell":
+        check_powershell(data)
+        sys.exit(0)  # the Bash rewrite means nothing in PowerShell
     decision = build_decision(data)
     if decision is not None:
         print(__import__("json").dumps(decision))

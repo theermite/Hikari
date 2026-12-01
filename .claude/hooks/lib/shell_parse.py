@@ -32,6 +32,10 @@ import shlex
 
 SEPARATORS = {"&&", "||", ";", "|", "|&", "&"}
 
+# A command rewritten by lib/bounded_wrap.py travels inside a heredoc. Its body
+# IS the command: read as data, later guards (deploy facts) would go blind.
+_BOUNDED = re.compile(r"\A# __bounded_run__\n[^\n]* <<'(__KATA_BOUNDED_+)'\n(.*)\n\1\s*\Z", re.DOTALL)
+
 # A heredoc delimiter always carries a letter (EOF, PY, SQL). Requiring one keeps
 # an arithmetic shift — `$((5 << 2))` — from being read as a heredoc.
 _HEREDOC_OPENERS = ("<<", "<<-")
@@ -267,6 +271,9 @@ def simple_commands(command: str, _depth: int = 0) -> list[list[str]]:
     lines = _join_continuations(command).splitlines()
     segments: list[list[str]] = []
     i = 0
+    bounded = _BOUNDED.match(command or "") if _depth == 0 else None
+    if bounded:  # read the body AS WELL, never instead: a forged header must hide nothing
+        segments.extend(simple_commands(bounded.group(2), _depth + 1))
 
     while i < len(lines):
         line_tokens, i = _tokenize_logical_line(lines, i)

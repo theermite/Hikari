@@ -119,10 +119,100 @@ def launches(root: Path) -> dict[str, list[datetime]]:
     return found
 
 
+AGENT_TOOLS = {"Agent", "Task"}   # the harness named the delegation tool Task, then Agent
+_LINE_ERRORS = (ValueError, TypeError, KeyError, AttributeError, RecursionError)   # RecursionError: a nested trap line
 
-def missing_experts(root: Path, commit_time: int, wanted: set[str], registry: dict | None = None) -> list[str]:
-    """The experts in `wanted` with no launch since a little before the commit was made."""
+
+def _parts(event: dict, kind: str) -> list[dict]:
+    """The content parts of type `kind` in this line's message, read from the structure, never from the raw text."""
+    message = event.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    return [p for p in content if isinstance(p, dict) and p.get("type") == kind] if isinstance(content, list) else []
+
+
+def _agent_calls(event: dict) -> list[tuple[str, str]]:
+    """(tool_use id, subagent_type) of each Agent call this line OPENS: an assistant tool_use, never a quote."""
+    if event.get("type") != "assistant":
+        return []
+    return [(str(p.get("id") or ""), str(p["input"]["subagent_type"])) for p in _parts(event, "tool_use")
+            if p.get("name") in AGENT_TOOLS and isinstance(p.get("input"), dict) and p["input"].get("subagent_type")]
+
+
+def _answered(event: dict) -> set[str]:
+    """The tool_use ids this line answers WITHOUT error. A refused call (auto-mode classifier, a guard, an
+    interruption) is still written in the transcript: only its answer says the agent really started."""
+    if event.get("type") != "user":
+        return set()
+    return {str(p.get("tool_use_id")) for p in _parts(event, "tool_result") if p.get("tool_use_id") and not p.get("is_error")}
+
+
+def _read_line(line: str) -> dict | None:
+    if '"subagent_type"' not in line and '"tool_result"' not in line:   # cheap pre-filter; the structure decides
+        return None
+    try:
+        event = json.loads(line)
+    except _LINE_ERRORS:
+        return None
+    return event if isinstance(event, dict) else None
+
+
+def _when(event: dict) -> datetime | None:
+    try:
+        when = datetime.fromisoformat(str(event.get("timestamp", "")).replace("Z", "+00:00"))
+    except _LINE_ERRORS:
+        return None
+    return when if when.tzinfo is not None else None
+
+
+def session_launches(transcript: str | Path | None) -> dict[str, list[datetime]]:
+    """Launch times per agent key, read from the session's own transcript (hook input `transcript_path`).
+
+    Why (Shizen, 2026-11-30 and 12-01): the tracking hook writes its journal in the repository of the SESSION, while
+    the push may ship ANOTHER repository (`git -C ../Shinkofa-Backend push`): the expert really ran and stayed
+    invisible. Second return of the family « the evidence is looked for in a guessed folder » (the first: a separate
+    worktree, Kobo 2026-11-12). The transcript is held by the harness wherever the session works, so no folder is
+    guessed. A call counts once its answer came back without error. Read line by line (transcripts reach tens of MB).
+    Unreadable transcript or line → nothing found there; the journals still count.
+    """
+    calls: dict[str, tuple[str, datetime]] = {}
+    answered: set[str] = set()
+    if not transcript:
+        return {}
+    try:
+        with open(transcript, encoding="utf-8", errors="replace") as stream:
+            for line in stream:
+                _take(_read_line(line), calls, answered)
+    except OSError:
+        pass   # an absent or unreadable transcript proves nothing: the journals still decide
+    found: dict[str, list[datetime]] = {}
+    for ident, (agent, when) in calls.items():
+        if ident in answered:
+            found.setdefault(agent_key(agent), []).append(when)
+    return found
+
+
+def _take(event: dict | None, calls: dict[str, tuple[str, datetime]], answered: set[str]) -> None:
+    if event is None:
+        return
+    try:
+        launched, done = _agent_calls(event), _answered(event)
+    except _LINE_ERRORS:
+        return
+    when = _when(event) if launched else None
+    for ident, agent in launched:
+        if ident and when is not None:
+            calls[ident] = (agent, when)
+    answered.update(done)
+
+
+def missing_experts(root: Path, commit_time: int, wanted: set[str], registry: dict | None = None,
+                    session: dict[str, list[datetime]] | None = None) -> list[str]:
+    """The experts in `wanted` with no launch since a little before the commit was made.
+
+    A launch counts from the repository's journals or from `session` (the pushing session's own transcript)."""
     reg = registry or load_registry()
     since = datetime.fromtimestamp(commit_time).astimezone() - timedelta(minutes=reg["fenetre_avant_commit_minutes"])
     seen = launches(root)
+    for key, times in (session or {}).items():
+        seen.setdefault(key, []).extend(times)
     return sorted(a for a in wanted if not any(t >= since for t in seen.get(agent_key(a), [])))

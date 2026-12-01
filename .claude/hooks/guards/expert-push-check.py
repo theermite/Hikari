@@ -9,7 +9,13 @@ Le seul agent appelé en continu est le relecteur, parce qu'un garde-fou l'EXIGE
 Pourquoi à la POUSSÉE : un commit local se corrige à bas coût ; ce qui part vers le dépôt distant engage. Le garde juge
 les commits que git dit non poussés, pas le texte d'un commit. En revanche la DÉTECTION de la poussée lit la commande :
 `command`/`env`/`(...)`/`-C`/`cd` sont lus, un alias git ou une variable (`$G push`) ne le sont pas (limite écrite).
+Le lancement se lit dans le journal du dépôt poussé (et du dépôt principal d'un `worktree`) ET dans la transcription de la
+séance qui pousse : une séance Shizen qui pousse Shinkofa-Backend écrit son journal chez Shizen (2026-11-30, 12-01).
+Dans la transcription, un appel à l'expert ne compte que si sa réponse est revenue sans erreur (un appel refusé reste écrit).
+Un lancement de la séance couvre tous les dépôts qu'elle pousse dans la fenêtre (même preuve faible que ci-dessous).
 Limites écrites aussi : un expert lancé pour autre chose dans les 120 min avant le commit compte (preuve faible, assumée) ;
+le garde voit un LANCEMENT, jamais le verdict de l'expert (son avis favorable ou non reste à lire par la séance) ;
+un expert lancé par une AUTRE séance d'un autre dépôt reste invisible (ni son journal ni sa transcription ne sont lus) ;
 la dispense est lue dans un commentaire de la commande, jamais dans un texte entre guillemets.
 
 Seules les classes Critique et Sensible bloquent (paiement, migration, authentification, Rust `unsafe`) : un garde-fou qui
@@ -25,8 +31,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
-from agent_wiring import commit_diff, commit_files, experts_for, load_registry, missing_experts, unpushed_commits  # noqa: E402
-from common import block, find_repo_root, get_command, pass_through, read_hook_input  # noqa: E402
+from agent_wiring import (commit_diff, commit_files, experts_for, load_registry, missing_experts, session_launches,  # noqa: E402
+                          unpushed_commits)
+from common import block, get_command, pass_through, read_hook_input  # noqa: E402
 from shell_parse import simple_commands  # noqa: E402
 
 _ESCAPE = re.compile(r"(?:^|\s)#\s*EXPERT-OK:\s*(?P<motif>[a-z-]+)\b", re.IGNORECASE)
@@ -132,13 +139,16 @@ def _repository_of(folder: Path) -> Path | None:
     return None
 
 
-def judge(command: str, cwd: Path) -> str | None:
-    """The refusal text for the pushes this command runs, in the repositories they run from, or None."""
+def judge(command: str, cwd: Path, transcript: str | None = None) -> str | None:
+    """The refusal text for the pushes this command runs, in the repositories they run from, or None.
+
+    A launch counts from the pushed repository's journals or from this session's own transcript (`transcript`)."""
     folders = pushed_folders(command, cwd)
     registry = load_registry() if folders else {}
     if not folders or _excused(command, registry):
         return None
-    owed = [item for root in _roots(folders) for item in _owed_in(root, registry)]
+    session = session_launches(transcript)
+    owed = [item for root in _roots(folders) for item in _owed_in(root, registry, session)]
     return _refusal(owed, registry) if owed else None
 
 
@@ -148,12 +158,12 @@ def _roots(folders: list[Path]) -> list[Path]:
     return sorted(root for root in found if root)
 
 
-def _owed_in(root: Path, registry: dict) -> list[tuple[str, list[str]]]:
+def _owed_in(root: Path, registry: dict, session: dict | None = None) -> list[tuple[str, list[str]]]:
     """(sha, experts still to launch) for each unpushed commit of `root` that the registry gates."""
     owed = []
     for sha, when in unpushed_commits(root):
         wanted = experts_for(commit_files(root, sha), commit_diff(root, sha), registry)
-        absent = missing_experts(root, when, wanted, registry) if wanted else []
+        absent = missing_experts(root, when, wanted, registry, session) if wanted else []
         if absent:
             owed.append((sha, absent))
     return owed
@@ -165,7 +175,7 @@ def main() -> None:
     if not command or "push" not in command:
         pass_through()
     try:
-        refusal = judge(command, Path(data.get("cwd") or Path.cwd()))
+        refusal = judge(command, Path(data.get("cwd") or Path.cwd()), data.get("transcript_path"))
     except Exception as error:  # noqa: BLE001 — a failure of the guard itself never blocks a push
         print(f"[DEBUG][expert-push-check] {type(error).__name__}: {error}", file=sys.stderr)
         pass_through()

@@ -293,3 +293,134 @@ def test_an_excuse_quoted_in_a_message_is_not_an_excuse(tmp_path):
     repo = _depot(tmp_path)
     _commit(repo, src__payment__hook="p = 1\n")
     assert _lancer(repo, 'git commit -m "# EXPERT-OK: docs-only" && git push').returncode == 2
+
+
+# ------------------------------------- une séance d'un autre dépôt pousse le dépôt serveur (Shizen, 2026-11-30 et 12-01)
+# Le hook de suivi écrit le lancement dans le journal du dépôt de la SÉANCE (Shizen) ; le garde ne lisait que celui
+# du dépôt POUSSÉ (Shinkofa-Backend). Deuxième retour de la famille « la preuve est cherchée dans un dossier deviné »
+# (le premier : le dossier séparé, Kobo 2026-11-12). La preuve se lit désormais aussi dans le relevé de la séance
+# elle-même, que le harnais tient quel que soit le dossier.
+
+def _utc_z(minutes: int) -> str:
+    """The harness writes UTC with a `Z` (2026-12-01T01:50:10.485Z): test that form, whatever the machine's zone."""
+    from datetime import timezone
+    return (datetime.now(timezone.utc) - timedelta(minutes=minutes)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _appel(agent: str, minutes: int, ident: str) -> str:
+    return json.dumps({"type": "assistant", "timestamp": _utc_z(minutes), "isSidechain": False, "message": {
+        "role": "assistant", "content": [{"type": "tool_use", "name": "Agent", "id": ident,
+                                           "input": {"subagent_type": agent, "description": "Refute", "prompt": "x"}}]}})
+
+
+def _reponse(ident: str, erreur: bool = False) -> str:
+    resultat = {"type": "tool_result", "tool_use_id": ident, "content": "refus" if erreur else "fait"}
+    if erreur:
+        resultat["is_error"] = True
+    return json.dumps({"type": "user", "timestamp": _utc_z(0), "message": {"role": "user", "content": [resultat]}})
+
+
+def _releve(tmp_path: Path, *lancements: tuple[str, int], cite: bool = False, refuse: bool = False,
+            sans_reponse: bool = False) -> Path:
+    """Relevé de séance (transcription) : chaque lancement est un appel à l'outil Agent (âge en minutes) suivi de
+    la réponse de l'outil. `refuse` : l'application a refusé l'appel (is_error). `sans_reponse` : aucune réponse.
+    `cite` ajoute des lignes qui CITENT un tel appel sans en être un, qui ne doivent jamais compter."""
+    lignes = []
+    for numero, (agent, minutes) in enumerate(lancements):
+        ident = f"toolu_{numero}"
+        lignes.append(_appel(agent, minutes, ident))
+        if not sans_reponse:
+            lignes.append(_reponse(ident, erreur=refuse))
+    if cite:
+        objet = {"type": "tool_use", "name": "Agent", "id": "toolu_cite", "input": {"subagent_type": "Payment Master"}}
+        texte = json.dumps(objet)
+        lignes.append(json.dumps({"type": "user", "timestamp": _utc_z(0), "message": {"role": "user", "content": texte}}))
+        lignes.append(json.dumps({"type": "assistant", "timestamp": _utc_z(0), "message": {
+            "role": "assistant", "content": [{"type": "text", "text": texte}]}}))
+        # Un vrai objet, non échappé, mais porté par un message qui n'est pas de l'assistant : seule la structure l'écarte.
+        lignes.append(json.dumps({"type": "user", "timestamp": _utc_z(0), "message": {"role": "user", "content": [objet]}}))
+        lignes.append(json.dumps({"type": "progress", "timestamp": _utc_z(0), "message": {"content": [objet]}}))
+        lignes.append(_reponse("toolu_cite"))
+    chemin = tmp_path / "releve.jsonl"
+    chemin.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    return chemin
+
+
+def _lancer_seance(seance: Path, commande: str, releve: Path | None):
+    entree = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "cwd": str(seance), "tool_input": {"command": commande}}
+    if releve is not None:
+        entree["transcript_path"] = str(releve)
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(entree), capture_output=True, text=True,
+                          cwd=str(seance))
+
+
+def _seance_et_serveur(tmp_path: Path) -> tuple[Path, Path]:
+    seance = _depot(tmp_path / "shizen")
+    serveur = _depot(tmp_path / "backend")
+    _commit(serveur, priv__repo__migrations__m1="create table x;\n")
+    _journal(seance, ("Database Master", 0))   # là où le hook de suivi l'a réellement écrit
+    return seance, serveur
+
+
+def test_an_expert_launched_by_this_session_counts_for_a_push_of_another_repository(tmp_path):
+    seance, serveur = _seance_et_serveur(tmp_path)
+    releve = _releve(tmp_path, ("Database Master", 0))
+    fait = _lancer_seance(seance, f'git -C "{serveur}" push', releve)
+    assert fait.returncode == 0, fait.stderr
+
+
+def test_a_cd_to_another_repository_also_reads_the_session_record(tmp_path):
+    seance, serveur = _seance_et_serveur(tmp_path)
+    releve = _releve(tmp_path, ("Database Master", 0))
+    assert _lancer_seance(seance, f'cd "{serveur}" && git push', releve).returncode == 0
+
+
+def test_another_repository_without_the_expert_in_the_session_record_is_still_refused(tmp_path):
+    seance, serveur = _seance_et_serveur(tmp_path)
+    releve = _releve(tmp_path, ("Cross Model Reviewer Master", 0))
+    fait = _lancer_seance(seance, f'git -C "{serveur}" push', releve)
+    assert fait.returncode == 2 and "Database Master" in fait.stderr
+
+
+def test_a_launch_long_before_the_commit_in_the_session_record_does_not_count(tmp_path):
+    seance, serveur = _seance_et_serveur(tmp_path)
+    releve = _releve(tmp_path, ("Database Master", 600))
+    assert _lancer_seance(seance, f'git -C "{serveur}" push', releve).returncode == 2
+
+
+def test_a_session_record_that_only_quotes_an_agent_call_does_not_count(tmp_path):
+    serveur = _depot(tmp_path / "backend")
+    _commit(serveur, src__payment__hook="p = 1\n")
+    releve = _releve(tmp_path, cite=True)
+    assert _lancer_seance(serveur, "git push", releve).returncode == 2
+
+
+def test_a_missing_or_broken_session_record_falls_back_to_the_journals(tmp_path):
+    seance, serveur = _seance_et_serveur(tmp_path)
+    assert _lancer_seance(seance, f'git -C "{serveur}" push', tmp_path / "absent.jsonl").returncode == 2
+    casse = tmp_path / "casse.jsonl"
+    casse.write_text("{pas du json\n\x00\n", encoding="utf-8")
+    assert _lancer_seance(seance, f'git -C "{serveur}" push', casse).returncode == 2
+    _journal(serveur, ("Database Master", 0))
+    assert _lancer_seance(seance, f'git -C "{serveur}" push', casse).returncode == 0
+
+
+def test_an_agent_call_the_application_refused_is_not_a_launch(tmp_path):
+    """Relecture indépendante du 2026-12-01 : un appel refusé (classificateur, garde, interruption) reste écrit."""
+    seance, serveur = _seance_et_serveur(tmp_path)
+    releve = _releve(tmp_path, ("Database Master", 0), refuse=True)
+    assert _lancer_seance(seance, f'git -C "{serveur}" push', releve).returncode == 2
+
+
+def test_an_agent_call_with_no_answer_yet_is_not_a_launch(tmp_path):
+    seance, serveur = _seance_et_serveur(tmp_path)
+    releve = _releve(tmp_path, ("Database Master", 0), sans_reponse=True)
+    assert _lancer_seance(seance, f'git -C "{serveur}" push', releve).returncode == 2
+
+
+def test_a_deeply_nested_line_does_not_crash_the_guard_into_letting_the_push_through(tmp_path):
+    seance, serveur = _seance_et_serveur(tmp_path)
+    releve = _releve(tmp_path, ("Cross Model Reviewer Master", 0))
+    with releve.open("a", encoding="utf-8") as flux:
+        flux.write('{"subagent_type": ' + "[" * 100000 + "]" * 100000 + "}\n")
+    assert _lancer_seance(seance, f'git -C "{serveur}" push', releve).returncode == 2

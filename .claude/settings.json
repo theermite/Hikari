@@ -52,6 +52,16 @@
         ]
       },
       {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/pre-bash-secret-mask.py",
+            "description": "Refuse wsl depuis PowerShell : aucune limite de duree possible, ses processus restaient des jours (2026-11-29)"
+          }
+        ]
+      },
+      {
         "matcher": "Read|Grep|Bash",
         "hooks": [
           {
