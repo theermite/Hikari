@@ -119,3 +119,40 @@ def test_le_garde_des_langues_garde_son_refus_sur_un_sous_agent():
     assert len(re.findall(r"(?<![\w])block\(", source)) == 1, "un seul refus dans ce garde"
     branche = source.split('data.get("hook_event_name") == "SubagentStop"')[1].split("rappel(")[0]
     assert "block(message_de_refus(erreurs))" in branche, "le refus est dans la branche SubagentStop, avant le rappel"
+
+
+# Plan d'alignement, 2026-12-08 : les gardes « langage simple » et « horloge » avaient chacun leur fichier d'état et leur
+# crochet de relecture au tour suivant, copies du rappel commun. Ils passent par lui ; leurs deux crochets sont retirés.
+_ANCIENS = {"simple-language": ("simple-language-check.py", "langage", "Reformule"),
+            "clock": ("clock-not-fatigue-check.py", "horloge", "salutations")}
+
+
+def _persister(depot: Path, garde: str, session: str):
+    code = ("import importlib.util, sys; s = importlib.util.spec_from_file_location('g', %r); m = importlib.util.module_from_spec(s); "
+            "s.loader.exec_module(m); m._persist(['phrase de 31 mots'], %r)" % (str(HOOKS / "quality" / garde), session))
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, timeout=20, cwd=depot)
+
+
+def test_langage_et_horloge_laissent_leur_rappel_par_le_rappel_commun(tmp_path):
+    depot = _depot(tmp_path)
+    for garde, nom, consigne in _ANCIENS.values():
+        r = _persister(depot, garde, "sL")
+        assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+        etat = read_state("rappel-" + nom, session_id="sL", repo_root=depot)
+        assert etat.get("pending") is True, garde
+        assert "phrase de 31 mots" in etat["message"] and consigne in etat["message"], etat
+
+
+def test_le_rappel_commun_dit_le_langage_au_tour_suivant(tmp_path):
+    depot = _depot(tmp_path)
+    _persister(depot, "simple-language-check.py", "sM")
+    r = subprocess.run([sys.executable, str(INJECT)], input=json.dumps({"session_id": "sM"}).encode(),
+                       capture_output=True, timeout=20, cwd=depot)
+    assert "phrase de 31 mots" in r.stdout.decode("utf-8", "replace")
+
+
+def test_plus_aucun_crochet_ne_relit_son_propre_fichier_de_fautes():
+    reglages = REGLAGES.read_text(encoding="utf-8")
+    for ancien in ("simple-language-inject.py", "clock-not-fatigue-inject.py"):
+        assert ancien not in reglages, ancien
+        assert not (HOOKS / "lifecycle" / ancien).exists(), ancien

@@ -18,12 +18,10 @@ not the mention of the hour.
 Code blocks (``` and `inline`) are stripped before analysis (examples in
 code must not trigger).
 
-Output: WARNING on stderr (Jay sees it) + persists to state file
-        clock-fatigue-violations-<session>.json with pending:true, so the
-        UserPromptSubmit companion (clock-not-fatigue-inject.py) re-injects
-        the violation into Takumi's NEXT context — Option A equivalent-of-
-        BLOCKING for a Stop hook (a Stop hook cannot rewrite an already
-        emitted response). Exit 0 always.
+Output: WARNING on stderr (Jay sees it) + a reminder through the shared
+        reminder (lib/rappels.py, name "horloge"), said in Takumi's NEXT
+        context by rappel-inject.py (since 2026-12-08; before, its own state
+        file and inject hook). Exit 0 always.
 
 Status: Functional BLOCKING via Option A (next-turn injection). Mirrors
         quality/simple-language-check.py.
@@ -44,7 +42,6 @@ LIB_DIR = HOOK_DIR.parent / "lib"
 sys.path.insert(0, str(LIB_DIR))
 
 from common import pass_through, read_hook_input  # noqa: E402
-from session_state import write_state  # noqa: E402
 from transcript_reader import iter_assistant_text  # noqa: E402
 
 
@@ -153,13 +150,17 @@ def _emit_warning(violations: list[str]) -> None:
 
 
 def _persist(violations: list[str], session_id: str) -> None:
-    """Persist for next-turn injection (Option A). Best-effort, never break."""
+    """Laisse un rappel pour le tour suivant, par le rappel commun (`lib/rappels.py`). Best-effort, ne casse jamais.
+
+    Jusqu'au 2026-12-08 : fichier d'état et crochet de relecture à part, copie du rappel commun, retirée."""
+    if not session_id:
+        return
+    lignes = [f"Horloge prise pour de la fatigue dans ta réponse précédente : {v}" for v in violations[:8]]
+    lignes.append("L'heure sert aux salutations seules : jamais pour refuser, différer, raccourcir ou suggérer d'arrêter. "
+                  "L'état de Jay se lit dans ses signaux explicites seuls.")
     try:
-        write_state(
-            "clock-fatigue-violations",
-            {"pending": True, "violations": violations[:20]},
-            session_id=session_id or None,
-        )
+        from rappels import garder
+        garder("horloge", "\n  ".join(lignes), session_id=session_id)
     except Exception:
         pass
 

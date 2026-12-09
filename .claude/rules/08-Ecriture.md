@@ -98,6 +98,13 @@ Aucun procédé manipulatoire : ni urgence feinte, ni culpabilisation, ni prix b
 désabonnement compliqué. Chaque donnée demandée dit ce qu'elle change pour la personne. La suppression
 se fait en deux clics, l'export est offert.
 
+**Le libre arbitre** (Jay 2026-10-18, tranché le 2026-12-08) : on ne décide jamais à la place de la
+personne. L'adaptation **propose**, la personne **dispose** : chaque adaptation se règle, se réduit, se
+coupe ou revient à la proposition ; ce qu'un profil ne montre pas reste accessible. Les seules gardes
+légitimes protègent cette liberté : rien n'agit sans son geste, tout se retire, le droit des autres est
+respecté. Test avant de poser une limite : « est-ce que je la protège d'une action qu'elle n'a pas
+voulue, ou est-ce que je l'empêche de faire ce qu'elle veut ? » Seul le premier cas justifie une garde.
+
 Ce n'est pas une contrainte de conformité : c'est la raison d'être du projet.
 
 ## 7. Ce qu'on garde en tête en écrivant

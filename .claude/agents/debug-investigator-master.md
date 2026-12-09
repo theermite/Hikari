@@ -375,9 +375,7 @@ A bug that escaped tests may indicate **test quality issues**, not just code iss
 
 | Agent | Handoff |
 |-------|---------|
-| Incident Response Master | If bug = service down, hand off infrastructure triage |
 | Test Auditor Master | After fix, recommend audit if test quality issues found |
-| Rebuild Arbiter Master | If 3+ sessions on same module, hand off rebuild evaluation |
 | Cross Model Reviewer Master | For critical path fixes, recommend Layer 3 review |
 | Security Master | If bug has security implications, co-investigate |
 | Database Master | If bug touches schema or query perf, co-investigate |

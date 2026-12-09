@@ -16,7 +16,7 @@ Execute these steps IN ORDER. No skipping. Atomic commits throughout.
 
 1. **RESEARCH**: **3-Layer check**: Before coding, verify this feature serves L3 (Shinkofa vision) and L2 (visibility). Consult SKB for domain alignment. Search SKB + web. Verify stack is current. Check CDC + PET alignment. Classify the feature's risk level (Critical/Sensitive/Standard/Tooling) per `.claude/rules/03-Qualite.md` Risk Classification — this determines coverage requirements for TDG. **Simplified FMEA** (Gate 1 enrichment): identify 3 most probable failure modes for the feature. **CRITICAL**: Verify ALL technology versions via web (npm/pypi). Training data is months stale. Never assume a version exists or doesn't exist without web confirmation. **Output the [VEILLE] marker** per `.claude/rules/02-Parcours.md` Veille/SKB Evidence Protocol.
 
-   > 🧭 **Agents convoqués** : **Veille Master** (versions vérifiées en source) · **SKB Knowledge Master** (base consultée avant le web)
+   > 🧭 **Agents convoqués** : **Veille Master** (versions vérifiées en source) — la base de savoir (Eichi) se lit directement avant le web
 2. **CDC CHECK + PET BRICK**: Gate 2 — `docs/CDC.md` exists and the feature is in §3 (Features) of CDC, Shinzo project notes consulted (step 3 session-start), SKB searched. **Add a brick entry in `docs/PET.md` §6 (Roadmap)** with an ID (B-XXX), CDC ref (F-XXX), and coverage target (from CDC §7). **Impact analysis** (Gate 2 enrichment): what breaks if this feature goes wrong? What other modules depend on this? — documented in PET §7 (Détail par brick).
 3. **NON-TECH PREPARE**: UX, Brand, Accessibility agents review BEFORE code starts. Decisions documented.
 
@@ -31,7 +31,7 @@ Execute these steps IN ORDER. No skipping. Atomic commits throughout.
    > 🧭 **Agents convoqués** : **Security Master** — il pense en attaquant, il prouve en auditeur
 8. **I18N**: FR/EN/ES translations from start.
 
-   > 🧭 **Agents convoqués** : **I18n Master** — FR source, EN et ES de première classe
+   > 🧭 **Agents convoqués** : **Frontend Master** (traduction reprise le 2026-12-09) — FR source, EN et ES de première classe
 9. **VISIBILITY**: SEO meta, structured data, GEO-friendly content (if public-facing).
 10. **TESTS**: All tests pass (unit + integration + e2e + anti-regression). Verify **5 test reliability metrics**: empty tests (0), trivial tests (<10%), mock:assert ratio (<3:1), type coverage (100% new code), line coverage per risk level. **MC/DC** for complex conditions on critical paths.
 
@@ -47,19 +47,11 @@ aucune commande ne peut le prevoir, seul le fichier touche le sait.
 
 | Ce que tu touches | Expert convoque |
 |---|---|
-| `.ex` · `.exs` · `mix.exs` | **Elixir Phoenix Master** |
-| `.rs` · `Cargo.toml` | **Rust Systems Master** |
-| `.tsx` · `.jsx` · composants d interface | **Frontend Master** |
-| routes et controleurs serveur, schemas d API | **Backend API Master** |
+| `.ex` · `.exs` · `mix.exs` · routes et controleurs serveur, schemas d API | **Backend API Master** |
+| `.tsx` · `.jsx` · composants d interface · ecrans mobiles, PWA · traductions · configuration de construction | **Frontend Master** |
 | migrations, schemas, requetes SQL / Ecto | **Database Master** |
-| `Dockerfile` · `compose` · `nginx` · config VPS | **Infrastructure Master** |
-| ecrans mobiles, PWA, manifeste | **Mobile Master** |
-| manifestes de dependances et verrous | **Dependency Master** |
-| `.github/workflows/*.yml` | **GitHub CI Master** |
-| Stripe, routes de paiement, webhooks de paiement | **Payment Master** |
-| `tauri.conf.json` · Electron · empaquetage bureau | **Desktop App Master** |
-| OBS · WebRTC · encodage · overlays | **Video Streaming Master** |
-| pipelines RAG · Ollama · embeddings | intelligence artificielle et RAG |
+| Stripe, paiement · bloc `unsafe` Rust · authentification · manifestes de dependances (failles, licences) | **Security Master** |
+| `Dockerfile` · `compose` · `nginx` · CI · bureau · video · RAG | Takumi lui-meme (parc reduit le 2026-12-09 : fiches archivees dans `.claude/agents-archive/`, a relire quand le sujet est central) |
 
 **Convoquer n est pas obligatoire a chaque fichier** — une correction d une ligne dans un
 fichier Elixir n appelle pas l expert Elixir. Le declencheur est la DECISION : nouvelle

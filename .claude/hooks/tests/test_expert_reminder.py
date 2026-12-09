@@ -47,8 +47,8 @@ def test_a_tsx_file_reminds_the_interface_experts():
     assert {"Frontend Master", "Accessibility Master", "UX Design Master"} <= agents
 
 
-def test_an_elixir_file_reminds_the_elixir_expert():
-    assert {a for a, _ in agent_wiring.reminders_for("lib/app/accounts.ex")} == {"Elixir Phoenix Master"}
+def test_an_elixir_file_reminds_the_backend_expert():
+    assert {a for a, _ in agent_wiring.reminders_for("lib/app/accounts.ex")} == {"Backend API Master"}
 
 
 def test_a_test_file_reminds_nobody():
@@ -65,9 +65,9 @@ def test_a_blocking_only_path_is_not_a_reminder():
 def test_editing_an_elixir_file_adds_a_reminder_and_a_trace(tmp_path):
     repo = _depot(tmp_path)
     fait = _lancer(repo, "lib/app/accounts.ex")
-    assert fait.returncode == 0 and "Elixir Phoenix Master" in _contexte(fait)
+    assert fait.returncode == 0 and "Backend API Master" in _contexte(fait)
     trace = _rappels(repo)
-    assert [t["agent"] for t in trace] == ["Elixir Phoenix Master"] and trace[0]["file"].endswith("accounts.ex")
+    assert [t["agent"] for t in trace] == ["Backend API Master"] and trace[0]["file"].endswith("accounts.ex")
 
 
 def test_the_reminder_comes_once_per_session_and_agent(tmp_path):
@@ -109,7 +109,7 @@ def test_the_message_never_blocks_and_names_the_way_to_launch(tmp_path):
 def test_a_parent_folder_named_tests_does_not_silence_the_repository(tmp_path):
     """Le chemin absolu contenait `/tests/` : le dépôt entier était pris pour un test et ne rappelait plus rien."""
     repo = _depot(tmp_path / "tests" / "app")
-    assert "Elixir Phoenix Master" in _contexte(_lancer(repo, "lib/a.ex"))
+    assert "Backend API Master" in _contexte(_lancer(repo, "lib/a.ex"))
 
 
 def test_a_parent_folder_named_streaming_does_not_remind_for_every_file(tmp_path):
@@ -133,5 +133,5 @@ def test_a_file_of_another_repository_is_judged_by_its_own_relative_path(tmp_pat
     entree = json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Edit", "session_id": "s1", "cwd": str(ici),
                          "tool_input": {"file_path": str(autre / "lib" / "a.ex")}})
     fait = subprocess.run([sys.executable, str(HOOK)], input=entree, capture_output=True, text=True, cwd=str(ici))
-    assert "Elixir Phoenix Master" in _contexte(fait)
+    assert "Backend API Master" in _contexte(fait)
     assert len(_rappels(autre)) == 1 and _rappels(ici) == []

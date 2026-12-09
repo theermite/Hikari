@@ -25,7 +25,7 @@ LOGS FIRST. Always. No exceptions. No hypothesizing before reading logs.
 
 ## Level 2: Expanded (if L1 fails)
 
-> 🧭 **Agents convoqués** : **Debug Investigator Master** · **SKB Knowledge Master** — le journal d'abord, la base avant le web.
+> 🧭 **Agents convoqués** : **Debug Investigator Master** — le journal d'abord, la base de savoir (Eichi, lue directement) avant le web.
 
 
 1. Search SKB (Shinkofa Knowledge Base) for known patterns.
@@ -46,19 +46,11 @@ aucune commande ne peut le prevoir, seul le fichier touche le sait.
 
 | Ce que tu touches | Expert convoque |
 |---|---|
-| `.ex` · `.exs` · `mix.exs` | **Elixir Phoenix Master** |
-| `.rs` · `Cargo.toml` | **Rust Systems Master** |
-| `.tsx` · `.jsx` · composants d interface | **Frontend Master** |
-| routes et controleurs serveur, schemas d API | **Backend API Master** |
+| `.ex` · `.exs` · `mix.exs` · routes et controleurs serveur, schemas d API | **Backend API Master** |
+| `.tsx` · `.jsx` · composants d interface · ecrans mobiles, PWA · traductions · configuration de construction | **Frontend Master** |
 | migrations, schemas, requetes SQL / Ecto | **Database Master** |
-| `Dockerfile` · `compose` · `nginx` · config VPS | **Infrastructure Master** |
-| ecrans mobiles, PWA, manifeste | **Mobile Master** |
-| manifestes de dependances et verrous | **Dependency Master** |
-| `.github/workflows/*.yml` | **GitHub CI Master** |
-| Stripe, routes de paiement, webhooks de paiement | **Payment Master** |
-| `tauri.conf.json` · Electron · empaquetage bureau | **Desktop App Master** |
-| OBS · WebRTC · encodage · overlays | **Video Streaming Master** |
-| pipelines RAG · Ollama · embeddings | intelligence artificielle et RAG |
+| Stripe, paiement · bloc `unsafe` Rust · authentification · manifestes de dependances (failles, licences) | **Security Master** |
+| `Dockerfile` · `compose` · `nginx` · CI · bureau · video · RAG | Takumi lui-meme (parc reduit le 2026-12-09 : fiches archivees dans `.claude/agents-archive/`, a relire quand le sujet est central) |
 
 **Convoquer n est pas obligatoire a chaque fichier** — une correction d une ligne dans un
 fichier Elixir n appelle pas l expert Elixir. Le declencheur est la DECISION : nouvelle

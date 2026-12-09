@@ -27,7 +27,7 @@ what the other steps already find, never to add a new blocking check.
    > 🧭 **Agents convoqués** : **Security Master** — OWASP, secrets, en-tetes, chaine d approvisionnement
 6. **PERFORMANCE**: Core Web Vitals targets. Verify current Google thresholds via web (they evolve).
 
-   > 🧭 **Agents convoqués** : **Performance Master** — les seuils sont declares bloquants, quelqu un doit les tenir
+   > 🧭 **Agents convoqués** : **Frontend Master** (performance reprise le 2026-12-09) — les seuils sont declares bloquants, quelqu un doit les tenir
 7. **ACCESSIBILITY**: axe-core, WCAG compliance. Verify current WCAG version and criteria via web.
 
    > 🧭 **Agents convoqués** : **Accessibility Master** — WCAG est le plancher, pas le plafond
@@ -54,7 +54,7 @@ When invoked with `--visibility`, run an extended visibility-specific audit:
 | **Content Freshness** | Last update date? Content < 3 months old? Active blog/articles? |
 | **Cross-Platform** | Links to all active platforms? Solo.to linked? Social proof visible? |
 | **Auto-Pipeline** | Is content auto-distributed to LinkedIn/Discord/Telegram/Dev.to/etc.? Video pipeline active? |
-| **Mobile** | **Mobile Master** |
+| **Mobile** | **Frontend Master** (mobile repris le 2026-12-09) |
 
 Output: scored checklist + prioritized action plan for magnetic visibility improvements.
 

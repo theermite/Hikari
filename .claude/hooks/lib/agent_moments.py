@@ -73,8 +73,6 @@ def _ids_owed(code: list[str], tests: list[str], kind: str | None, fixed_before:
         ids.append("commit-gros")
     if code and tests:
         ids.append("commit-tests")
-    if code and kind == "refactor":
-        ids.append("commit-refactor")
     if kind in ("fix", "hotfix") and fixed_before & set(code):
         ids.append("correctif-repete")
     return ids

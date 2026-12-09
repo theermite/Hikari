@@ -45,7 +45,7 @@ If ANY pre-flight fails → STOP. Do not proceed. Fix the issue first.
 
 2. **VEILLE**: Verify no breaking changes in dependencies. **CRITICAL**: Before building, verify dependency versions are real and current via web. A phantom version in package.json = failed build = failed deploy. If deploying RAG-powered features: verify `/pre-rag-audit` result is < 30 days old (check `docs/Pre-RAG-Audit-*.md`). If absent or stale → run `/pre-rag-audit` first.
 
-   > 🧭 **Agents convoqués** : **Veille Master** · **Dependency Master** — une version fantome casse la construction
+   > 🧭 **Agents convoqués** : **Veille Master** · **Security Master** (failles des dependances) — une version fantome casse la construction
 
 3. **SECURITY**: Full scan. Verify CSP/headers don't break features. No critical/high CVEs.
 
@@ -59,7 +59,7 @@ If ANY pre-flight fails → STOP. Do not proceed. Fix the issue first.
 
 4. **BUILD** (BLOCKING — must succeed with zero errors):
 
-   > 🧭 **Agents convoqués** : **Build Deploy Test Master** — il prouve chaque etape, jamais « ca devrait marcher »
+   > Takumi prouve chaque etape lui-meme, jamais « ca devrait marcher »
    ```bash
    # Docker build with no cache after any fix
    docker compose build --no-cache <service>
@@ -99,7 +99,7 @@ If ANY pre-flight fails → STOP. Do not proceed. Fix the issue first.
 
 8. **SMOKE TESTS** (BLOCKING):
 
-   > 🧭 **Agents convoqués** : **Monitoring Master** — verifier que la supervision recoit vraiment
+   > Takumi verifie que la supervision recoit vraiment
    - Critical user paths verified (login, core features, payment if applicable)
    - On public platforms: verify Human Quality Gates post-deploy (Cognitive Load, Sensory Comfort, Error Resilience, Adaptation, Dignity)
    - Feedback Widget visible and functional (D25)

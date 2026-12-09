@@ -26,10 +26,9 @@ name hidden in inline `code` is still counted (that is the exact leak).
 Tables, lists, blockquotes are NOT counted as prose paragraphs.
 
 Output: WARNING on stderr if violations detected (Jay sees it).
-        Plus persists to state file simple-language-violations-<session>.json
-        so the UserPromptSubmit companion hook (simple-language-inject.py)
-        can re-inject the violations into Takumi's NEXT context — Option A
-        equivalent-of-BLOCKING for a Stop hook (Jay 2026-06-01).
+        Plus leaves a reminder through the shared reminder (lib/rappels.py,
+        name "langage"), said in Takumi's NEXT context by rappel-inject.py
+        (since 2026-12-08; before, its own state file and inject hook).
         Exit 0 always (never blocks the response that was already emitted).
 
 Status: Functional BLOCKING via Option A (next-turn injection). Promoted
@@ -52,7 +51,6 @@ LIB_DIR = HOOK_DIR.parent / "lib"
 sys.path.insert(0, str(LIB_DIR))
 
 from common import pass_through, read_hook_input  # noqa: E402
-from session_state import write_state  # noqa: E402
 from transcript_reader import iter_assistant_text  # noqa: E402
 
 
@@ -391,19 +389,21 @@ def _emit_warning(violations: list[str]) -> None:
 
 
 def _persist(violations: list[str], session_id: str) -> None:
-    """Persist for next-turn injection (Option A — Jay 2026-06-01).
+    """Laisse un rappel pour le tour suivant, par le rappel commun (`lib/rappels.py`, dit par `rappel-inject.py`).
 
-    The companion UserPromptSubmit hook simple-language-inject.py reads this
-    state and injects the violations into Takumi's next context, then clears
-    `pending`. Equivalent-of-BLOCKING for a Stop hook (which cannot rewrite an
-    already-emitted response). State write is best-effort — never break a session.
+    Un garde de Stop ne peut pas réécrire une réponse déjà affichée. Jusqu'au 2026-12-08 il avait son propre fichier
+    d'état et son propre crochet de relecture : une copie du rappel commun, retirée. Best-effort : ne casse jamais une séance.
     """
+    if not session_id:
+        return
+    lignes = [f"Langage simple non tenu dans ta réponse précédente : {v}" for v in violations[:8]]
+    if len(violations) > 8:
+        lignes.append(f"(+{len(violations) - 8} autres)")
+    lignes.append("Reformule dès ce tour : conclusion d'abord, phrase de 25 mots au plus, paragraphe de 3 phrases au plus, "
+                  "jargon expliqué, tableau si comparaison, le pourquoi, zéro condescendance.")
     try:
-        write_state(
-            "simple-language-violations",
-            {"pending": True, "violations": violations[:20]},
-            session_id=session_id or None,
-        )
+        from rappels import garder
+        garder("langage", "\n  ".join(lignes), session_id=session_id)
     except Exception:
         pass
 

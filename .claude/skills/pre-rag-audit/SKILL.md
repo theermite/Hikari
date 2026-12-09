@@ -8,7 +8,7 @@ model: sonnet
 
 > Audit a documentation corpus for coherence, duplicates, stale data, and exclusions BEFORE feeding it to a RAG pipeline. Garbage in = garbage out.
 
-> 🧭 **Agents convoqués** : **AI ML Master** · **SKB Knowledge Master** — poubelle en entree, poubelle en sortie
+> Takumi mene l audit lui-meme (parc reduit le 2026-12-09) — poubelle en entree, poubelle en sortie
 
 ## Steps
 
@@ -119,10 +119,10 @@ model: sonnet
 - **QE V2 terminology coherence**: Verify Quality Pyramid levels, Human Quality Gates, Risk Classification levels are consistent across KB files and match `.claude/rules/03-Qualite.md` and `.claude/rules/08-Ecriture.md`.
 - Run at minimum every 30 days on SKB
 - Report is committed to git for traceability
-- `.ragignore` is respected by SKB Knowledge Master agent during searches
+- `.ragignore` is respected by every knowledge-base search
 
 ## Connection to Other Chantiers
 
 - **Chantier 002 (Registry)**: Cross-check doc references vs registry — if docs reference a class absent from registry, flag as stale
 - **Skill `/session-start`**: Should remind if last pre-RAG audit on SKB > 30 days
-- **SKB Knowledge Master agent**: Must respect `.ragignore` exclusions
+- **Knowledge-base searches**: Must respect `.ragignore` exclusions

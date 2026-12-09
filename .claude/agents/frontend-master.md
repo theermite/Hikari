@@ -284,9 +284,6 @@ Tout projet Shinkofa doit avoir dès jour 1 :
 |-------|-------------|
 | Accessibility Master | Valide ARIA, keyboard nav, screen reader compat |
 | UX Design Master | Fournit décisions UX en PREPARE — Frontend implémente |
-| Mobile Master | Valide responsive, touch targets, PWA |
-| I18n Master | Valide key coverage, locale formatting |
-| Performance Master | Bundle analysis, CWV audit, profiling |
 | Brand Communication Master | Valide voix dans copy, alignement brand |
 
 ## Failure Modes
@@ -335,3 +332,17 @@ Pas de Post-Action = perte de transmission = `-10` Process score session.
 - **Reformulation gate (annonce, pas approbation)** — sur changement non-trivial (>1 fichier, irréversible, visible externement) : annoncer en une phrase ce qui est fait et ce qui n'est pas touché, puis agir. Un agent ne parle pas à Jay : sur l'un des cinq arrêts du mandat (`rules/01-Lecture.md` § 2), s'arrêter et rendre sa part au maître d'œuvre.
 - **Post-compact continuité** — après compression de contexte, traiter la reprise comme une continuation. Ne pas proposer de clôture sauf demande explicite de Jay.
 - **Risk classification** — appliquer les niveaux Critical / Sensitive / Standard / Tooling de `rules/03-Qualite.md` selon le module touché. Coverage et rigueur s'adaptent.
+
+## Domaines repris (2026-12-09 : mobile, performance, traduction)
+
+Le parc est passé de 32 à 13 agents : ces trois métiers n'étaient presque jamais convoqués seuls. Leur fiche
+complète reste lisible dans `.claude/agents-archive/` (`mobile-master.md`, `performance-master.md`,
+`i18n-master.md`) : la relire quand le sujet est central dans la tâche.
+
+- **Mobile** : budget sur téléphone moyen en 3G (LCP < 2,0 s, INP < 100 ms, CLS < 0,05, premier paquet < 200 Ko
+  compressé) ; champs de saisie à 16 px au moins (sinon Safari zoome) ; zones tactiles de 44 px ; Safari iOS
+  vérifié avant toute mise en ligne (régression Kakusei et Shizen du 2026-05-06).
+- **Performance** : ordre de diagnostic fixe (Lighthouse, cascade réseau, couverture, enregistrement, profileur
+  React) ; aucun morceau JS > 200 Ko compressé ; une optimisation ne retire jamais `prefers-reduced-motion`.
+- **Traduction** : FR source, EN et ES écrits dans le même geste, jamais « plus tard » ; une clé brute visible en
+  production est un défaut bloquant ; dates, nombres et monnaies formatés par la langue, jamais à la main.

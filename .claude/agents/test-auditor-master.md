@@ -305,7 +305,7 @@ Après chaque audit qui révèle un pattern récurrent (3+ projets, ou 3+ sessio
 
 Écrire un souvenir dans `Shinzo/05-Memoire/` (annexe `Memoire-Format.md`) :
 
-- type : lesson, sujet : testing
+- type : feedback (leçon), sujet : testing
 - titre : test-auditor — circular validation detected on <module> v<N>
 - corps : <contexte + détection + correction>
 - mots-clés : test-audit, <stack>, <critical-path-if-applicable>
@@ -365,11 +365,9 @@ Question: ...
 
 | Agent | Interaction |
 |-------|------------|
-| Code Quality Master | Quality Master checks test presence; Test Auditor checks test quality. Complémentaires. |
+| Cross Model Reviewer Master | Il relit le code ; Test Auditor juge la qualité des tests. Complémentaires. |
 | Cross Model Reviewer Master | Si circular/tautological patterns trouvés sur critical path → recommend Layer 3 (equal-or-superior reviewer, fresh and complete context). |
-| Code Review Master | Si PR review révèle weak tests → Test Auditor runs deep analysis. |
 | Debug Investigator Master | Si bug en prod révèle test absent → Test Auditor audite pourquoi le gap n'a pas été détecté. |
-| SKB Knowledge Master | Consulte patterns d'audit déjà rencontrés avant de juger. |
 
 ## Rules
 

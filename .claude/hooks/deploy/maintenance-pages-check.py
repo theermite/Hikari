@@ -13,27 +13,15 @@ This hook scans the repo for either:
 
 If neither is found and the project has nginx markers, warn with recovery.
 Once per session (mark_once).
+
+Depuis le 2026-12-08 ce module n'est plus un crochet : il expose `constat`, que `deploy/avant-mise-en-ligne.py` appelle
+pour regrouper les quatre avertissements de mise en ligne en un seul message, dit une fois par séance.
 """
 
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
-from common import (  # noqa: E402
-    find_repo_root,
-    format_warn,
-    get_command,
-    looks_like_deploy,
-    pass_through,
-    read_hook_input,
-    warn,
-)
-from session_state import mark_once  # noqa: E402
-
-STATE_NAME = "deploy-maintenance"
 
 
 def _has_nginx_marker(root: Path) -> bool:
@@ -76,35 +64,9 @@ def _has_maintenance_pages(root: Path) -> bool:
     return False
 
 
-def main() -> None:
-    _, data = read_hook_input()
-    cmd = get_command(data)
-    if not cmd or not looks_like_deploy(cmd):
-        pass_through()
-
-    root = find_repo_root()
-    if not _has_nginx_marker(root):
-        # No nginx in this project — not applicable.
-        pass_through()
-    if _has_maintenance_pages(root):
-        pass_through()
-
-    sid = data.get("session_id") or None
-    if not mark_once(STATE_NAME, "warned", sid):
-        pass_through()
-
-    warn(format_warn(
-        reason="deploy detected but no nginx maintenance pages "
-               "(502/503/504) found in this repo",
-        action="add static 502.html / 503.html / 504.html under "
-               "`maintenance/` (or `nginx/maintenance/`) with branded "
-               "Shinkofa content (Dignity-compliant: factual, no 'Oops!', "
-               "no guilt-trip). Reference them in nginx config via "
-               "`error_page 502 /502.html;` blocks.",
-        reference="rules/Workflows.md > Nginx Maintenance Pages",
-    ))
-    sys.exit(0)
-
-
-if __name__ == "__main__":
-    main()
+def constat(data: dict, cmd: str, root: Path) -> str | None:
+    """Les pages de maintenance nginx manquent, ou None (sans nginx : sans objet)."""
+    if not _has_nginx_marker(root) or _has_maintenance_pages(root):
+        return None
+    return ("pages de maintenance nginx absentes (502.html / 503.html / 504.html sous `maintenance/`, reliées par "
+            "`error_page 502 /502.html;`) : un texte factuel, sans « Oops! » ni culpabilisation")

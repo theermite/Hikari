@@ -12,27 +12,16 @@ axe-violations.py is the heavy check). This hook covers:
 
 Both checks are non-blocking WARNs (one-shot per session). Skips when
 the repo has no CSS files.
+
+Depuis le 2026-12-08 ce module n'est plus un crochet : il expose `constat`, que `deploy/avant-mise-en-ligne.py` appelle
+pour regrouper les quatre avertissements de mise en ligne en un seul message, dit une fois par séance.
 """
 
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
-from common import (  # noqa: E402
-    find_repo_root,
-    format_warn,
-    get_command,
-    looks_like_deploy,
-    pass_through,
-    read_hook_input,
-    warn,
-)
-from session_state import mark_once  # noqa: E402
-
-STATE_NAME = "deploy-a11y"
 
 _PUBLIC_HINTS = re.compile(r"--prod\b|\b(?:production|live|public)\b", re.IGNORECASE)
 
@@ -82,45 +71,16 @@ def _scan(files: list[Path]) -> tuple[bool, bool, bool]:
     return has_css, rm, tt
 
 
-def main() -> None:
-    _, data = read_hook_input()
-    cmd = get_command(data)
-    if not cmd or not looks_like_deploy(cmd):
-        pass_through()
+def constat(data: dict, cmd: str, root: Path) -> str | None:
+    """Ce qui manque à l'accessibilité CSS avant une mise en ligne publique, ou None."""
     if not _PUBLIC_HINTS.search(cmd):
-        pass_through()
-
-    root = find_repo_root()
-    files = _collect_css_files(root)
-    has_css, rm, tt = _scan(files)
-    if not has_css:
-        # API-only or non-UI project — not applicable.
-        pass_through()
-
-    issues: list[str] = []
+        return None
+    has_css, rm, tt = _scan(_collect_css_files(root))
+    if not has_css:  # API seule ou projet sans interface : sans objet
+        return None
+    manque = []
     if not rm:
-        issues.append("no `@media (prefers-reduced-motion)` rule found")
+        manque.append("aucune règle `@media (prefers-reduced-motion)` (couper les animations)")
     if not tt:
-        issues.append("no touch-target rule (min-width/height >= 44px) found")
-
-    if not issues:
-        pass_through()
-
-    sid = data.get("session_id") or None
-    if not mark_once(STATE_NAME, "warned", sid):
-        pass_through()
-
-    warn(format_warn(
-        reason="public deploy detected — a11y CSS scan flagged: "
-               + " | ".join(issues),
-        action="add a `@media (prefers-reduced-motion: reduce) { ... }` block "
-               "that disables animations; set `min-width: 44px; min-height: 44px` "
-               "on interactive elements (buttons, links). These are WCAG 2.2 AA "
-               "minimums for mobile accessibility.",
-        reference="rules/Quality.md > Accessibility (BLOCKING) + ND-Friendly UX",
-    ))
-    sys.exit(0)
-
-
-if __name__ == "__main__":
-    main()
+        manque.append("aucune cible tactile de 44px au moins (`min-width/min-height: 44px` sur boutons et liens)")
+    return ("accessibilité CSS : " + " ; ".join(manque) + " — minimums WCAG 2.2 AA") if manque else None

@@ -62,8 +62,11 @@ LCP <2.0s · INP <100ms · CLS <0.05. Lazy loading · bundle splitting (no JS >2
 <!-- source: Quality.md#15 -->
 ## Accessibility (BLOCKING sur intention, ⚠️ averti seulement)
 
-`deploy/axe-violations.py` avertit avant une mise en ligne ; il ne refuse pas.
+`deploy/avant-mise-en-ligne.py` avertit avant une mise en ligne (contrôle axe, accessibilité CSS, Safari, pages de
+maintenance, en un seul message) ; il ne refuse pas.
 La preuve reste la sortie de l'outil citée dans le rapport.
+*[Amendé 2026-12-08 : « `deploy/axe-violations.py` avertit » remplacé par le crochet unique de mise en ligne, qui regroupe
+les quatre avertissements (plan d'alignement, retirer et fusionner).]*
 
 0 axe-core violation · contrast ≥4.5:1 (text) · everything interactive keyboard-
 accessible · alt on images · visible focus · prefers-reduced-motion respected.

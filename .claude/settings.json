@@ -186,23 +186,8 @@
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" deploy/maintenance-pages-check.py",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" deploy/avant-mise-en-ligne.py",
             "description": "Warn if deploy proceeds without nginx 502/503/504 maintenance pages"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" deploy/safari-test-required.py",
-            "description": "Warn on public deploy without .browserslistrc or [SAFARI-OK]/[SAFARI-SKIP] marker"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" deploy/axe-violations.py",
-            "description": "Warn on public deploy without [AXE-OK]/[AXE-SKIP] marker"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" deploy/a11y-checks.py",
-            "description": "Warn on public deploy when CSS lacks prefers-reduced-motion or touch-target rules"
           },
           {
             "type": "command",
@@ -484,16 +469,6 @@
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/simple-language-inject.py",
-            "description": "Option A — Inject Simple Language violations from previous Stop hook into Takumi's next context (functional BLOCKING for Stop hook)"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/forme-reponse-inject.py",
-            "description": "Une question fermée de Jay reçoit une ou deux phrases : la consigne arrive AVANT la réponse, selon la forme du message (Jay 2026-11-24)"
-          },
-          {
-            "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/etat-inject.py",
             "description": "État calculé par le code (décisions ouvertes, état du chantier) déposé AVANT que Takumi parle : au premier message, puis quand Jay demande un point (Jay 2026-11-24)"
           },
@@ -501,11 +476,6 @@
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/rappel-inject.py",
             "description": "Rappels des gardes de fin de message (permission, handoff, jargon, français, mise en ligne…), dits une fois au tour suivant, sans réécriture (Jay 2026-11-24)"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/clock-not-fatigue-inject.py",
-            "description": "Option A — Inject clock-is-not-fatigue violation from previous Stop hook into Takumi's next context (Identity.md 'The Clock Is Not a Fatigue Signal')"
           },
           {
             "type": "command",

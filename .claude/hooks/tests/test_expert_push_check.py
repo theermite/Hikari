@@ -75,8 +75,8 @@ def _lancer(repo: Path, commande: str = "git push"):
 
 # ---------------------------------------------------------------- le registre
 
-def test_a_payment_path_requires_the_payment_expert():
-    assert agent_wiring.experts_for(["src/payment/webhook.ex"]) == {"Payment Master"}
+def test_a_payment_path_requires_the_security_expert():
+    assert agent_wiring.experts_for(["src/payment/webhook.ex"]) == {"Security Master"}
 
 
 def test_a_migration_requires_the_database_expert():
@@ -89,7 +89,7 @@ def test_an_auth_path_requires_the_security_expert():
 
 def test_rust_needs_an_expert_only_when_the_diff_adds_unsafe():
     assert agent_wiring.experts_for(["native/lib.rs"], diff="+fn safe() {}\n") == set()
-    assert agent_wiring.experts_for(["native/lib.rs"], diff="+unsafe { *p = 1 }\n") == {"Rust Systems Master"}
+    assert agent_wiring.experts_for(["native/lib.rs"], diff="+unsafe { *p = 1 }\n") == {"Security Master"}
 
 
 def test_a_test_file_never_requires_an_expert():
@@ -115,7 +115,7 @@ def test_an_expert_logged_in_the_main_checkout_counts_for_a_separate_worktree(tm
     separe = _dossier_separe(depot, tmp_path)
     _commit(separe, src__payment__hook="p = 1\n")
     # Le hook de suivi a écrit le lancement dans le dépôt principal, pas dans le dossier séparé.
-    _journal(depot, ("Payment Master", 0))
+    _journal(depot, ("Security Master", 0))
     assert _lancer(separe).returncode == 0
 
 
@@ -124,14 +124,14 @@ def test_a_separate_worktree_without_any_launch_is_still_refused(tmp_path):
     separe = _dossier_separe(depot, tmp_path)
     _commit(separe, src__payment__hook="p = 1\n")
     fait = _lancer(separe)
-    assert fait.returncode == 2 and "Payment Master" in fait.stderr
+    assert fait.returncode == 2 and "Security Master" in fait.stderr
 
 
 def test_an_old_launch_in_the_main_checkout_does_not_count_for_the_worktree(tmp_path):
     depot = _depot(tmp_path)
     separe = _dossier_separe(depot, tmp_path)
     _commit(separe, src__payment__hook="p = 1\n")
-    _journal(depot, ("Payment Master", 600))
+    _journal(depot, ("Security Master", 600))
     assert _lancer(separe).returncode == 2
 
 
@@ -145,19 +145,19 @@ def test_push_of_a_payment_commit_without_the_expert_is_refused(tmp_path):
     repo = _depot(tmp_path)
     _commit(repo, src__payment__hook="p = 1\n")
     fait = _lancer(repo)
-    assert fait.returncode == 2 and "Payment Master" in fait.stderr and "EXPERT-OK" in fait.stderr
+    assert fait.returncode == 2 and "Security Master" in fait.stderr and "EXPERT-OK" in fait.stderr
 
 
 def test_push_passes_once_the_expert_was_launched_after_the_commit(tmp_path):
     repo = _depot(tmp_path)
     _commit(repo, src__payment__hook="p = 1\n")
-    _journal(repo, ("Payment Master", 0))
+    _journal(repo, ("Security Master", 0))
     assert _lancer(repo).returncode == 0
 
 
 def test_an_expert_launched_long_before_the_commit_does_not_count(tmp_path):
     repo = _depot(tmp_path)
-    _journal(repo, ("Payment Master", 600))
+    _journal(repo, ("Security Master", 600))
     _commit(repo, src__payment__hook="p = 1\n")
     assert _lancer(repo).returncode == 2
 
@@ -239,7 +239,7 @@ def test_an_amend_after_the_expert_ran_does_not_cancel_the_expert(tmp_path):
     """Remarque 1 : amend et rebase remettent l'heure du commiteur à maintenant ; l'heure d'auteur reste."""
     repo = _depot(tmp_path)
     _commit_ancien(repo, 180, src__payment__hook="p = 1\n")
-    _journal(repo, ("Payment Master", 150))
+    _journal(repo, ("Security Master", 150))
     assert _lancer(repo).returncode == 0
     _git(repo, "commit", "-q", "--amend", "--no-edit")
     assert _lancer(repo).returncode == 0
@@ -332,7 +332,7 @@ def _releve(tmp_path: Path, *lancements: tuple[str, int], cite: bool = False, re
         if not sans_reponse:
             lignes.append(_reponse(ident, erreur=refuse))
     if cite:
-        objet = {"type": "tool_use", "name": "Agent", "id": "toolu_cite", "input": {"subagent_type": "Payment Master"}}
+        objet = {"type": "tool_use", "name": "Agent", "id": "toolu_cite", "input": {"subagent_type": "Security Master"}}
         texte = json.dumps(objet)
         lignes.append(json.dumps({"type": "user", "timestamp": _utc_z(0), "message": {"role": "user", "content": texte}}))
         lignes.append(json.dumps({"type": "assistant", "timestamp": _utc_z(0), "message": {

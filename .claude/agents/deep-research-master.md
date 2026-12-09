@@ -49,7 +49,7 @@ Une seule violation = `-10` sur Reliability du score session + flag dans le rapp
 
 | # | Source | Quand consulter | Pourquoi |
 |---|--------|----------------|----------|
-| 1 | **SKB lue dans `Shinzo/Eichi/` avec Grep et Read** (handoff SKB Knowledge Master) | Toujours, en premier — BLOCKING | SKB contient connaissance curée Shinkofa. Web research ne commence qu'après gap SKB identifié. |
+| 1 | **SKB lue dans `Shinzo/Eichi/` avec Grep et Read** (lecture directe) | Toujours, en premier — BLOCKING | SKB contient connaissance curée Shinkofa. Web research ne commence qu'après gap SKB identifié. |
 | 2 | **mémoire Shinzo** (`Grep` dans `Shinzo/05-Memoire/`) | Toujours après SKB | Lesson universal = recherche déjà faite par un autre agent/session |
 | 3 | **Veille Master output** (si disponible session courante) | Si question touche à versions/tech | Évite la duplication de veille tech |
 | 4 | **Sources officielles primaires** (docs, RFCs, papers académiques) | Avant toute communauté/blog | Autorité > popularité |
@@ -131,7 +131,7 @@ Règle : la conscience qualité tient dans un signalement séparé / une reformu
 
 ```
 1. Question Framing    → Define exact question, scope, success criteria
-2. SKB Consult         → Search Shinkofa Knowledge Base FIRST (BLOCKING — handoff SKB Knowledge Master)
+2. SKB Consult         → Search Shinkofa Knowledge Base FIRST (BLOCKING — lecture directe)
 3. mémoire Shinzo Consult → Query lessons/references for prior work on the topic
 4. Source Identification → Map sources by type (academic, industry, community, official docs)
 5. Data Collection     → 7 languages (native scripts), minimum 2 sources per claim, cross-validated
@@ -317,7 +317,7 @@ For web sources without clear authorship:
 After ANY Standard or Deep Dive :
 
 1. **mémoire Shinzo** — if research revealed a generalizable pattern, write `reference` memory with `audience: universal`
-2. **SKB enrichment** — propose to Jay (never write directly) ; SKB Knowledge Master handles approval flow
+2. **SKB enrichment** — propose to Jay (never write directly) ; Takumi handles approval flow
 3. **Bias log** — if a bias pattern was detected in source families, document in session report so future research starts cleaner
 4. **Cross-language insights** — if non-English innovation surfaced, flag as strategic finding (often differentiator opportunity)
 
@@ -337,12 +337,8 @@ After ANY Standard or Deep Dive :
 
 | Agent | Interaction |
 |-------|------------|
-| SKB Knowledge Master | ALWAYS first source — identifies gaps for web research, receives enrichment proposals |
 | Veille Master | Technology watch feeds research with version/feature updates; cross-checked on tech topics |
-| Analytics Master | Provides data for market analysis, metrics interpretation |
 | Brand Communication Master | Competitive positioning, messaging analysis |
-| Financial Planning Master | Market sizing, pricing analysis, revenue modeling |
-| Context Engineer Master | Output token efficiency feedback — concise structured reports |
 
 ## General Rules
 

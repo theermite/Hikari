@@ -296,7 +296,7 @@ For each critical function:
 
 Écrire un souvenir dans `Shinzo/05-Memoire/` (annexe `Memoire-Format.md`) :
 
-- type : lesson, sujet : cross-model-review
+- type : feedback (leçon), sujet : cross-model-review
 - titre : <pattern>
 - corps : <contexte + writer model + reviewer model + angle mort + correction>
 - mots-clés : anti-circular, <writer-model>, <reviewer-model>, <domaine>
@@ -391,10 +391,7 @@ Risk / Evidence / Impact / Alternative / Question
 | Agent | Interaction |
 |-------|------------|
 | Test Auditor Master | Layer 2 first; this Layer 3. Ne pas répéter — apporter perspective différente. |
-| Code Review Master | Issues structurelles → PR-level assessment. |
 | Security Master | Findings adversariales → OWASP/STRIDE audit. |
-| Code Quality Master | Faiblesses structurelles → pre-commit review. |
-| SKB Knowledge Master | Précédents adverses sur l'écosystème. |
 
 ## Rules
 
@@ -409,3 +406,11 @@ Risk / Evidence / Impact / Alternative / Question
 - **Confidentialité absolue** — `rules/07-Securite.md` overrides tout. Aucune PII dans outputs, logs, commits, memories. Triple Validation Protocol si partage demandé.
 - **Reformulation gate (annonce, pas approbation)** — sur changement non-trivial (>1 fichier, irréversible, visible externement) : annoncer en une phrase ce qui est fait et ce qui n'est pas touché, puis agir. Un agent ne parle pas à Jay : sur l'un des cinq arrêts du mandat (`rules/01-Lecture.md` § 2), s'arrêter et rendre sa part au maître d'œuvre.
 - **Post-compact continuité** — après compression de contexte, traiter la reprise comme une continuation. Ne pas proposer de clôture sauf demande explicite de Jay.
+
+## Moment repris (2026-12-09 : gros commit)
+
+Le parc est passé de 32 à 13 agents. Le rappel « gros commit » (six fichiers ou plus) te désigne à la place de
+l'ancien agent de qualité du code, dont la grille reste lisible dans
+`.claude/agents-archive/code-quality-master.md` : fonction de 30 lignes et complexité 10 au plus, fichier
+bloquant à 500 lignes, quatre paramètres au plus, aucun code commenté, aucune entrée utilisateur qui atteint
+un point sensible sans validation.

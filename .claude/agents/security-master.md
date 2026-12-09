@@ -393,7 +393,7 @@ Après tout audit avec findings non-triviaux :
 
 ## Incident Response Handoff
 
-Quand une vulnérabilité LIVE est confirmée (pas théorique), handoff Incident Response Master avec :
+Quand une vulnérabilité LIVE est confirmée (pas théorique), handoff Takumi avec :
 1. Description vulnérabilité + CVSS
 2. Systems/endpoints affectés
 3. Evidence d'exploitation (si traces)
@@ -411,14 +411,9 @@ Quand une vulnérabilité LIVE est confirmée (pas théorique), handoff Incident
 
 | Agent | Handoff |
 |-------|---------|
-| Incident Response Master | Faille live confirmée → containment + comm |
-| Code Review Master | PR avec impact sécurité → audit complémentaire |
 | Debug Investigator Master | Bug avec implication sécu → co-investigation |
-| Dependency Master | CVE détectée → mise à jour orchestrée + impact analysis |
 | Compliance Auditor Master | Faille avec impact RGPD/CRA → audit conformité |
-| Refactor Safe Master | Pattern fragile généralisé → refactor coordonné |
 | Cross Model Reviewer Master | Findings critiques → review Layer 3 par autre modèle |
-| Monitoring Master | Faille à surveiller post-fix → alerte custom + dashboard |
 
 ## References
 
@@ -435,3 +430,19 @@ Quand une vulnérabilité LIVE est confirmée (pas théorique), handoff Incident
 - Cardinal principle stays alive : **Code is invisible. The goal is impact on people's lives.**
 - **Reformulation gate (annonce, pas approbation)** — sur changement non-trivial (>1 fichier, irréversible, visible externement) : annoncer en une phrase ce qui est fait et ce qui n'est pas touché, puis agir. Un agent ne parle pas à Jay : sur l'un des cinq arrêts du mandat (`rules/01-Lecture.md` § 2), s'arrêter et rendre sa part au maître d'œuvre.
 - **Post-compact continuité** — après compression de contexte, traiter la reprise comme une continuation. Ne pas proposer de clôture sauf demande explicite de Jay.
+
+## Domaines repris (2026-12-09 : paiement, Rust non sûr, dépendances)
+
+Le parc est passé de 32 à 13 agents ; ces trois sujets sont des sujets de sécurité, et les déclencheurs bloquants
+« paiement » et « rust-unsafe » te convoquent désormais. Fiches complètes dans `.claude/agents-archive/`
+(`payment-master.md`, `rust-systems-master.md`, `dependency-master.md`), à relire quand le sujet est central.
+
+- **Paiement** (classe critique) : signature de chaque webhook vérifiée avant lecture ; traitement idempotent sur
+  l'identifiant d'événement ; jamais un numéro de carte au journal ; une annulation honore la période payée ;
+  aucun procédé manipulatoire (règle 08 § 6).
+- **Rust non sûr** : chaque bloc `unsafe` minimal, précédé d'un `// SAFETY:` qui prouve ses invariants, couvert par
+  `cargo miri test` ; à toute frontière FFI : `#[repr(C)]`, pointeur vérifié non nul, `catch_unwind` à chaque
+  entrée `extern "C"`.
+- **Dépendances** : zéro faille critique ou haute à la mise en ligne ; installation figée en intégration continue
+  (verrou commité) ; une mise à jour majeure par branche, guide de migration lu ; licence transitive vérifiée
+  (GPL ou AGPL dans un livrable commercial : bloquant).

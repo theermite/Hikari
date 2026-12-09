@@ -28,9 +28,9 @@ def _agents(found) -> set[str]:
     return {agent for agent, _ in found}
 
 
-def test_a_big_commit_reminds_code_quality():
+def test_a_big_commit_reminds_the_independent_reviewer():
     files = [f"src/m{i}.py" for i in range(6)]
-    assert "Code Quality Master" in _agents(agent_moments.commit_moments(files, "feat", set(), REG))
+    assert "Cross Model Reviewer Master" in _agents(agent_moments.commit_moments(files, "feat", set(), REG))
 
 
 def test_a_small_commit_reminds_nobody():
@@ -41,13 +41,14 @@ def test_a_commit_with_tests_and_code_reminds_the_test_auditor():
     assert "Test Auditor Master" in _agents(agent_moments.commit_moments(["src/a.py", "tests/test_a.py"], "feat", set(), REG))
 
 
-def test_a_refactor_commit_reminds_the_refactor_expert():
-    assert "Refactor Safe Master" in _agents(agent_moments.commit_moments(["src/a.py"], "refactor", set(), REG))
+def test_a_small_refactor_commit_reminds_nobody():
+    # Parc reduit le 2026-12-09 : l'expert de refactorisation est archive, aucun rappel propre.
+    assert agent_moments.commit_moments(["src/a.py"], "refactor", set(), REG) == []
 
 
-def test_a_second_fix_on_the_same_file_reminds_debug_rebuild_and_research():
+def test_a_second_fix_on_the_same_file_reminds_debug_and_research():
     found = _agents(agent_moments.commit_moments(["src/a.py"], "fix", {"src/a.py"}, REG))
-    assert {"Debug Investigator Master", "Rebuild Arbiter Master", "Deep Research Master"} <= found
+    assert {"Debug Investigator Master", "Deep Research Master"} <= found
 
 
 def test_a_first_fix_reminds_nobody():
@@ -59,10 +60,9 @@ def test_documents_alone_remind_nobody():
     assert agent_moments.commit_moments(files, "docs", set(), REG) == []
 
 
-def test_a_deploy_reminds_security_compliance_performance_deploy_and_monitoring():
+def test_a_deploy_reminds_security_and_compliance():
     found = _agents(agent_moments.deploy_moments(REG))
-    assert {"Security Master", "Compliance Auditor Master", "Performance Master", "Build Deploy Test Master",
-            "Monitoring Master"} <= found
+    assert found == {"Security Master", "Compliance Auditor Master"}
 
 
 HEREDOC = "git commit -m \"$(cat <<'EOF'\nfix(garde): le cd relatif\n\nCorps du message.\nEOF\n)\""
@@ -152,8 +152,8 @@ def test_committing_many_files_reminds_and_leaves_a_trace(tmp_path):
     repo = _depot(tmp_path)
     _stage(repo, [f"src/m{i}.py" for i in range(6)])
     fait = _lancer(repo, 'git commit -m "feat: beaucoup"')
-    assert fait.returncode == 0 and "Code Quality Master" in _contexte(fait)
-    assert [t["agent"] for t in _rappels(repo)] == ["Code Quality Master"]
+    assert fait.returncode == 0 and "Cross Model Reviewer Master" in _contexte(fait)
+    assert [t["agent"] for t in _rappels(repo)] == ["Cross Model Reviewer Master"]
 
 
 def test_the_reminder_never_blocks_and_comes_once_per_session(tmp_path):
@@ -171,13 +171,13 @@ def test_a_second_fix_on_the_same_file_is_seen_in_git_history(tmp_path):
     (repo / "src/a.py").write_text("autre contenu\n", encoding="utf-8")
     _git(repo, "add", "--", "src/a.py")
     contexte = _contexte(_lancer(repo, 'git commit -m "fix: deuxième correction"'))
-    assert "Debug Investigator Master" in contexte and "Rebuild Arbiter Master" in contexte
+    assert "Debug Investigator Master" in contexte and "Deep Research Master" in contexte
 
 
 def test_a_deploy_command_reminds_the_deploy_experts(tmp_path):
     repo = _depot(tmp_path)
     contexte = _contexte(_lancer(repo, "docker compose up -d"))
-    assert "Security Master" in contexte and "Build Deploy Test Master" in contexte
+    assert "Security Master" in contexte and "Compliance Auditor Master" in contexte
 
 
 def test_other_commands_say_nothing(tmp_path):
@@ -198,7 +198,7 @@ def test_a_heredoc_commit_reminds_in_a_real_repository(tmp_path):
     repo = _depot(tmp_path)
     _stage(repo, [f"src/m{i}.py" for i in range(6)])
     contexte = _contexte(_lancer(repo, "git commit -m \"$(cat <<'EOF'\nfeat: beaucoup\n\nCorps.\nEOF\n)\""))
-    assert "Code Quality Master" in contexte
+    assert "Cross Model Reviewer Master" in contexte
 
 
 def test_git_dash_c_judges_the_named_repository(tmp_path):
@@ -206,7 +206,7 @@ def test_git_dash_c_judges_the_named_repository(tmp_path):
     _stage(ailleurs, [f"src/m{i}.py" for i in range(6)])
     ici = _depot(tmp_path / "ici")
     contexte = _contexte(_lancer(ici, f'git -C "{ailleurs}" commit -m "feat: x"'))
-    assert "Code Quality Master" in contexte
+    assert "Cross Model Reviewer Master" in contexte
 
 
 def test_a_commit_line_inside_another_tools_heredoc_is_not_a_commit():

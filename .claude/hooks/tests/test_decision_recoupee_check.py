@@ -114,3 +114,10 @@ def test_des_identifiants_du_registre_se_jugent_par_le_registre(tmp_path):
 def test_un_trimestre_n_est_pas_une_question_ouverte():
     """Relecture indépendante du 2026-11-24 : « prévu au Q1 2027 » était lu comme la question Q1."""
     assert not drc.presente_des_decisions_ouvertes("La sortie est prévue au Q1 2027.")
+
+
+def test_un_trimestre_ecrit_avec_un_tiret_ou_une_barre_n_est_pas_une_question():
+    """Séance du 2026-11-25 : « Q3-2026 » était lu comme la question Q3 ; « Q4/2026 » de même."""
+    assert not drc.presente_des_decisions_ouvertes("Le chantier date du Q3-2026.")
+    assert not drc.presente_des_decisions_ouvertes("Livraison Q4/2026.")
+    assert drc.presente_des_decisions_ouvertes("Reste Q3 : le mot pour Takumi.")

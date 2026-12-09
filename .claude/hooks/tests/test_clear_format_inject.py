@@ -82,6 +82,24 @@ def test_should_say_what_a_successful_end_of_work_looks_like(tmp_path):
     assert "fait" in text and "vérifié" in text and "récit" in text and "détail" in text
 
 
+def test_should_say_that_non_stops_are_never_asked_even_when_the_app_invites_it(tmp_path):
+    """Entretien 2026-12-08 : 30 questions sur 62 demandaient un accord pour mettre en ligne, corriger ou fusionner,
+    sous la forme « oui, ou pas maintenant ? » que l'outil de fin de tour de l'application propose. Le garde ne retient
+    plus la réponse depuis le 2026-11-24 : le rappel le dit avant que la séance écrive."""
+    import re
+    text = _first(tmp_path).lower()
+    assert re.search(r"seuls les cinq arrêts se demandent\b", text)
+    assert re.search(r"mettre en ligne sur son serveur, corriger, fusionner en local : fais-le puis dis-le", text)
+    assert "même si l'application propose de demander" in text
+
+
+def test_should_name_the_five_real_stops_so_a_session_never_acts_through_one(tmp_path):
+    """Relecture du 2026-12-08 : sans la liste des vrais arrêts, « fais-le » pousserait à payer, supprimer ou réécrire."""
+    text = _first(tmp_path).lower()
+    for stop in ("goût", "envoi", "paiement", "suppression", "historique poussé", "blocage", "secret", "tiers"):
+        assert stop in text, stop
+
+
 def test_should_fail_open_when_input_is_broken(tmp_path):
     out = _run(_repo(tmp_path), b"not json")
     assert out.returncode == 0
@@ -92,6 +110,12 @@ def test_should_name_the_project_label_to_open_every_reply(tmp_path):
     text = _first(tmp_path)
     assert f"🟦 {tmp_path.name}" in text and "étiquette" in text.lower()
     assert f"[{tmp_path.name}]" not in text, "Jay 2026-11-24: plus de crochets, une pastille et le nom"
+
+
+def test_should_put_the_label_alone_on_its_line_then_a_blank_line(tmp_path):
+    """Jay 2026-12-08 : « met la pastille + le nom ensuite saute une ligne », la réponse commence en dessous."""
+    text = _first(tmp_path).lower()
+    assert "seule en première ligne" in text and "ligne vide" in text
 
 
 def test_should_label_with_the_main_repo_name_inside_a_worktree(tmp_path):

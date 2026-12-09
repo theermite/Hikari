@@ -38,7 +38,7 @@ Execute these steps IN ORDER. No skipping. Wait for Jay's validation at the fina
 
 2. **SKB (our brain)**: Search SKB (Shinkofa Knowledge Base) for ALL relevant domains — vision (MasterPlan), coaching, neurodiversity, marketing, gaming. Not just technical knowledge. SKB IS our collective brain.
 
-   > 🧭 **Agents convoqués** : **SKB Knowledge Master** — tous domaines, pas seulement la technique
+   > 🧭 La base de savoir (Eichi) se lit directement — tous domaines, pas seulement la technique
 3. **POUR QUOI (3 Layers)**: Define the WHY through all 3 layers: L3 — Does this serve Shinkofa's vision (invisible ecosystem respecting individuality)? L2 — How will this be PRESENTED to create magnetic visibility? L1 — What's the first step given current energy? All 3 must be documented. They land in CDC §1.
 4. **RESEARCH + VEILLE**: Search in 7 languages (EN, FR, ZH, JA, KO, DE, RU). State-of-art < 14 days. When evaluating architecture: consider the tri-layer direction (TypeScript visible + Elixir/Phoenix backend + Rust critical modules) as validated direction, POC pending. **CRITICAL**: Verify ALL technology recommendations, architecture patterns, and best practices via web. Training data is months stale. Veille dates land in `docs/CDC.md` §5 (Stack technique).
 
@@ -69,6 +69,7 @@ Execute these steps IN ORDER. No skipping. Wait for Jay's validation at the fina
    | 6.13 | §13 Anti-patterns projet | Yes |
 
    - **Dignity gate** : tout écran de collecte, copy, CTA, message d'erreur passe le test `.claude/rules/08-Ecriture.md`. Documenté dans §9.
+   - **Libre arbitre (BLOCKING — Jay 2026-10-18, tranché 2026-12-08)** : en §3 et §9, chaque adaptation ou limite posée par la plateforme nomme comment la personne la règle, la coupe ou revient à la proposition. Une limite passe le test de la règle 08 § 6 (« protéger d'une action non voulue, ou empêcher ce qu'elle veut ? ») ou elle sort du CDC.
    - **Lego d'abord, à la conception (BLOCKING — Jay 2026-08-30)** : avant d'écrire §3, LIRE l'inventaire généré `Kata/.claude/hooks/lego/ui-inventory.json` (jamais un chiffre de mémoire, jamais la prose d'une règle). Chaque feature nomme les briques qu'elle réutilise, ou écrit « à créer dans la bibliothèque » — jamais « composant local ». **Pourquoi** : mesure du 2026-08-30, 146 fichiers du workspace recodent un composant déjà fourni, et l'inventaire écrit à la main annonçait 79 composants sur 149 réels. La décision « réutiliser ou recoder » se prend ici, pas au clavier.
    - **Socle affiché, jamais cité (BLOCKING — Jay 2026-08-30)** : §3bis IMPRIME chaque ligne du socle et demande un état sur chacune. Un renvoi vers la règle produit un oubli silencieux ; une liste visible produit soit une coche, soit une justification écrite. On n'écarte pas ce qu'on n'a pas sous les yeux.
    - **Deviations**: any deviation from the Universal Project Checklist (`.claude/rules/03-Qualite.md`) MUST be documented with explicit justification in the CDC (§3bis, §10 ou §13). No silent omissions.

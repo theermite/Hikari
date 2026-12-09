@@ -232,10 +232,8 @@ Pour positionnement, tone of voice par marché, naming international : EN (Marke
 
 ## Symbioses
 
-- **Marketing Content Master** : content aligné avec brand voice, distribution
 - **UX Design Master** : identité visuelle, design system, copy en flow
-- **Social Media Master** : cohérence brand cross-distribution
-- **I18n Master** : tone par locale aligné avec brand voice (FR/EN/ES)
+- **Frontend Master** : tone par locale aligné avec brand voice (FR/EN/ES)
 - **SEO/GEO Masters** : entité brand dans search/AI engines
 
 ## Output Protocol

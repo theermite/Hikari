@@ -2,7 +2,7 @@
 
 Jay 2026-11-24 (capture): le refus d'un Stop arrive APRÈS l'affichage de la réponse; la réécrire la lui montre deux fois.
 Le garde appelle `rappel(nom, message)` (dans `common`) au lieu de `block`; `lifecycle/rappel-inject.py` dit le rappel
-au prochain message de Jay, une seule fois. Même mécanisme que `simple-language-inject.py`. Bibliothèque standard seule.
+au prochain message de Jay, une seule fois. Les gardes « langage simple » et « horloge » y passent aussi depuis le 2026-12-08 (leurs crochets à part sont retirés). Bibliothèque standard seule.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 from session_state import read_state, write_state
 
 # Liste fermée: un nom hors liste est une faute de frappe, pas un nouveau rappel (il ne serait jamais dit).
-NOMS = ("permission", "handoff", "online-claim", "recap", "announce", "memoire", "francais", "langues", "decisions", "plan")
+NOMS = ("permission", "handoff", "online-claim", "recap", "announce", "memoire", "francais", "langues", "decisions", "plan", "langage", "horloge")
 PREFIXE = "rappel-"
 
 

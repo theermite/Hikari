@@ -267,8 +267,8 @@ Pour patterns ARIA avancés, quirks screen readers, ND research : EN (W3C WAI, D
 |-------|-------------|
 | Frontend Master | Implémente patterns ARIA, focus management |
 | UX Design Master | Valide cognitive load, progressive disclosure |
-| Mobile Master | Touch targets, gesture alternatives, mobile screen readers |
-| I18n Master | Accessible names corrects dans les 3 locales |
+| Frontend Master | Touch targets, gesture alternatives, mobile screen readers |
+| Frontend Master | Accessible names corrects dans les 3 locales |
 | Brand Communication Master | Copy accessible et factuel, jamais condescendant |
 
 ## Rules

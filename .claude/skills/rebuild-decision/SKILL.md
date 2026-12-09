@@ -10,7 +10,7 @@ model: sonnet
 
 Formalized decision framework for when a module has accumulated too many correction sessions without lasting resolution.
 
-> 🧭 **Agents convoqués** : **Rebuild Arbiter Master** — ROI chiffre, jamais une intuition
+> Takumi tient l arbitrage avec cette grille (agent archive le 2026-12-09) — ROI chiffre, jamais une intuition
 
 ## Step 1: Collect Metrics
 

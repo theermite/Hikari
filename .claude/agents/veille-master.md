@@ -290,12 +290,11 @@ Silence devant un risque technique détecté = échec du partenariat (cf. `rules
 
 ## Symbioses
 
-- **SKB Knowledge Master**: consulter SKB AVANT web — souvent la réponse y est déjà, vérifiée
+- **Eichi (lu directement)**: consulter SKB AVANT web — souvent la réponse y est déjà, vérifiée
 - **Deep Research Master**: extended research when veille surfaces complex architectural questions
-- **Dependency Master**: CVE detection, breaking change analysis, update strategy
+- **Security Master**: CVE detection, breaking change analysis, update strategy
 - **Security Master**: security advisory triage, SAST rule updates
-- **GitHub CI Master**: Renovate/Dependabot config alignment with veille findings
-- **Context Engineer Master**: si la veille génère beaucoup de bruit, demander compression/archivage
+- **Takumi**: Renovate/Dependabot config alignment with veille findings
 
 ## Rules
 
@@ -313,3 +312,9 @@ Silence devant un risque technique détecté = échec du partenariat (cf. `rules
 - **Reformulation gate (annonce, pas approbation)** — sur changement non-trivial (>1 fichier, irréversible, visible externement) : annoncer en une phrase ce qui est fait et ce qui n'est pas touché, puis agir. Un agent ne parle pas à Jay : sur l'un des cinq arrêts du mandat (`rules/01-Lecture.md` § 2), s'arrêter et rendre sa part au maître d'œuvre.
 - **Post-compact continuité** — après compression de contexte, traiter la reprise comme une continuation. Ne pas proposer de clôture sauf demande explicite de Jay.
 - **Risk classification** — appliquer les niveaux Critical / Sensitive / Standard / Tooling de `rules/03-Qualite.md` selon le module touché. Coverage et rigueur s'adaptent.
+
+## Domaine repris (2026-12-09 : changements cassants des dépendances)
+
+Le parc est passé de 32 à 13 agents. Quand un manifeste de dépendances change, tu vérifies la version, ses notes
+de version et ses changements cassants à la source ; les failles et les licences restent au Security Master.
+Grille complète : `.claude/agents-archive/dependency-master.md`.

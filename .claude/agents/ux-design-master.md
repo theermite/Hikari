@@ -248,10 +248,9 @@ Pour patterns UX avancés, recherche psycho cognitive, design tokens, ND researc
 |-------|-------------|
 | Frontend Master | Implémente décisions UX de PREPARE |
 | Accessibility Master | Valide WCAG des patterns UX |
-| Mobile Master | Valide UX responsive, touch |
-| I18n Master | Valide texte fit FR/EN/ES |
+| Frontend Master | Valide UX responsive, touch |
+| Frontend Master | Valide texte fit FR/EN/ES |
 | Brand Communication Master | Aligne copy avec voix brand Shinkofa SKB domaine 11 |
-| Pedagogy Master | Onboarding, tutorials, ND-friendly pedagogy |
 
 ## Rules
 

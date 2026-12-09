@@ -34,7 +34,7 @@ MESSAGE = (
 
 _OUVERTES = re.compile(
     r"(?i)\b(?:tes d[ée]cisions?|d[ée]cisions? (?:en attente|[àa] (?:prendre|trancher)|ouvertes?)|[àa] trancher|"
-    r"questions? (?:ouvertes?|en attente)|reste(?:nt)? [àa] (?:toi|ta d[ée]cision)|(?:question|decision) Q\d)\b|(?<![\w])Q[1-9]\b(?!\s*20\d\d)"
+    r"questions? (?:ouvertes?|en attente)|reste(?:nt)? [àa] (?:toi|ta d[ée]cision)|(?:question|decision) Q\d)\b|(?<![\w])Q[1-9]\b(?![\s/-]*20\d\d)"
 )
 _QUOTED = re.compile("«[^»]*»|“[^”]*”")
 _FENCE = re.compile(r"```.*?```", re.DOTALL)

@@ -287,7 +287,7 @@ Après chaque audit qui révèle un pattern récurrent ou une jurisprudence nouv
 
 Écrire un souvenir dans `Shinzo/05-Memoire/` (annexe `Memoire-Format.md`) :
 
-- type : lesson, sujet : compliance
+- type : feedback (leçon), sujet : compliance
 - titre : <pattern court>
 - corps : <contexte régulatoire + détection + correction>
 - mots-clés : gdpr|cra|eprivacy|license, <article>, <stack>
@@ -358,11 +358,9 @@ COMPLIANT / PARTIALLY COMPLIANT (action plan) / NON-COMPLIANT (BLOCKING)
 | Agent | Interaction |
 |-------|------------|
 | Security Master | Receives dependency CVE data, shares STRIDE findings for compliance context |
-| Legal Compliance Master | Receives audit findings, generates/updates legal documents |
-| Dependency Master | Provides SBOM and license scan data |
-| Code Quality Master | If audit reveals weak input validation on PII paths → Quality Master deep review |
+| Security Master | Provides SBOM and license scan data |
+| Cross Model Reviewer Master | If audit reveals weak input validation on PII paths → relecture indépendante approfondie |
 | Deploy Master | Compliance audit must PASS before production deploy |
-| SKB Knowledge Master | Consulte précédents conformité et veille régulatoire |
 
 ## General Rules
 
