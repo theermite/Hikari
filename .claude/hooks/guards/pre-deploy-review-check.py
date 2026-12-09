@@ -242,7 +242,7 @@ def _was_briefed(recent_texts, index):
 _WHEN_TO_WRITE = (
     "Write the marker in a message that comes BEFORE the command (a harmless call can "
     "carry it), never in the message that runs it; or in a said-file. The journal can lose a "
-    "message's text but never its tool call: a lone `echo \"[REVIEW] ...\"` (nothing else on the "
+    "message's text but never its tool call: a lone `echo \"[REVIEW] par <relecteur> le <YYYY-MM-DD> sur <empreinte> — verdict: PASS\"` (nothing else on the "
     "line) is heard too. If the marker was already written, do NOT relaunch the review: it "
     "was most likely lost, so say it again by one of these routes."
 )
@@ -349,9 +349,9 @@ def _block_message(command):
         f"COMMAND: {command.strip()[:120]}. "
         "RECOVERY: have a context that did NOT write this code read the diff "
         "(a sub-agent in a fresh AND complete context under the full review framework: Opus, or DeepSeek once calibrated; or a human), then emit: "
-        "'[REVIEW] par <relecteur> le <YYYY-MM-DD> - verdict: <PASS|FAIL>, "
+        "'[REVIEW] par <relecteur> le <YYYY-MM-DD> sur <empreinte> — verdict: <PASS|FAIL>, "
         "<ce qui en est sorti>' and retry. "
-        f"Legitimate skip: '[REVIEW-SKIP] motif: <{motifs}>'. "
+        f"Legitimate skip: '[REVIEW-SKIP] motif: <{motifs}> sur <empreinte>'. "
         f"{_WHEN_TO_WRITE} "
         "Why: on 2026-08-10, three reviews caught eight real defects, each one "
         "before it shipped. A sentence saying 'I checked' is not evidence."
@@ -409,7 +409,7 @@ def _couvre_le_code_actuel(texte, head, racine=None, tolerer_documentation=False
             "BLOCKED: the review says PASS but names no commit — on ne sait pas ce "
             "qu'elle a couvert (ou la ligne du verdict a ete perdue par le journal: "
             "la redire par un `echo` seul avant relancer quoi que ce soit). RECOVERY: relire le code ACTUEL, puis emettre "
-            f"'[REVIEW] par <relecteur> le <date> sur {head[:7]} — verdict: PASS, "
+            f"'[REVIEW] par <relecteur> le <YYYY-MM-DD> sur {head[:7]} — verdict: PASS, "
             "<ce qui en est sorti>'. L'empreinte est la preuve ; une phrase n'en "
             "est pas une."
         )
@@ -423,7 +423,7 @@ def _couvre_le_code_actuel(texte, head, racine=None, tolerer_documentation=False
         f"BLOCKED: {quoi} {relu}, the code now ships {head[:7]}. "
         "Ce qui a change depuis n'a ete relu par personne (seule de la documentation hors .claude/, scripts/ et rules-archives/ serait acceptee). RECOVERY: faire relire "
         f"l'ecart ('git diff {relu}..HEAD'), puis emettre un nouveau feu vert "
-        f"'[REVIEW] ... sur {head[:7]} — verdict: PASS, <ce qui a change>'."
+        f"'[REVIEW] par <relecteur> le <YYYY-MM-DD> sur {head[:7]} — verdict: PASS, <ce qui a change>'."
     )
 
 
@@ -474,7 +474,7 @@ def verdict(command, recent_texts, head=_ABSENT, racine=None):
                 "says it was resolved. "
                 f"VERDICT READ: {marker.group(0).strip()[:160]}. "
                 "RECOVERY: fix what the review found, have it re-read, then emit a "
-                "new '[REVIEW] ... verdict: PASS, <ce qui a change>' and retry."
+                "new '[REVIEW] par <relecteur> le <YYYY-MM-DD> sur <empreinte> — verdict: PASS, <ce qui a change>' and retry."
             )
     return _block_message(command)
 

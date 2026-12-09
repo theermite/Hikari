@@ -310,7 +310,7 @@ Avant review :
 
 Sur un succes :
 
-[REVIEW] par <relecteur> le <YYYY-MM-DD> — verdict: PASS, <ce qui en est sorti>
+[REVIEW] par <relecteur> le <YYYY-MM-DD> sur <empreinte> — verdict: PASS, <ce qui en est sorti>
 
 Sur un echec, la famille est OBLIGATOIRE :
 

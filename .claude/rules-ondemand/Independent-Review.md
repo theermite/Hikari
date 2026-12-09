@@ -127,7 +127,7 @@ does not guarantee one. The hard guarantee stays an external verifier (`Quality.
 reviewer's first line verbatim.
 
 **The reviewer emits the marker itself, never a paraphrase** (independent review,
-2026-08-30). The review agents are told to answer with `[REVIEW] par <relecteur> le <date>
+2026-08-30). The review agents are told to answer with `[REVIEW] par <relecteur> le <date> sur <empreinte>
 — verdict: ...` as their first line — the exact form both gates parse. A template
 prescribing any other wording (`VERDICT: PASS`) makes a compliant reviewer INVISIBLE to
 the gates, so a real FAIL never opens its `[CAUSE]` obligation. That defect was introduced
