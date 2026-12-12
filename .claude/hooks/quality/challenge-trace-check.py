@@ -139,6 +139,32 @@ def dit_aucune(contenu: str) -> bool:
     return bool(_AUCUNE_RE.match(_corps_regles(contenu)))
 
 
+# « La boîte à outils d'abord » (Jay 2026-12-11): le rapport dit ce qui a été réutilisé et ce qui a été créé, avec la
+# raison de chaque création. Sans cette ligne, rien ne montre qu'on a cherché avant de construire.
+_TITRE_BRIQUES_RE = re.compile(r"^[ \t]*#{1,6}[ \t]*[*_ ]*briques?[ \t]+r[eé]utilis[eé]es?[ \t]*/[ \t]*cr[eé]{2,3}s?\b.*$", re.I | re.M)
+_CREEE_RE = re.compile(r"\bcr[eé]{1,3}s?\b", re.I)
+
+
+def _corps_briques(contenu: str) -> str:
+    m = _TITRE_BRIQUES_RE.search(contenu or "")
+    if not m:
+        return ""
+    corps = re.split(r"\n[ \t]*#{1,6}[ \t]", contenu[m.end():m.end() + 2500])[0].strip()
+    return "" if re.fullmatch(r"(?:<[^>]*>\s*)+", corps) else corps
+
+
+def bricks_section(contenu: str) -> bool:
+    """La section « Briques réutilisées / créées » existe ET répond (« aucune brique », ou la liste)."""
+    return bool(_corps_briques(contenu))
+
+
+def created_without_reason(contenu: str) -> list[str]:
+    """Les lignes qui disent « créée » sans dire la raison."""
+    return [ligne.strip() for ligne in _corps_briques(contenu).splitlines()
+            if _CREEE_RE.search(ligne) and not re.search(r"raison", ligne, re.I)
+            and not re.match(r"^\W*aucune?\b", ligne.strip(), re.I)]
+
+
 def _git(racine: Path, *args: str) -> list[str]:
     try:
         sortie = subprocess.run(["git", "-C", str(racine), *args], capture_output=True, text=True,
@@ -174,6 +200,10 @@ def verdict(chemin: str, contenu: str) -> str | None:
         return _refus_reproches()
     if not rules_section(contenu):
         return _refus_regles()
+    if not bricks_section(contenu):
+        return _refus_briques()
+    if created_without_reason(contenu):
+        return _refus_briques(created_without_reason(contenu))
     return None
 
 
@@ -235,6 +265,22 @@ def _refus_regles() -> str:
             "ce qu'il fait, pourquoi, et ce que Jay a décidé (ou « à valider »)."
         ),
         reference=".claude/rules/01-Lecture.md § 5 (ce qui se transmet avec chaque réponse)",
+    )
+
+
+def _refus_briques(sans_raison: list[str] | None = None) -> str:
+    return format_block(
+        reason=("rapport de session sans section « Briques réutilisées / créées » remplie"
+                if not sans_raison else
+                "brique créée sans raison écrite : " + " ; ".join(sans_raison[:3])),
+        recovery=(
+            "Ajouter la section au rapport :\n"
+            "  ## Briques réutilisées / créées\n"
+            "  - réutilisée : <brique et version> (branchée dans <endroit>)\n"
+            "  - créée : <pièce>, raison : <pourquoi aucune brique de la Toolbox ne convenait>\n"
+            "OU « aucune brique : séance sans code ». Chaque pièce créée porte sa raison."
+        ),
+        reference=".claude/rules/03-Qualite.md § 5 (la boîte à outils d'abord, Jay 2026-12-11)",
     )
 
 

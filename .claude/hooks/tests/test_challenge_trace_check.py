@@ -101,7 +101,8 @@ def test_the_gate_lets_a_traced_report_through():
     verdict = gate.verdict(
         "docs/Sessions/Session-2026-09-06-001.md",
         "Bilan.\n[NO-CHALLENGE] motif: chemin-unique-impose\n"
-        "## Reproches de livraison\naucun\n## Règles posées\naucune\n")
+        "## Reproches de livraison\naucun\n## Briques réutilisées / créées\naucune brique : séance sans code\n"
+        "## Règles posées\naucune\n")
     assert verdict is None
 
 
@@ -170,7 +171,8 @@ def test_the_gate_lets_a_complete_report_through():
     verdict = gate.verdict(
         "docs/Sessions/Session-2026-09-06-001.md",
         "[NO-CHALLENGE] motif: chemin-unique-impose\n\n"
-        "## Reproches de livraison\n\naucun\n\n## Règles posées\n\naucune\n")
+        "## Reproches de livraison\n\naucun\n\n## Briques réutilisées / créées\n\naucune brique : séance sans code\n\n"
+        "## Règles posées\n\naucune\n")
     assert verdict is None
 
 
@@ -180,7 +182,8 @@ def test_the_gate_lets_a_complete_report_through():
 # chaque règle, annexe, garde-fou ou compétence posé dans la séance — et « aucune » est refusé quand
 # le dépôt montre le contraire.
 
-BASE = "[NO-CHALLENGE] motif: chemin-unique-impose\n\n## Reproches de livraison\n\naucun\n\n"
+BASE = ("[NO-CHALLENGE] motif: chemin-unique-impose\n\n## Reproches de livraison\n\naucun\n\n"
+        "## Briques réutilisées / créées\n\naucune brique : séance sans code\n\n")
 RAPPORT = "docs/Sessions/Session-2026-10-26-001.md"
 
 
@@ -298,3 +301,49 @@ def test_an_edit_that_cannot_be_applied_is_not_judged(tmp_path):
 
 def test_a_write_is_judged_on_its_content():
     assert gate.contenu_complet(_charge("Write", {"file_path": "x.md", "content": "tout"})) == "tout"
+
+
+# --- « La boîte à outils d'abord » (Jay 2026-12-11): le rapport dit ce qui a été réutilisé et ce qui a été créé ----
+
+SANS_BRIQUES = BASE.split("## Briques")[0]
+
+
+def test_a_report_without_the_bricks_section_is_refused_and_says_how():
+    verdict = gate.verdict(RAPPORT, SANS_BRIQUES + "## Règles posées\n\naucune\n")
+    assert verdict is not None and "Briques réutilisées / créées" in verdict and "raison" in verdict
+
+
+def test_the_bricks_title_alone_is_not_an_answer():
+    assert gate.bricks_section(SANS_BRIQUES + "## Briques réutilisées / créées\n\n## Règles posées\naucune") is False
+
+
+def test_reused_and_created_bricks_with_their_reason_are_a_valid_answer():
+    corps = ("## Briques réutilisées / créées\n\n- réutilisée : ex-mcp-client 0.1.0, branchée\n"
+             "- créée : `Kobo.Documents.Templates`, raison : la brique ne rend pas le PDF\n\n")
+    assert gate.verdict(RAPPORT, SANS_BRIQUES + corps + "## Règles posées\n\naucune\n") is None
+
+
+def test_a_created_brick_without_a_reason_is_refused():
+    corps = "## Briques réutilisées / créées\n\n- créée : `Kobo.Documents.Templates`\n\n"
+    verdict = gate.verdict(RAPPORT, SANS_BRIQUES + corps + "## Règles posées\n\naucune\n")
+    assert verdict is not None and "raison" in verdict
+
+
+def test_the_bricks_section_survives_accents_and_formatting():
+    for titre in ("## Briques réutilisées / créées", "## Briques reutilisees / creees", "### **Briques réutilisées / créées**",
+                  "## Briques réutilisées/créées"):
+        assert gate.bricks_section(SANS_BRIQUES + titre + "\n\naucune brique : séance sans code\n") is True
+
+
+def test_a_section_with_only_a_placeholder_is_refused():
+    assert gate.bricks_section(SANS_BRIQUES + "## Briques réutilisées / créées\n\n<à remplir>\n") is False
+
+
+def test_saying_no_brick_was_created_is_not_a_created_brick_without_reason():
+    corps = "## Briques réutilisées / créées\n\naucune brique créée, aucune réutilisée : séance sans code\n\n"
+    assert gate.verdict(RAPPORT, SANS_BRIQUES + corps + "## Règles posées\n\naucune\n") is None
+
+
+def test_another_title_is_not_the_bricks_section():
+    for titre in ("## Briques utilisées", "## Briques réutilisées", "## Briques créées"):
+        assert gate.bricks_section(SANS_BRIQUES + titre + "\n\naucune brique\n") is False

@@ -35,24 +35,16 @@ from common import (  # noqa: E402
     read_hook_input,
 )
 from session_state import read_state, write_state  # noqa: E402
-from transcript_reader import has_instructions_attachment, has_read_file  # noqa: E402
+from agent_journal import SAFE_AGENT_ID, journal_propre  # noqa: E402
+from transcript_reader import has_instructions_attachment, has_read_file  # noqa: E402  # noqa: E402
 
 ETAT = annexes.ETAT_LUES
-SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+SAFE_ID = SAFE_AGENT_ID  # un seul motif, dans transcript_reader
 
 
 def _journal(data: dict) -> tuple[str, bool]:
-    """(journal à lire, lisible). Un sous-agent reçoit le journal de son PARENT (mesure du 2026-07-16, voir
-    `reformulate-gate.py`): ses lectures sont dans le sien, `subagents/agent-<id>.jsonl`. Illisible = on laisse
-    passer — un garde-fou qui se déclenche à tous les coups retire la capacité sans rien protéger."""
-    parent = data.get("transcript_path", "") or ""
-    agent = data.get("agent_id")
-    if not agent or not isinstance(agent, str) or not SAFE_ID.match(agent):
-        return parent, True
-    if not parent:
-        return "", False
-    propre = Path(parent).with_suffix("") / "subagents" / f"agent-{agent}.jsonl"
-    return (str(propre), True) if propre.exists() else ("", False)
+    """(journal à lire, lisible) : voir `transcript_reader.journal_propre` (journal propre d'un sous-agent)."""
+    return journal_propre(data)
 
 
 def _livree(transcript: str, fichier: str) -> bool:

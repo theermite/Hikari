@@ -32,6 +32,16 @@
         ]
       },
       {
+        "matcher": "Agent|Task|mcp__ccd_session__start_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/delegation-toolbox-check.py",
+            "description": "La boite a outils d'abord (Jay 2026-12-11) : refuse un agent ou une seance lancee dont le brief ne porte pas l'etape 0 (chercher dans la Toolbox, brancher plutot que reconstruire)"
+          }
+        ]
+      },
+      {
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {
@@ -273,6 +283,16 @@
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/pre-code-veille-check.py",
             "description": "Veille / SKB evidence guard: block source code writes without [VEILLE]/[SKB]/[VEILLE-SKIP] marker"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/toolbox-first-check.py",
+            "description": "La boite a outils d'abord (Jay 2026-12-11) : un NOUVEAU fichier de code dans la source d'un depot consommateur : refuse si son nom est celui d'une brique de la Toolbox (sauf marqueur existe: de cette brique), avertit si le marqueur [TOOLBOX] ou la recherche dans l'index manque (voie du milieu, Jay 2026-12-12)"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lego/toolbox-elixir-inventory.py",
+            "description": "Jumeau Elixir de l'inventaire d'interface : avertit quand un module serveur porte le nom d'une brique elixir/ de la Toolbox"
           },
           {
             "type": "command",

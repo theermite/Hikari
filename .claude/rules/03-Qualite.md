@@ -79,6 +79,18 @@ Avant d'écrire une pièce, chercher si elle existe déjà — dans le dépôt, 
 dans la bibliothèque de composants. Le contrôle se fait sur le **contrat** de la pièce, pas seulement
 sur son nom : une pièce forcée hors de son contrat coûte plus cher qu'une construction locale.
 
+**La boîte à outils d'abord** (Jay 2026-12-11, « build once, use forever ») : on cherche dans la Toolbox
+(`INDEX.md`, `index/briques.yaml`) **avant** de construire, puis on branche au lieu de réécrire. Tenu par du code :
+
+| Où | Garde-fou | Ce qu'il fait |
+|---|---|---|
+| Fichier de code neuf, dans la source d'un dépôt consommateur | `guards/toolbox-first-check.py` | **refuse** si son nom est celui d'une brique (sauf marqueur `existe:` qui nomme cette brique) ; **avertit** si le marqueur `[TOOLBOX] cherché: <mots> -> existe: <brique et version> \| rien` ou la recherche réelle dans l'index manque (Jay 2026-12-12, « la voie du milieu ») |
+| Module Elixir qui porte le nom d'une brique | `lego/toolbox-elixir-inventory.py` | avertit, nomme la brique |
+| Brief d'un agent ou d'une séance lancée | `guards/delegation-toolbox-check.py` | **refuse** un brief sans l'étape 0 « chercher dans la Toolbox » |
+| Rapport de séance | `quality/challenge-trace-check.py` | **refuse** un rapport sans « Briques réutilisées / créées », chaque création avec sa raison |
+
+Ne déclenchent rien : tests, réglages, migrations, fichiers générés, modification d'un fichier existant.
+
 ## 6. Un correctif est un changement de garde-fou
 
 Un correctif de garde-fou mérite son test, sa relecture par un contexte neuf, et une **mutation** qui

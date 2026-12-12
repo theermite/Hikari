@@ -495,3 +495,4 @@ def has_instructions_attachment(transcript_path: str | Path, file_path_substring
             if needle in fp.replace("\\", "/"):
                 return True
     return False
+
