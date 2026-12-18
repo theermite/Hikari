@@ -5,8 +5,12 @@ Pur, stdlib seule. Trois questions, dans cet ordre :
   2. le texte porte-t-il `[ACCORD-JAY] "<phrase>"` ? -> phrase_citee
   3. la phrase est-elle dite par Jay, récemment, et exprime-t-elle un lancement ? -> accord_verifie
 
-Méthode (recul du 2026-12-17, trois relectures FAIL de la famille « liste de mots sur du texte libre ») : le DERNIER message réel de Jay,
-entier, doit être une réponse courte d'une liste fermée ; un doute plus récent annule un « oui » plus ancien. Le reste passe par `offer`.
+Méthode (recul du 2026-12-17 après trois relectures FAIL de la famille « liste de mots sur du texte libre », reprise le 2026-12-18) :
+le DERNIER message réel de Jay est lu LIGNE PAR LIGNE ; la ligne qui commence par la phrase citée doit, seule, être un ordre net :
+réponse courte d'une liste fermée, ou verbe de lancement + « séance/session » en 10 mots au plus dont la suite est elle aussi fermée
+(mots de liaison, puis un morceau continu du titre de la demande) ; jamais de question, de citation « > » ni de passé. Les autres lignes du
+message n'ont pas d'effet, sauf une ligne courte juste après qui annule (« non », « attends »). Un message plus récent annule un accord plus
+ancien. Le reste passe par `offer`.
 LIMITE : le garde ne sait pas ce que « oui » répondait ; il vérifie que Jay a dit un mot d'accord récemment, pas qu'il visait CETTE séance.
 """
 
@@ -33,11 +37,24 @@ _ACCORD = [
 _REGARDER = ["regarde", "regardes", "regarder", "verifie", "verifier", "dis moi", "dire", "qu est ce que", "que penses", "en penses"]
 _ATTENTE = ["attends", "attend", "stop", "avant de", "jamais"]
 # Mots d'appui qui précèdent l'accord sans en changer le sens (« Ok, lance »).
-_APPUI = {"ok", "oui", "alors", "bon", "allez", "donc", "et", "ben", "bah", "parfait", "super", "top", "nickel"}
+_APPUI = {"ok", "oui", "ouais", "alors", "bon", "allez", "donc", "et", "ben", "bah", "parfait", "super", "top", "nickel"}
 # Après le mot d'accord, SEULS ces mots sont admis (méthode fermée, recul du 2026-12-17 après deux relectures FAIL de la famille
 # « liste de mots sur du texte libre ») : toute autre suite (« lance les tests », « oui mais pas maintenant ») passe par la carte `offer`.
 _SUITE = {"la", "le", "les", "y", "maintenant", "svp", "stp", "s", "il", "te", "plait", "tout", "de", "suite", "seance", "cette", "ca", "moi"}
-_SUITE |= {mot for terme in _ACCORD for mot in terme.split()}  # les mots d'accord eux-mêmes (« yes », « feu vert »…)
+_SUITE |= {mot for terme in _ACCORD for mot in terme.split()}
+# Verbes de lancement : avec l'un d'eux en tête, un complément qui nomme une séance (« la séance de la démo ») est admis, en 10 mots au plus.
+_VERBES = {"lance", "lancer", "lancez", "demarre", "demarrer", "demarrez"}
+_NOM_SEANCE = {"seance", "seances", "session", "sessions"}
+LIGNE_MAX_MOTS = 10
+# Simples accusés de réception : ils ne valent accord que si le message ne contient rien d'autre (« ok / pas tout de suite » doit refuser).
+_FAIBLES = {"oui", "ouais", "ok", "yes", "d accord", "c est bon"}
+# Complément d'un verbe de lancement (liste FERMÉE, recul du 2026-12-18 après deux relectures FAIL) : déterminants et nombres avant le nom de
+# séance ; après lui, des mots de liaison puis un morceau continu du TITRE de la demande (c'est lui qui nomme la séance), ou rien.
+_DETERMINANTS = {"la", "le", "les", "l", "une", "un", "cette", "ce", "ces", "deux", "trois", "quatre", "toutes", "tous", "tout", "mes", "ma", "ton", "ta", "les"}
+_LIAISON = {"de", "du", "des", "d", "la", "le", "les", "l", "the", "of", "pour", "sur", "s", "il", "te", "plait", "svp", "stp"}
+_SYMBOLE = re.compile(r"_|[^\w\s'’.,!;:()\-«»\"“”]")
+_PASSE = re.compile(r"\b(?:lancée?s?|démarrée?s?)\b", re.IGNORECASE)
+_ANNULE_SUIVANTE = {"non", "pas", "attends", "attend", "stop", "nan", "nope", "finalement", "annule", "mais"}  # sur une ligne courte, sans « ? »
 
 
 def normaliser(texte: str) -> str:
@@ -127,24 +144,65 @@ def messages_recents_de_jay(transcript_path: str, n: int = MESSAGES_RECENTS) -> 
     return sortie
 
 
-def phrase_exprime_un_lancement(phrase: str) -> bool:
-    p = normaliser(phrase)
-    if not p or "?" in phrase or _contient(p, _REGARDER):
+def _morceau_du_titre(nom: list[str], titre: str) -> bool:
+    """Le nom de la séance cité par Jay est un morceau CONTINU du titre de la demande (recul du 2026-12-18, deux relectures FAIL :
+    prendre les mots de toute la demande rouvrait la liste, une consigne contient presque toujours « pas »)."""
+    t = normaliser(titre).split()
+    return any(t[i:i + len(nom)] == nom for i in range(len(t) - len(nom) + 1))
+
+
+def ligne_est_un_ordre(ligne: str, titre: str = "") -> bool:
+    """La ligne, À ELLE SEULE, est un ordre de lancement net (les autres lignes du message ne comptent pas)."""
+    if _SYMBOLE.search(ligne):  # un emoji ou un signe (❌, 🙅) disparaît à la normalisation : dans le doute, pas un ordre net
         return False
-    return _reponse_fermee(_sans_appui(p)) and not _annule(_sans_appui(p))
+    if ligne.lstrip().startswith(">") or _PASSE.search(ligne):  # citation d'un texte, ou récit au passé (« lancé hier »)
+        return False
+    p = normaliser(ligne)
+    if not p or "?" in ligne or _contient(p, _REGARDER) or _contient(p, _ATTENTE):
+        return False
+    norm = _sans_appui(p)
+    if _reponse_fermee(norm):
+        return True
+    mots = norm.split()
+    if len(mots) > LIGNE_MAX_MOTS or mots[0] not in _VERBES:
+        return False
+    i = next((k for k, m in enumerate(mots) if m in _NOM_SEANCE), None)
+    if i is None or not all(m in _DETERMINANTS for m in mots[1:i]):
+        return False
+    reste = mots[i + 1:]
+    while reste and reste[0] in _LIAISON:
+        reste = reste[1:]
+    return not reste or _morceau_du_titre(reste, titre)
 
 
-def accord_verifie(phrase: str, messages: list[str]) -> tuple[bool, str]:
-    """(ok, raison du refus). Le MESSAGE ENTIER de Jay (dernier message réel), mots d'appui retirés, doit être la phrase citée :
-    un refus dans une phrase voisine du même message ne peut donc pas passer. Une question annule."""
+def phrase_exprime_un_lancement(phrase: str, titre: str = "") -> bool:
+    return ligne_est_un_ordre(phrase, titre)
+
+
+def _commence_par(norm_ligne: str, cible: str) -> bool:
+    return norm_ligne == cible or norm_ligne.startswith(cible + " ")
+
+
+def accord_verifie(phrase: str, messages: list[str], titre: str = "") -> tuple[bool, str]:
+    """(ok, raison du refus). Dans le dernier message réel de Jay, une LIGNE doit commencer par la phrase citée ET être, seule,
+    un ordre net. Les autres lignes (question, « vérifie », plainte) n'ont pas d'effet."""
     if not phrase:
         return False, "pas-de-marqueur"
-    if not phrase_exprime_un_lancement(phrase):
+    if not phrase_exprime_un_lancement(phrase, titre):
         return False, "pas-un-accord"
     cible = _sans_appui(normaliser(phrase))
     for message in messages:
-        if "?" in message:
-            return False, "question"
-        if _sans_appui(normaliser(message)) == cible:
-            return True, ""
+        lignes = [ligne for ligne in message.splitlines() if ligne.strip()]
+        if cible in _FAIBLES and len(lignes) > 1:
+            return False, "pas-un-accord"
+        trouvees = [ligne for ligne in lignes if _commence_par(_sans_appui(normaliser(ligne)), cible)]
+        for k, ligne in enumerate(lignes):
+            if ligne in trouvees and ligne_est_un_ordre(ligne, titre):
+                brute = lignes[k + 1] if k + 1 < len(lignes) else ""
+                suivante = normaliser(brute).split()
+                if "?" not in brute and len(suivante) <= 4 and _ANNULE_SUIVANTE & set(suivante):
+                    return False, "annule-par-jay"  # « lance » puis, juste après, « non » / « attends »
+                return True, ""
+        if trouvees:
+            return False, "question" if any("?" in ligne for ligne in trouvees) else "pas-un-accord"
     return False, "phrase-introuvable"

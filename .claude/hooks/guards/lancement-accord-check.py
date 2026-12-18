@@ -39,7 +39,7 @@ def main() -> None:
         sys.exit(0)
     try:
         messages = messages_recents_de_jay(str(data.get("transcript_path") or ""))
-        ok, cause = accord_verifie(phrase_citee(texte), messages)
+        ok, cause = accord_verifie(phrase_citee(texte), messages, str(entree.get("title") or ""))
     except Exception as erreur:  # un garde qui plante laisse passer : ici il refuse
         ok, cause = False, f"erreur interne du garde ({type(erreur).__name__})"
     if ok:

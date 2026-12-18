@@ -30,6 +30,7 @@ def _transcript(tmp_path: Path, entrees: list[dict]) -> str:
 
 
 def _run(outil: str, transcript: str | None, **entree) -> subprocess.CompletedProcess:
+    entree = {"title": "Séance démo identité The Ermite", **entree}  # le titre nomme la séance ; un test peut le remplacer
     data = {"tool_name": outil, "tool_input": entree}
     if transcript is not None:
         data["transcript_path"] = transcript
@@ -42,7 +43,7 @@ def _jay(tmp_path, *textes, apres=()):
 
 
 def _marqueur(phrase: str) -> str:
-    return f'Corrige X. [ACCORD-JAY] "{phrase}"'
+    return f'Corrige X, séance démo, identité, The Ermite. [ACCORD-JAY] "{phrase}"'
 
 
 # --- ce qui n'est pas concerné ---------------------------------------------------------------------------------
@@ -276,3 +277,122 @@ def test_ouvre_n_est_plus_un_accord(tmp_path):
 def test_ok_merci_est_un_accuse_de_reception_pas_un_accord(tmp_path):
     t = _jay(tmp_path, "ok merci")
     assert _run(START, t, initiation="user_asked", prompt=_marqueur("ok merci")).returncode == 2
+
+
+# --- l'accord se cherche LIGNE PAR LIGNE (Jay 2026-12-18) ----------------------------------------------------------
+# Constat : Jay a écrit une ligne d'accord nette dans un message de plusieurs lignes ; le garde lisait le message entier
+# et refusait à cause d'une autre ligne (« (verifie) », une question, une plainte).
+MESSAGE_DEMO = (
+    "Il faut aussi regarder le déploiement (verifie) et me dire où ça en est.\n"
+    "lance la séance de la démo\n"
+    "Pourquoi tu n'as pas fait ça avant ?"
+)
+
+
+@pytest.mark.parametrize("phrase,message", [
+    ("lance la séance de la démo", MESSAGE_DEMO),
+    ("Lance La session d'identité The Ermite", "Dis-moi (verifie) si le logo est prêt.\nLance La session d'identité The Ermite\nMerci."),
+    ("lance les deux séances", "lance les deux séances\nC'est la troisième fois que je te le dis !\nPourquoi tu ne le fais pas ?"),
+    ("vas-y", "Regarde le dépôt.\nvas-y\nQu'est-ce que tu en penses ?"),
+])
+def test_ligne_d_accord_nette_passe_malgre_les_autres_lignes_du_message(tmp_path, phrase, message):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur(phrase)).returncode == 0
+
+
+@pytest.mark.parametrize("ligne", [
+    "ne lance pas la séance de la démo",
+    "pas de lancement pour l'instant",
+    "lance la séance de la démo (verifie)",
+    "lance la séance de la démo ?",
+    "lance la séance de la démo mais pas maintenant",
+    "lance les tests",
+    "regarde la séance de la démo",
+    "lance la séance et supprime tout",
+])
+def test_la_ligne_porteuse_de_la_phrase_doit_etre_elle_meme_un_ordre_net(tmp_path, ligne):
+    t = _jay(tmp_path, f"Bonjour.\n{ligne}\nMerci.")
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur(ligne)).returncode == 2
+
+
+def test_phrase_absente_du_message_multi_lignes_reste_refusee(tmp_path):
+    t = _jay(tmp_path, MESSAGE_DEMO)
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur("lance la séance du site")).returncode == 2
+
+
+def test_phrase_qui_n_est_pas_le_debut_d_une_ligne_reste_refusee(tmp_path):
+    t = _jay(tmp_path, "Surtout ne fais rien : lance la séance de la démo, je ne veux pas.")
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur("lance la séance de la démo")).returncode == 2
+
+
+def test_la_ligne_d_accord_doit_etre_dans_le_dernier_message_pas_dans_un_ancien(tmp_path):
+    t = _jay(tmp_path, "lance la séance de la démo", "Finalement je réfléchis.")
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur("lance la séance de la démo")).returncode == 2
+
+
+def test_un_simple_ok_ne_vaut_accord_que_seul_dans_le_message(tmp_path):
+    t = _jay(tmp_path, "ok\nj'ai un doute sur le reste")
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur("ok")).returncode == 2
+
+
+def test_un_ordre_net_comme_oui_fais_le_passe_sur_sa_ligne(tmp_path):
+    t = _jay(tmp_path, "Regarde (verifie) le reste.\nOui, fais-le s'il te plaît\nPourquoi pas ?")
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur("Oui, fais-le s'il te plaît")).returncode == 0
+
+
+# --- relecture du 2026-12-18 (FAIL) : une suite libre après « séance » laissait passer un report ou une annulation ------
+@pytest.mark.parametrize("ligne", [
+    "lance la séance demain", "lance la séance un autre jour", "lance la séance, annule", "lance la séance, laisse tomber",
+    "lance la séance, oublie", "lance la séance nan", "lance la séance, nope", "lance la séance, je rigole",
+    "lance la séance en pause", "lance seulement la séance X", "lancé la séance hier", "> lance la séance",
+])
+def test_une_suite_libre_apres_seance_n_est_pas_un_ordre_net(tmp_path, ligne):
+    t = _jay(tmp_path, ligne)
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur(ligne) + " Titre : démo.").returncode == 2
+
+
+@pytest.mark.parametrize("message", ["go\nattends", "lance\nnon", "vas-y\nnon attends pas", "lance\nlance pas", "fonce\nmais pas maintenant"])
+def test_la_ligne_qui_suit_un_accord_court_et_l_annule_refuse(tmp_path, message):
+    t = _jay(tmp_path, message)
+    phrase = message.splitlines()[0]
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur(phrase)).returncode == 2
+
+
+def test_le_nom_de_la_seance_doit_venir_de_la_demande_de_lancement(tmp_path):
+    t = _jay(tmp_path, "lance la séance de la démo")
+    ok = _run(START, t, initiation="user_asked", title="Démo", prompt=_marqueur("lance la séance de la démo"))
+    assert ok.returncode == 0
+    ko = _run(START, t, initiation="user_asked", title="Site", prompt='Corrige le site. [ACCORD-JAY] "lance la séance de la démo"')
+    assert ko.returncode == 2
+
+
+# --- 2e relecture FAIL (2026-12-18) : le complément est un morceau continu du TITRE seul, jamais des mots de toute la demande -----
+CONSIGNE = "Ne touche pas au module de paiement. Pas de mise en ligne. Plus tard on verra, annule si besoin, nope."
+
+
+@pytest.mark.parametrize("ligne", [
+    "lance la séance pas maintenant", "lance la séance plus tard", "lance la séance demain", "lance la séance pause",
+    "lance la séance nope", "lance la séance annule",
+])
+def test_les_mots_de_la_consigne_n_ouvrent_pas_le_complement(tmp_path, ligne):
+    t = _jay(tmp_path, ligne)
+    r = _run(START, t, initiation="user_asked", title="Séance de refonte", prompt=CONSIGNE + f' [ACCORD-JAY] "{ligne}"')
+    assert r.returncode == 2
+
+
+def test_un_morceau_continu_du_titre_passe_un_melange_de_mots_du_titre_non(tmp_path):
+    ok = _jay(tmp_path, "lance la séance plan de demain")
+    assert _run(START, ok, initiation="user_asked", title="Plan de demain", prompt='[ACCORD-JAY] "lance la séance plan de demain"').returncode == 0
+    ko = _jay(tmp_path, "lance la séance demain plan")
+    assert _run(START, ko, initiation="user_asked", title="Plan de demain", prompt='[ACCORD-JAY] "lance la séance demain plan"').returncode == 2
+
+
+@pytest.mark.parametrize("ligne", ["lance la séance ❌", "lance la séance 🙅", "lance la séance -_-"])
+def test_un_symbole_de_refus_en_fin_de_ligne_n_est_pas_un_ordre_net(tmp_path, ligne):
+    t = _jay(tmp_path, ligne)
+    assert _run(START, t, initiation="user_asked", title="Démo", prompt=f'[ACCORD-JAY] "{ligne}"').returncode == 2
+
+
+def test_ouais_ok_n_est_qu_un_accuse_de_reception_comme_ok_seul(tmp_path):
+    t = _jay(tmp_path, "ouais ok\nplutôt demain")
+    assert _run(START, t, initiation="user_asked", prompt='[ACCORD-JAY] "ouais ok"').returncode == 2
