@@ -146,25 +146,78 @@ def messages_recents_de_jay(transcript_path: str, n: int = MESSAGES_RECENTS) -> 
 
 def _morceau_du_titre(nom: list[str], titre: str) -> bool:
     """Le nom de la séance cité par Jay est un morceau CONTINU du titre de la demande (recul du 2026-12-18, deux relectures FAIL :
-    prendre les mots de toute la demande rouvrait la liste, une consigne contient presque toujours « pas »)."""
+    prendre les mots de toute la demande rouvrait la liste, une consigne contient presque toujours « pas »).
+    Les mots de liaison (et, de, pour…) séparent des morceaux : chacun doit être, seul, un morceau continu du titre."""
     t = normaliser(titre).split()
-    return any(t[i:i + len(nom)] == nom for i in range(len(t) - len(nom) + 1))
+    morceaux, courant = [], []
+    for m in nom:
+        if m in _LIAISON or m == "et":
+            if courant:
+                morceaux.append(courant)
+            courant = []
+        else:
+            courant.append(m)
+    if courant:
+        morceaux.append(courant)
+    return all(any(t[i:i + len(c)] == c for i in range(len(t) - len(c) + 1)) for c in morceaux)
+
+
+# Demande polie = ordre (Jay 2026-12-18) : cadres FERMÉS, suivis directement du verbe de lancement. « Est-ce qu'on devrait / faut-il / je lance ? »
+# (Takumi qui demande) et le doute (« peut-être », « je ne sais pas si ») n'y figurent pas : ils restent refusés.
+_CADRES_POLIS = [
+    "est ce que tu pourrais", "est ce que vous pourriez", "est ce que tu peux", "est ce que vous pouvez",
+    "tu pourrais", "vous pourriez", "pourrais tu", "pourriez vous", "peux tu", "pouvez vous", "tu peux", "vous pouvez",
+]
+_POLITESSE = [["s", "il", "te", "plait"], ["s", "il", "vous", "plait"], ["svp"], ["stp"]]
+
+
+def _sans_politesse(mots: list[str]) -> list[str]:
+    """Retire « s'il te plaît / svp / stp » en tête et en queue de ligne."""
+    changement = True
+    while changement:
+        changement = False
+        for f in _POLITESSE:
+            if mots[:len(f)] == f:
+                mots, changement = mots[len(f):], True
+            if len(mots) >= len(f) and mots[-len(f):] == f:
+                mots, changement = mots[:-len(f)], True
+    return mots
+
+
+def _apres_cadre_poli(mots: list[str]) -> list[str] | None:
+    """Les mots qui suivent un cadre de demande polie (« peux-tu me »), ou None si la ligne n'en ouvre pas un."""
+    for cadre in _CADRES_POLIS:
+        c = cadre.split()
+        if mots[:len(c)] == c:
+            reste = mots[len(c):]
+            if reste and reste[0] in ("me", "nous"):
+                reste = reste[1:]
+            return _sans_politesse(reste)
+    return None
 
 
 def ligne_est_un_ordre(ligne: str, titre: str = "") -> bool:
     """La ligne, À ELLE SEULE, est un ordre de lancement net (les autres lignes du message ne comptent pas)."""
-    if _SYMBOLE.search(ligne):  # un emoji ou un signe (❌, 🙅) disparaît à la normalisation : dans le doute, pas un ordre net
+    brute = ligne.rstrip()
+    question = brute.endswith("?")  # un « ? » final ne vaut que pour une demande polie ; ailleurs dans la ligne, il refuse
+    if question:
+        brute = brute[:-1]
+    if "?" in brute or _SYMBOLE.search(brute):  # un emoji ou un signe (❌, 🙅) disparaît à la normalisation : dans le doute, pas un ordre net
         return False
-    if ligne.lstrip().startswith(">") or _PASSE.search(ligne):  # citation d'un texte, ou récit au passé (« lancé hier »)
+    if brute.lstrip().startswith(">") or _PASSE.search(brute):  # citation d'un texte, ou récit au passé (« lancé hier »)
         return False
-    p = normaliser(ligne)
-    if not p or "?" in ligne or _contient(p, _REGARDER) or _contient(p, _ATTENTE):
+    p = normaliser(brute)
+    if not p or _contient(p, _REGARDER) or _contient(p, _ATTENTE):
         return False
-    norm = _sans_appui(p)
-    if _reponse_fermee(norm):
+    mots = _sans_politesse(_sans_appui(p).split())
+    if not question and _reponse_fermee(" ".join(mots)):
         return True
-    mots = norm.split()
-    if len(mots) > LIGNE_MAX_MOTS or mots[0] not in _VERBES:
+    poli = _apres_cadre_poli(mots)
+    if poli is not None:
+        mots = poli
+    elif question:
+        return False
+    if not mots or len(mots) > LIGNE_MAX_MOTS or mots[0] not in _VERBES:
         return False
     i = next((k for k, m in enumerate(mots) if m in _NOM_SEANCE), None)
     if i is None or not all(m in _DETERMINANTS for m in mots[1:i]):

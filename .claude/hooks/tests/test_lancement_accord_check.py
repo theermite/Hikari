@@ -135,7 +135,6 @@ def test_sans_transcription_le_garde_refuse(tmp_path):
     "vérifie la panne",
     "dis-moi ce qui se passe",
     "qu'est-ce que tu en penses",
-    "tu peux lancer une séance ?",
     "ne lance pas encore",
     "bonjour",
 ])
@@ -396,3 +395,57 @@ def test_un_symbole_de_refus_en_fin_de_ligne_n_est_pas_un_ordre_net(tmp_path, li
 def test_ouais_ok_n_est_qu_un_accuse_de_reception_comme_ok_seul(tmp_path):
     t = _jay(tmp_path, "ouais ok\nplutôt demain")
     assert _run(START, t, initiation="user_asked", prompt='[ACCORD-JAY] "ouais ok"').returncode == 2
+
+
+# --- la demande polie est un ordre (Jay 2026-12-18, 22h20) ----------------------------------------------------------------
+TITRE_MICHIBIKI = "Michibiki : retour micro, icônes natives, signal de pause"
+
+
+@pytest.mark.parametrize("phrase,titre", [
+    ("Est-ce que tu pourrais lancer les sessions, s'il te plaît ?", "Séances du lot"),
+    ("Peux-tu lancer la séance de la démo ?", "Démo"),
+    ("pourrais-tu lancer une session pour les polices", "Polices"),
+    ("Pouvez-vous lancer les séances", "Lot"),
+    ("Tu peux me lancer la séance Michibiki", TITRE_MICHIBIKI),
+    ("S'il te plaît, lance les sessions", "Lot"),
+    ("lance la session retour micro et icônes natives", TITRE_MICHIBIKI),
+    ("Peux-tu lancer la session Michibiki, stp ?", TITRE_MICHIBIKI),
+])
+def test_la_demande_polie_avec_verbe_de_lancement_et_seance_est_un_ordre(tmp_path, phrase, titre):
+    t = _jay(tmp_path, f"Merci pour le point.\n{phrase}\nEt dis-moi ce que tu en penses ?")
+    r = _run(START, t, initiation="user_asked", title=titre, prompt=f'[ACCORD-JAY] "{phrase}"')
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+
+
+@pytest.mark.parametrize("phrase", [
+    "Est-ce que je dois lancer la séance ?",
+    "Tu penses qu'on devrait lancer les sessions ?",
+    "Est-ce qu'on devrait lancer la séance ?",
+    "Faut-il lancer la séance ?",
+    "Je lance la séance ?",
+    "Peux-tu regarder où en est la séance ?",
+    "Peux-tu vérifier la séance ?",
+    "Peux-tu me dire si je lance la séance ?",
+    "Ne lance pas la séance",
+    "Peux-tu ne pas lancer la séance ?",
+    "Pourrais-tu lancer la séance demain ?",
+    "Peut-être que tu pourrais lancer la séance ?",
+    "Je ne sais pas si tu peux lancer la séance",
+    "Tu pourrais avoir lancé la séance",
+    "Est-ce que tu as lancé la séance ?",
+    "Peux-tu attendre avant de lancer la séance ?",
+    "Pourrais-tu lancer les tests ?",
+    "Peux-tu lancer la séance ? ou pas ?",
+    "> Peux-tu lancer la séance ?",
+])
+def test_la_question_ouverte_le_doute_la_negation_et_l_attente_restent_refuses(tmp_path, phrase):
+    t = _jay(tmp_path, phrase)
+    assert _run(START, t, initiation="user_asked", title="Démo", prompt=f'[ACCORD-JAY] "{phrase}"').returncode == 2
+
+
+def test_un_titre_descriptif_n_est_pas_refuse_quand_jay_nomme_les_sessions_par_leur_sujet(tmp_path):
+    t = _jay(tmp_path, "lance la session retour micro et icônes natives")
+    ok = _run(START, t, initiation="user_asked", title=TITRE_MICHIBIKI, prompt='[ACCORD-JAY] "lance la session retour micro et icônes natives"')
+    assert ok.returncode == 0
+    ko = _run(START, t, initiation="user_asked", title="Autre sujet", prompt='[ACCORD-JAY] "lance la session retour micro et icônes natives"')
+    assert ko.returncode == 2
