@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@theermite/morphic-adapter@2.0.0-beta.6'
+  - '@theermite/morphic-engine@2.0.0-beta.16'
