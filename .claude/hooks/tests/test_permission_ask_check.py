@@ -212,7 +212,7 @@ def test_a_clean_reply_leaves_no_reminder(tmp_path):
 
 
 def test_the_hook_lets_a_declared_stop_through():
-    reply = _declared("sortant") + "Veux-tu que j'envoie le message à Ange ?"
+    reply = _declared("sortant") + "Veux-tu que j'envoie le message à Marie ?"
     assert _run({"hook_event_name": "Stop", "last_assistant_message": reply}).returncode == 0
 
 
@@ -234,7 +234,7 @@ def test_other_short_forms_from_the_review_are_asks():
 
 def test_the_declaration_is_the_only_way_through_a_mutation_check():
     """Sans l'écart de la déclaration, la même demande est arrêtée: la déclaration est bien ce qui la laisse passer."""
-    ask = "Veux-tu que j'envoie le message à Ange ?"
+    ask = "Veux-tu que j'envoie le message à Marie ?"
     assert _kind(ask) == "permission" and _kind(_declared("sortant") + ask) is None
 
 

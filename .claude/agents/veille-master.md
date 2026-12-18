@@ -15,7 +15,7 @@ disallowedTools:
   - Write
   - Edit
   - Bash
-appele-par: "geste: /session-start etape 8 (veille) · /dev etape 1 · /concevoir etape 4 · /deploy etape 2"
+appele-par: "geste: /session-start etape 8 (veille) · /dev etape 1 · /concevoir etape 4 · /deploy etape 2 · /identite phase 1"
 ---
 
 # Veille Master

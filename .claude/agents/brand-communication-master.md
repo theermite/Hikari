@@ -17,7 +17,7 @@ disallowedTools:
   - Write
   - Edit
   - Bash
-appele-par: "geste: /concevoir etape 5 · /dev etapes 3 et 11"
+appele-par: "geste: /concevoir etape 5 · /dev etapes 3 et 11 · /identite phases 0, 2, 3, 7 et 8"
 ---
 
 # Brand Communication Master

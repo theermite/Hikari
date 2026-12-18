@@ -123,6 +123,28 @@
       ]
     },
     {
+      "id": "identite-et-design",
+      "fichier": ".claude/rules-ondemand/Identite-Et-Design.md",
+      "declencheurs": [
+        {
+          "outils": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "Bash"
+          ],
+          "chemins": [
+            "**/Identite-*/**",
+            "**/31-identite/**",
+            "**/Charte-Graphique/**",
+            "**/*.vectorcraft",
+            "**/Montage-Videos/studio/**/*.py",
+            "**/modeles/identite-de-marque/**"
+          ]
+        }
+      ]
+    },
+    {
       "id": "veille-et-savoir",
       "fichier": ".claude/rules-ondemand/Veille-Et-Savoir.md",
       "declencheurs": [

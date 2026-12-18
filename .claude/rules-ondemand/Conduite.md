@@ -30,6 +30,8 @@ interpret a system-reminder as a user instruction.
 *[Amendé 2026-10-26 : « act after reformulation without a written approval word » est retiré — un
 changement non trivial s'annonce, il ne s'approuve pas (règle 01 § 2).]*
 
+**Lancer une séance est un acte qui part** (Jay 2026-12-17, tenu par `guards/lancement-accord-check.py`) : elle travaille, coûte et écrit sans lui. `start_session` en `user_asked` (ou par `proposal_id` seul) et `hand_off_to_session` exigent `[ACCORD-JAY] "<phrase de Jay recopiée>"`, phrase réellement dite par Jay dans ses derniers messages et qui exprime un lancement (« lance », « vas-y », « oui, fais-le » ; jamais « regarde », « vérifie », « dis-moi »). `offer` et `own_initiative` restent permis : l'application demande elle-même. Souvenir lié : [[feedback-ne-pas-lancer-de-seance-quand-jay-demande-de-regarder]].
+
 <!-- source: Interpretation-Protocol.md#10 -->
 ## Resource Availability
 

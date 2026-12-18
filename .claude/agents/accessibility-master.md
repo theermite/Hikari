@@ -17,7 +17,7 @@ disallowedTools:
   - Write
   - Edit
   - Bash
-appele-par: "geste: /dev etapes 3 et 11 · /audit etape 7"
+appele-par: "geste: /dev etapes 3 et 11 · /audit etape 7 · /identite phases 4, 5, 6, 8 et 9"
 ---
 
 # Accessibility Master

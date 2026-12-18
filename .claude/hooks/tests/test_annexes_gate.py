@@ -412,3 +412,11 @@ def test_r3_a_report_written_in_a_temporary_folder_is_not_a_session_report(regis
 def test_r3_a_reading_that_names_a_message_with_a_command_stays_quiet(registre):
     assert _ids(registre, "Bash", commande="git commit -m 'note: docker compose up later'") == {
         "conduite", "identite-et-strategie", "conventions-et-pile"}
+
+
+def test_should_demand_the_identity_annex_for_a_brand_folder_and_the_studio_only(registre):
+    for chemin in ("D:/Montage-Videos/Atelier/31-identite/Identite-X/01-Essence/ESSENCE.md",
+                   "D:/Montage-Videos/studio/lib/x.py", "D:/a/logo.vectorcraft"):
+        assert "identite-et-design" in _ids(registre, "Write", chemin), chemin
+    for chemin in ("D:/30-Dev-Projects/Foo/src/studio/app.py", "D:/30-Dev-Projects/Foo/README.md"):
+        assert "identite-et-design" not in _ids(registre, "Write", chemin), chemin

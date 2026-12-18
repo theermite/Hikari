@@ -13,6 +13,10 @@ artefact instead of a sentence. Two things must be true:
      [AUDIT] outil: <tool> sur <empreinte> — critiques: <N>, hautes: <N>[, acceptees: <ids>]
      [AUDIT-SKIP] motif: <closed enum> sur <empreinte>
 
+A session may audit several repositories. A marker that NAMES another one right after its commit
+('sur <empreinte> depot: <name> — ...') is set aside, only when the shipped repository does not hold that commit.
+An unnamed marker counts, as before: the project is never guessed (two reviews refused guessing, 2026-12-13).
+
 Findings (critiques + hautes > 0) block unless each one is named in `acceptees:` by its
 advisory identifier (GHSA-…, CVE-…). An audit of an older commit holds only while no
 dependency manifest or lock file changed since: the audit's subject is the lock file.
@@ -79,6 +83,7 @@ _ACCEPTED = re.compile(r"acceptees[ \t]*:[ \t]*(?P<ids>[^\n]+)", re.IGNORECASE)
 _ADVISORY_ID = re.compile(r"(?:GHSA|CVE|OSV|RUSTSEC|PYSEC|GO)-[\w-]+", re.IGNORECASE)
 # The list must be identifiers and nothing else: prose beside an identifier is not an acceptance.
 _ID_LIST = re.compile(rf"(?:{_ADVISORY_ID.pattern}[ \t,]*)+", re.IGNORECASE)
+_DEPOT = re.compile(r"\bdepot[ \t]*:[ \t]*(?P<repo>[\w./:\\-]+)", re.IGNORECASE)
 _SKIP = re.compile(
     r"^\[AUDIT-SKIP\][ \t]+motif[ \t]*:[ \t]*(?P<motif>[a-z-]+)(?:[ \t]+sur[ \t]+(?P<commit>[0-9a-f]{7,40})\b)?",
     re.IGNORECASE | re.MULTILINE,
@@ -102,6 +107,12 @@ def _spoken(text):
     return _CODE.sub(" ", text or "")
 
 
+def _declared(line):
+    """The repository a marker line names, or None."""
+    found = _DEPOT.search(line)
+    return found.group("repo") if found else None
+
+
 def find_audits(text):
     """Every complete audit marker of `text`, in order of appearance, as dicts."""
     audits = []
@@ -118,6 +129,7 @@ def find_audits(text):
             "findings": int(match.group("crit")) + int(match.group("high")),
             "accepted": len(ids),
             "line": match.group(0).strip()[:160],
+            "depot": _declared(match.group(0)),
         })
     return audits
 
@@ -249,7 +261,8 @@ def _coverage_message(audit, head, changed):
     if files is None:
         return (
             f"BLOCKED: the audit covers {audit['commit']}, the code ships {head[:7]}, and git cannot say what "
-            f"changed between them. RECOVERY: rerun the audit on {head[:7]} and quote it."
+            f"changed between them. RECOVERY: rerun the audit on {head[:7]} and quote it. If that audit is of ANOTHER "
+            "repository, quote it again with 'depot: <name>' right after its commit."
         )
     touched = sorted({f for f in files if _DEPENDENCY_FILES.search(f.replace("\\", "/"))})
     if not touched:
@@ -296,15 +309,62 @@ def _skip_verdict(skip, head, command=""):
     return None
 
 
-def _latest_audits(texts):
-    """(audits, skip): the newest audit per tool, and a dispense only when it is newer than every audit."""
+def _project_name(address):
+    """Last part of a remote address or of a declared name, whatever its form."""
+    return address.replace("\\", "/").rstrip("/").removesuffix(".git").replace(":", "/").split("/")[-1].lower()
+
+
+def _git_says(*args):
+    """Stripped output in the shipped repository, or None when git cannot say."""
+    try:
+        out = subprocess.run(["git", *args], capture_output=True, text=True, timeout=10, check=False,
+                             cwd=str(_racine()))
+    except Exception:  # noqa: BLE001 -- a crash would let the command through: doubt keeps the marker counted
+        return None
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def _shipped_names():
+    """Names the shipped repository answers to; empty when it has no remote (then nothing is set aside)."""
+    url = _git_says("config", "--get", "remote.origin.url")
+    return {_project_name(url), Path(_racine()).name.lower()} if url else set()
+
+
+def _declarations(texts):
+    """Every (commit, declared repository) of the audits and dispenses."""
+    for text in texts:
+        yield from ((a["commit"], a["depot"]) for a in find_audits(text))
+        skip = find_skip(text)
+        if skip and skip.group("commit"):
+            line = skip.string[skip.start():].split("\n", 1)[0]
+            yield skip.group("commit").lower(), _declared(line)
+
+
+def _set_aside(texts, head):
+    """Commits declared as another repository's that the shipped one does not hold."""
+    named = [(commit, _project_name(repo)) for commit, repo in _declarations(texts) if repo]
+    mine = _shipped_names() if head and named else set()
+    if not mine:
+        return set()
+    ours = {commit for commit, repo in named if repo in mine}
+    others = {commit for commit, _repo in named} - ours
+    return {commit for commit in others if _git_says("rev-parse", f"--disambiguate={commit}") == ""}
+
+
+def _latest_audits(texts, aside=frozenset()):
+    """(audits, skip): the newest audit per tool, and a dispense only when it is newer than every audit.
+
+    Another repository's markers are dropped first: its newer audit must not stand in for this one's older one."""
     latest = {}
     for text in texts:  # most recent first
         skip = find_skip(text)
+        if skip and (skip.group("commit") or "").lower() in aside:
+            skip = None
         if skip and not latest:
             return {}, skip
         for audit in reversed(find_audits(text)):
-            latest.setdefault(audit["tool"], audit)
+            if audit["commit"] not in aside:
+                latest.setdefault(audit["tool"], audit)
         if skip:
             break
     return latest, None
@@ -332,7 +392,7 @@ def verdict(command, recent_texts, ran=(), head=_ABSENT, changed=None, dirty_fil
         return None
     if head is _ABSENT:
         head = head_courant()
-    audits, skip = _latest_audits(recent_texts)
+    audits, skip = _latest_audits(recent_texts, _set_aside(recent_texts, head))
     if skip:
         return _skip_verdict(skip, head, command)
     return _judge_audits(command, audits, ran, head, changed or changed_files, dirty_files or dirty_dependency_files)

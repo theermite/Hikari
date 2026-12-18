@@ -17,7 +17,7 @@ disallowedTools:
   - Write
   - Edit
   - Bash
-appele-par: "geste: /concevoir etape 5 (preparation non-technique) · /dev etapes 3 et 11"
+appele-par: "geste: /concevoir etape 5 (preparation non-technique) · /dev etapes 3 et 11 · /identite phases 4 a 7 et 9"
 ---
 
 # UX Design Master

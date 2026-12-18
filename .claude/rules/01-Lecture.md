@@ -90,6 +90,7 @@ correspondance avec les seize anciennes règles est `docs/regles/Couverture.md`.
 | Premier travail d'une session | `Conduite`, `Identite-Et-Strategie` |
 | Début d'un projet ou d'une plateforme (cahier des charges, plan, maquette, échafaudage) | `Socle-Minimal` |
 | Écrire ou modifier une interface, un texte affiché, une traduction | `Interface` |
+| Écrire dans un dossier d'identité de marque, un fichier `.vectorcraft`, un script du studio | `Identite-Et-Design` |
 | Écrire du code | `Veille-Et-Savoir`, `Conventions-Et-Pile` |
 | Écrire ou modifier un test, un réglage d'analyse | `Tests-Et-Mesures` |
 | Mettre en ligne | `Mise-En-Service` |

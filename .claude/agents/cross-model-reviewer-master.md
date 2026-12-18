@@ -13,7 +13,7 @@ disallowedTools:
   - Write
   - Edit
 maxTurns: 30
-appele-par: "geste: relecture independante avant mise en ligne (/deploy, /sync-repo)"
+appele-par: "geste: relecture independante avant mise en ligne (/deploy, /sync-repo) · /identite phase 10 (dossier entier)"
 ---
 
 # Cross Model Reviewer Master

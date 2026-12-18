@@ -42,6 +42,16 @@
         ]
       },
       {
+        "matcher": "mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/lancement-accord-check.py",
+            "description": "Lancer une seance part de chez Jay (Jay 2026-12-17) : refuse start_session (user_asked ou proposal_id seul) et hand_off sans [ACCORD-JAY] \"<phrase>\" dont la phrase est reellement dans un des derniers messages de Jay et exprime un lancement"
+          }
+        ]
+      },
+      {
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [
           {

@@ -16,7 +16,7 @@ maxTurns: 30
 disallowedTools:
   - Write
   - Edit
-appele-par: "geste: /audit etape 10 · echeances UE (signalement de faille, marquage des contenus IA)"
+appele-par: "geste: /audit etape 10 · echeances UE (signalement de faille, marquage des contenus IA) · /identite phase 10"
 ---
 
 # Compliance Auditor Master

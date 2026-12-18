@@ -17,7 +17,7 @@ disallowedTools:
   - Write
   - Edit
   - Bash
-appele-par: "geste: relais de l expert savoir quand le sujet n est pas dans la base (chaine de repli SKB)"
+appele-par: "geste: relais de l expert savoir quand le sujet n est pas dans la base (chaine de repli SKB) · /identite phase 1"
 ---
 
 # Deep Research Master
