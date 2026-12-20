@@ -93,7 +93,9 @@ correspondance avec les seize anciennes règles est `docs/regles/Couverture.md`.
 | Écrire dans un dossier d'identité de marque, un fichier `.vectorcraft`, un script du studio | `Identite-Et-Design` |
 | Écrire du code | `Veille-Et-Savoir`, `Conventions-Et-Pile` |
 | Écrire ou modifier un test, un réglage d'analyse | `Tests-Et-Mesures` |
+| Fabriquer, couper, mixer ou convertir une vidéo, un son ou une image (`ffmpeg`, script, logiciel), où que ce soit ; dire « prêt » sur l'un d'eux | `Video-Son-Mesure` |
 | Mettre en ligne | `Mise-En-Service` |
+| Tester, filmer ou prouver « éprouvé » sur une plateforme avec connexion | `Comptes-D-Essai` |
 | Envoyer vers l'extérieur | `Confidentialite-Detail` |
 | Publier un contenu | `Provenance-Du-Contenu` |
 | Écrire un souvenir | `Memoire-Format` |

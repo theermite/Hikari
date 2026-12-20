@@ -6,7 +6,8 @@ travaille, coûte, écrit) ; ce n'était ni l'un des cinq arrêts ni freiné par
 Ce garde REFUSE le lancement sauf si le texte porte `[ACCORD-JAY] "<phrase de Jay>"` et que cette phrase (1) figure dans l'un
 des derniers messages réels de Jay, (2) exprime un lancement (« lance », « vas-y »… ; jamais « regarde », « dis-moi »).
 
-Ne déclenchent rien : `initiation: offer` et `own_initiative` (l'application demande elle-même à Jay).
+Ne déclenchent rien : `initiation: offer` et `own_initiative` (l'application demande elle-même à Jay) ; ni le `proposal_id` d'une
+carte `offer` sur laquelle Jay a cliqué « New session » (le clic est écrit par l'application dans le retour de l'appel, Jay 2026-12-20).
 Option écartée : refuser tous les lancements — ça casserait « Jay a dit lance », qui est légitime.
 LIMITE : voir lib/lancement_accord.py (un « oui » dit à autre chose passe) ; un message de Jay copié depuis une autre séance aussi.
 """
@@ -19,8 +20,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 from common import block, read_hook_input  # noqa: E402
 from lancement_accord import (  # noqa: E402
-    accord_verifie, lancement_a_controler, messages_recents_de_jay, phrase_citee,
+    OUTIL_START, accord_verifie, cartes_cliquees, lancement_a_controler, messages_recents_de_jay, phrase_citee,
 )
+
+# L'application dit : après le clic, « proposal_id, prompt, background — no other arguments » ; un autre champ (initiation, title…) serait un autre lancement.
+CHAMPS_DE_CARTE = {"proposal_id", "prompt", "background"}
 
 CAUSES = {
     "pas-de-marqueur": "ton lancement ne cite aucune phrase de Jay.",
@@ -38,6 +42,9 @@ def main() -> None:
     if texte is None:
         sys.exit(0)
     try:
+        carte = str(entree.get("proposal_id") or "")
+        if data.get("tool_name") == OUTIL_START and carte and set(entree) <= CHAMPS_DE_CARTE and carte in cartes_cliquees(str(data.get("transcript_path") or "")):
+            sys.exit(0)  # Jay a lui-même cliqué « New session » sur la carte de cette proposition : c'est son accord, sans citation
         messages = messages_recents_de_jay(str(data.get("transcript_path") or ""))
         ok, cause = accord_verifie(phrase_citee(texte), messages, str(entree.get("title") or ""))
     except Exception as erreur:  # un garde qui plante laisse passer : ici il refuse

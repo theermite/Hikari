@@ -8,6 +8,7 @@ Le garde refuse `start_session` (user_asked, ou proposal_id seul) et `hand_off_t
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -34,6 +35,13 @@ def _run(outil: str, transcript: str | None, **entree) -> subprocess.CompletedPr
     data = {"tool_name": outil, "tool_input": entree}
     if transcript is not None:
         data["transcript_path"] = transcript
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data).encode(), capture_output=True, timeout=15,
+                          env={"PATH": "/usr/bin:/bin", "SYSTEMROOT": "C:/Windows", "FRICTION_LOG_OFF": "1"})
+
+
+def _run_carte(transcript: str, **champs) -> subprocess.CompletedProcess:
+    """Le lancement APRÈS un clic : exactement les champs que l'application laisse (aucun titre injecté)."""
+    data = {"tool_name": START, "transcript_path": transcript, "tool_input": champs}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data).encode(), capture_output=True, timeout=15,
                           env={"PATH": "/usr/bin:/bin", "SYSTEMROOT": "C:/Windows", "FRICTION_LOG_OFF": "1"})
 
@@ -449,3 +457,299 @@ def test_un_titre_descriptif_n_est_pas_refuse_quand_jay_nomme_les_sessions_par_l
     assert ok.returncode == 0
     ko = _run(START, t, initiation="user_asked", title="Autre sujet", prompt='[ACCORD-JAY] "lance la session retour micro et icônes natives"')
     assert ko.returncode == 2
+
+
+# --- 2026-12-20 : un ordre net suivi d'une plainte dans la même ligne, et le clic sur la carte -------------------
+TITRE_KATA = "Cadre de maîtrise du design, de la vidéo et du son pour Kata"  # « dans » n'y est PAS : il doit être un mot de liaison
+LIGNE_KATA = "lance la session dans Kata. Moi j'etait sure que c'etait fais !!"
+
+
+@pytest.mark.parametrize("phrase", [
+    "lance la session dans Kata",          # la première phrase de la ligne
+    LIGNE_KATA,                            # la ligne entière : seule sa première phrase compte
+])
+def test_un_ordre_net_suivi_d_une_plainte_dans_la_meme_ligne_passe(tmp_path, phrase):
+    t = _jay(tmp_path, LIGNE_KATA)
+    assert _run(START, t, initiation="user_asked", title=TITRE_KATA, prompt=_marqueur(phrase)).returncode == 0
+
+
+def test_la_demande_polie_suivie_d_une_remarque_passe(tmp_path):
+    t = _jay(tmp_path, "Peux-tu lancer la séance de la démo ? Je croyais que c'était fait !")
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur("Peux-tu lancer la séance de la démo ?")).returncode == 0
+
+
+@pytest.mark.parametrize("message", [
+    "lance la session dans Kata. Non, attends",
+    "lance la session dans Kata. Mais pas maintenant",
+    "lance la session dans Kata. Attends d'abord que j'aie fini de relire tout ça",
+    "lance la session dans Kata. Stop",
+    "lance la session dans Kata. Finalement non",
+    "lance la session dans Kata. Pas avant demain, je finis d'abord le reste de mon travail",
+    "Peux-tu lancer la session dans Kata ? Ou pas ?",
+])
+def test_une_attente_ou_un_refus_dans_la_suite_de_la_ligne_annule_l_ordre(tmp_path, message):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", title=TITRE_KATA, prompt=_marqueur(re.split(r"(?<=[.?]) ", message)[0])).returncode == 2
+
+
+def test_dans_kata_exige_que_kata_soit_dans_le_titre(tmp_path):
+    t = _jay(tmp_path, LIGNE_KATA)
+    r = _run(START, t, initiation="user_asked", title="Séance démo identité The Ermite", prompt=_marqueur("lance la session dans Kata"))
+    assert r.returncode == 2
+
+
+@pytest.mark.parametrize("message", [
+    "Est-ce que je dois lancer la session dans Kata ? Moi j'etais sure que c'etait fait",
+    "Ne lance pas la session dans Kata. Moi j'etais sure que c'etait fait",
+    "regarde la session dans Kata. Moi j'etais sure que c'etait fait",
+])
+def test_la_plainte_n_ouvre_pas_un_ordre_que_la_premiere_phrase_refuse(tmp_path, message):
+    t = _jay(tmp_path, message)
+    phrase = message.split(". ")[0].split(" ? ")[0]
+    assert _run(START, t, initiation="user_asked", title=TITRE_KATA, prompt=_marqueur(phrase)).returncode == 2
+
+
+TASK = "task_3a2f895d"
+CLIC = ('The user chose "New session" — the session is already opening for "Cadre de maîtrise" (task_id: ' + TASK + '). '
+        'Write its brief now: call start_session once more with exactly proposal_id "' + TASK + '", prompt (...) — no other arguments.')
+
+
+def _carte(tid="toolu_offer", outil=START, texte=CLIC, bloc_tool_result=True):
+    """Deux entrées : l'appel de Takumi (offer), puis son retour — « The user chose "New session" » quand Jay a cliqué."""
+    appel = {"type": "assistant", "message": {"role": "assistant", "content": [
+        {"type": "tool_use", "id": tid, "name": outil, "input": {"initiation": "offer", "title": "Cadre"}}]}}
+    retour = {"type": "user", "message": {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": tid, "content": [{"type": "text", "text": texte}]}] if bloc_tool_result else texte}}
+    return [appel, retour]
+
+
+def test_le_clic_sur_new_session_d_une_carte_offer_vaut_accord_sans_citation(tmp_path):
+    t = _transcript(tmp_path, [_entree("user", "lance la session dans Kata")] + _carte())
+    assert _run_carte(t, proposal_id=TASK, prompt="Mission : poser le cadre.").returncode == 0
+
+
+def test_le_clic_d_une_autre_carte_ne_vaut_pas_pour_celle_ci(tmp_path):
+    t = _transcript(tmp_path, [_entree("user", "regarde ça")] + _carte())
+    assert _run_carte(t, proposal_id="task_autre", prompt="Mission.").returncode == 2
+
+
+def test_une_carte_proposee_mais_pas_cliquee_ne_vaut_pas_accord(tmp_path):
+    propose = 'Proposed "Cadre" (task_id: ' + TASK + '). The user sees a card and nothing runs until they start it.'
+    t = _transcript(tmp_path, [_entree("user", "regarde ça")] + _carte(texte=propose))
+    assert _run_carte(t, proposal_id=TASK, prompt="Mission.").returncode == 2
+
+
+def test_la_phrase_du_clic_tapee_par_jay_ou_citee_ailleurs_ne_vaut_pas_accord(tmp_path):
+    t = _transcript(tmp_path, [_entree("user", CLIC), _entree("user", [{"type": "text", "text": CLIC}])])
+    assert _run_carte(t, proposal_id=TASK, prompt="Mission.").returncode == 2
+
+
+def test_le_retour_d_un_autre_outil_ne_vaut_pas_clic(tmp_path):
+    t = _transcript(tmp_path, [_entree("user", "regarde ça")] + _carte(outil="Bash"))
+    assert _run_carte(t, proposal_id=TASK, prompt="Mission.").returncode == 2
+
+
+def test_le_clic_ne_donne_pas_le_droit_de_lancer_un_user_asked_ni_un_transfert(tmp_path):
+    t = _transcript(tmp_path, [_entree("user", "regarde ça")] + _carte())
+    assert _run(START, t, initiation="user_asked", prompt="Mission.").returncode == 2
+    assert _run(HAND, t, title="X", remaining_plan=f"Fais X. proposal_id {TASK}").returncode == 2
+
+
+# --- relecture du 2026-12-20 (FAIL, recul) : après l'ordre, seule une plainte à l'imparfait est neutre ; jamais derrière un accord faible --
+@pytest.mark.parametrize("message,phrase", [
+    ("Ok. On en reparle demain.", "Ok"),
+    ("Ok. Plus tard.", "Ok"),
+    ("Oui. Demain.", "Oui"),
+    ("vas-y. enfin je sais pas trop", "vas-y"),
+    ("Lance la session. Plutôt demain.", "Lance la session"),
+    ("Lance la session. Ne la lance pas encore, on en parle.", "Lance la session"),
+    ("Lance la session. Ou plutôt non, laisse tomber, je réfléchis encore.", "Lance la session"),
+    ("Lance la session. Laisse tomber.", "Lance la session"),
+    ("Lance la session. Je sais pas trop.", "Lance la session"),
+    ("Lance la session. Je pensais attendre demain.", "Lance la session"),
+    ("Lance la session. Moi j'étais sûr que ce n'était pas à faire.", "Lance la session"),
+    ("Lance la session. Moi je dis qu'on y va.", "Lance la session"),                # s'ouvre bien sur « moi », mais pas d'imparfait
+    ("Lance la session. Tout le monde croyait que c'était fait.", "Lance la session"),  # un imparfait, mais pas la plainte de Jay lui-même
+    ("vas-y. Moi j'étais sûr que c'était fait.", "vas-y"),                           # un accord faible ne tolère rien derrière lui
+    ("Oui. Moi j'étais sûr que c'était fait.", "Oui"),
+    # 2e relecture FAIL : un « je + imparfait » n'est pas une plainte, c'est souvent la correction (« je voulais dire ») ou le report
+    ("Lance la session. Je voulais dire : regarde-la.", "Lance la session"),
+    ("Lance la session. Je voulais dire vérifie-la.", "Lance la session"),
+    ("Lance la session. Je voulais d'abord qu'on en discute.", "Lance la session"),
+    ("Lance la session. Je pensais qu'il valait mieux patienter.", "Lance la session"),
+    ("Lance la session. Je pensais la lancer moi-même.", "Lance la session"),
+    ("Lance la session. J'étais sûr que tu attendrais mon feu vert.", "Lance la session"),
+    ("Lance la session ! Moi j'avais peur qu'elle casse tout, donc réfléchis d'abord.", "Lance la session"),
+    ("Lance la session. Je disais ça pour rire.", "Lance la session"),
+    ("Lance la session. Tu étais sûr que c'était fait.", "Lance la session"),   # c'est Jay qui se plaint, pas un autre sujet
+    ("Lance la session. Je croyais qu'on avait décidé d'abandonner.", "Lance la session"),
+    ("Lance la session. Moi j'étais sûr que c'était fait, donc plus la peine.", "Lance la session"),
+    ("Lance la session. J'étais sûr que c'était fait mais finalement tu peux la garder.", "Lance la session"),
+])
+def test_apres_l_ordre_seule_une_plainte_a_l_imparfait_est_neutre(tmp_path, message, phrase):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", title="Lance la session", prompt=_marqueur(phrase)).returncode == 2
+
+
+@pytest.mark.parametrize("message", [
+    "lance la session dans Kata. Moi j'etait sure que c'etait fais !!",
+    "Lance la séance de la démo. Je croyais que c'était déjà fait.",
+    "lance la session dans Kata. Moi j'étais sûr que c'était fait !!",
+])
+def test_la_plainte_a_l_imparfait_apres_l_ordre_passe(tmp_path, message):
+    t = _jay(tmp_path, message)
+    phrase = re.split(r"(?<=[.?]) ", message)[0]
+    assert _run(START, t, initiation="user_asked", title=TITRE_KATA + " séance démo identité The Ermite", prompt=_marqueur(phrase)).returncode == 0
+
+
+@pytest.mark.parametrize("champs", [
+    {"initiation": "user_asked"},
+    {"title": "Autre chose"},
+    {"cwd": "D:/autre"},
+    {"model": "x"},
+])
+def test_le_clic_ne_couvre_que_proposal_id_prompt_et_background(tmp_path, champs):
+    t = _transcript(tmp_path, [_entree("user", "regarde ça")] + _carte())
+    r = _run_carte(t, proposal_id=TASK, prompt="Mission.", **champs)
+    assert r.returncode == 2
+
+
+def test_le_clic_avec_prompt_et_background_passe(tmp_path):
+    t = _transcript(tmp_path, [_entree("user", "regarde ça")] + _carte())
+    r = _run_carte(t, proposal_id=TASK, prompt="Mission.", background="Contexte.")
+    assert r.returncode == 0
+
+
+def test_de_la_ponctuation_seule_apres_l_ordre_est_neutre(tmp_path):
+    t = _jay(tmp_path, "Lance la session. !!")
+    assert _run(START, t, initiation="user_asked", title="Lance la session", prompt=_marqueur("Lance la session")).returncode == 0
+
+
+# --- 3e relecture (FAIL) : l'avant de l'ordre, les emojis, la ligne suivante longue, le clic périmé -----------------
+@pytest.mark.parametrize("message", [
+    "Attends que les tests passent. Lance la session.",
+    "Attends demain. Lance la session.",
+    "Pas encore. Lance la session.",
+    "Moi j'étais sûr que c'était fait. Lance la session.",   # l'ordre doit OUVRIR la ligne : rien d'autre n'est jugé avant lui
+])
+def test_l_ordre_doit_etre_la_premiere_phrase_de_sa_ligne(tmp_path, message):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", title="Lance la session", prompt=_marqueur("Lance la session")).returncode == 2
+
+
+@pytest.mark.parametrize("message", [
+    "Lance la session. 🛑", "Lance la session. ❌", "Lance la session. J'étais sûr que c'était fait ❌", "Lance la session. 待って",
+])
+def test_un_emoji_ou_un_texte_non_latin_apres_l_ordre_n_est_pas_neutre(tmp_path, message):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", title="Lance la session", prompt=_marqueur("Lance la session")).returncode == 2
+
+
+@pytest.mark.parametrize("suivante", [
+    "non finalement attends un peu stp", "En fait non je préfère qu'on en parle", "Pas tout de suite, je veux d'abord relire le brief en entier",
+])
+def test_une_ligne_suivante_longue_qui_annule_refuse(tmp_path, suivante):
+    t = _jay(tmp_path, "Lance la session\n" + suivante)
+    assert _run(START, t, initiation="user_asked", title="Lance la session", prompt=_marqueur("Lance la session")).returncode == 2
+
+
+def test_un_clic_n_est_plus_valable_apres_un_nouveau_message_de_jay(tmp_path):
+    t = _transcript(tmp_path, [_entree("user", "regarde ça")] + _carte() + [_entree("user", "finalement non, pas maintenant")])
+    assert _run_carte(t, proposal_id=TASK, prompt="Mission.").returncode == 2
+
+
+def test_un_clic_reste_valable_quand_seul_l_assistant_a_parle_depuis(tmp_path):
+    suite = [{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Je rédige le brief."}]}}]
+    t = _transcript(tmp_path, [_entree("user", "regarde ça")] + _carte() + suite)
+    assert _run_carte(t, proposal_id=TASK, prompt="Mission.").returncode == 0
+
+
+# --- 4e relecture (FAIL) : la ligne SUIVANTE est lue même quand l'ordre est suivi d'une plainte ------------------------
+@pytest.mark.parametrize("message", [
+    "lance la session. Moi j'étais sûr que c'était fait\nnon attends",
+    "lance la session. j'étais sûr que c'était fait\nfinalement non",
+    "lance la session. Je pensais que c'était lancé\nattends",
+    "Tu peux lancer la session ? Moi j'étais sûr que c'était fait\nnon",
+    "lance la session. !\nnon",
+])
+def test_la_ligne_suivante_annule_aussi_quand_une_plainte_suit_l_ordre(tmp_path, message):
+    t = _jay(tmp_path, message)
+    phrase = re.split(r"(?<=[.?]) ", message)[0]
+    assert _run(START, t, initiation="user_asked", title="Lance la session", prompt=_marqueur(phrase)).returncode == 2
+
+
+def test_la_ligne_suivante_neutre_laisse_passer_l_ordre_suivi_d_une_plainte(tmp_path):
+    t = _jay(tmp_path, "lance la session dans Kata. Moi j'etait sure que c'etait fais !!\nla tâche du jour reste le cadre du design")
+    assert _run(START, t, initiation="user_asked", title=TITRE_KATA, prompt=_marqueur("lance la session dans Kata")).returncode == 0
+
+
+# --- 5e relecture (FAIL) : la ligne du dessous — emoji, ponctuation qui masque un « non », reports écrits autrement -----------
+@pytest.mark.parametrize("dessous", [
+    "plutôt demain", "en fait je préfère attendre", "plus tard", "la semaine prochaine", "laisse tomber", "oublie", "no",
+    "j'en suis pas sûr en fait, on en reparle", "🛑", "🤔", "?", "...\nnon", "!!\n🛑", "?\nnon",
+])
+def test_la_ligne_du_dessous_qui_reporte_ou_qui_n_est_qu_un_signe_refuse(tmp_path, dessous):
+    t = _jay(tmp_path, "lance la séance\n" + dessous)
+    assert _run(START, t, initiation="user_asked", title="Kata", prompt=_marqueur("lance la séance")).returncode == 2
+
+
+def test_la_ligne_du_dessous_neutre_ou_de_ponctuation_laisse_passer(tmp_path):
+    for dessous in ("la tâche du jour reste le cadre du design", "...", "!!"):
+        t = _jay(tmp_path, "lance la séance\n" + dessous)
+        assert _run(START, t, initiation="user_asked", title="Kata", prompt=_marqueur("lance la séance")).returncode == 0, dessous
+
+
+# --- 6e relecture (FAIL) : un « ? » isolé après l'ordre, et un mot d'appui en phrase à part devant l'ordre ---------------
+@pytest.mark.parametrize("message", [
+    "lance la séance... ?", "lance la séance. ?", "lance la séance! ?!", "lance la séance\u00a0; ?",
+    "lance la séance. J'étais sûr que c'était fait. ?",
+])
+def test_un_point_d_interrogation_isole_apres_l_ordre_est_un_doute(tmp_path, message):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", title="Kata", prompt=_marqueur("lance la séance")).returncode == 2
+
+
+@pytest.mark.parametrize("message,phrase", [
+    ("Ok. Lance la séance de la démo.", "Lance la séance de la démo"),
+    ("Bon. Lance la séance de la démo.", "Lance la séance de la démo"),
+    ("Oui. Vas-y.", "Vas-y"),
+    ("Ok. Lance la séance de la démo.", "Ok. Lance la séance de la démo."),
+    ("Lance la séance de la démo", "Ok. Lance la séance de la démo."),
+])
+def test_un_mot_d_appui_en_phrase_a_part_devant_l_ordre_ne_le_masque_pas(tmp_path, message, phrase):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur(phrase)).returncode == 0
+
+
+@pytest.mark.parametrize("message,phrase", [
+    ("Ok. Ne lance pas.", "Ok"), ("Oui. Demain.", "Oui"), ("Ok. Lance la séance de la démo. Plus tard.", "Lance la séance de la démo"),
+    ("Ok. Attends. Lance la séance de la démo.", "Lance la séance de la démo"),
+])
+def test_l_appui_en_tete_ne_rouvre_pas_les_refus(tmp_path, message, phrase):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", prompt=_marqueur(phrase)).returncode == 2
+
+
+# --- 7e relecture (FAIL) : le plancher de HEAD — une ligne entière qui est un ordre net de la liste fermée passe comme avant ---------
+@pytest.mark.parametrize("message", [
+    "Vas-y. Lance la séance.", "D'accord. Lance la séance.", "C'est bon. Lance la séance.", "Go. Lance la séance.", "Fonce. Lance la séance.",
+    "Ok, vas-y. Lance la séance.", "Lance la séance. Vas-y.", "Lance la séance. Maintenant.", "Lance la séance. Tout de suite.",
+    "Lance-la. Maintenant.", "Oui, lance la séance. Maintenant !", "Lance la séance ! Go !", "Lance la séance. Ok.", "Ok. Lance la séance. Ok.",
+    "Lance la séance; vas-y", "Vas-y. Lance.", "Lance. Lance la séance.", "Lance la séance. Lance-la.",
+])
+def test_une_ligne_entiere_de_la_liste_fermee_passe_comme_avant(tmp_path, message):
+    t = _jay(tmp_path, message)
+    assert _run(START, t, initiation="user_asked", title="Kata", prompt=_marqueur(message)).returncode == 0
+
+
+# --- remarques de la 8e relecture (PASS) : appliquées, car elles ne font que resserrer --------------------------------------
+@pytest.mark.parametrize("message", [
+    "Lance la session. 待って moi j'étais sûr que c'était fait",
+    "Lance la session. Moi j'étais sûr que c'était fait, нет",
+    "Ok ? Lance la séance.",
+    "Ok. Oui ? Lance la séance.",
+])
+def test_non_latin_dans_la_plainte_et_appui_interroge_sont_refuses(tmp_path, message):
+    t = _jay(tmp_path, message)
+    phrase = "Lance la session" if "session" in message else "Lance la séance."
+    assert _run(START, t, initiation="user_asked", title="Lance la session", prompt=_marqueur(phrase)).returncode == 2

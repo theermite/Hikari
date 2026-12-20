@@ -203,6 +203,32 @@ def test_the_gap_between_the_two_lists_is_measured_per_port(tmp_path):
     assert ports_registry.divergence(tmp_path / "absent") == ([], [])
 
 
+def _infra_retires(tmp_path):
+    (tmp_path / "registry").mkdir()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "registry" / "infra.yaml").write_text("meta:\n  v: 1\nports:\n  3001: web\ndatabases:\n  x: y\n", encoding="utf-8")
+    (tmp_path / "docs" / "Port-Registry.md").write_text(
+        "## VPS\n\n| Port | Service |\n|---|---|\n| 3001 | web |\n| 5678 | n8n |\n\n"
+        "## Ports retirés ou muets (relevé du 2026-11-01)\n\n| Port | Raison |\n|---|---|\n| 8040 | ancienne copie |\n| 3023 | archivé |\n"
+        "\n## Local Dev (ermite-game)\n\n| Port | Service |\n|---|---|\n| 9999 | local |\n", encoding="utf-8")
+    return tmp_path
+
+
+def test_a_retired_port_is_not_a_gap_but_a_live_one_missing_from_the_yaml_still_is(tmp_path):
+    infra = _infra_retires(tmp_path)
+    _, seulement_md = ports_registry.divergence(infra)
+    assert seulement_md == [5678]   # 8040 et 3023 sont dans « Ports retirés ou muets » : notés, pas déclarés
+    # le garde-fou, lui, continue de lire un port retiré comme occupé : on ne le réattribue pas sans le voir
+    assert 8040 in {int(m.group(1)) for m in ports_registry._machine_rows((infra / "docs" / "Port-Registry.md").read_text(encoding="utf-8"), "vps")}
+
+
+def test_a_port_in_the_yaml_and_noted_as_retired_is_known_to_the_hand_written_registry(tmp_path):
+    infra = _infra_retires(tmp_path)
+    (infra / "registry" / "infra.yaml").write_text("meta:\n  v: 1\nports:\n  3001: web\n  8040: reserve\n  9100: autre\ndatabases:\n  x: y\n", encoding="utf-8")
+    seulement_yaml, _ = ports_registry.divergence(infra)
+    assert seulement_yaml == [9100]   # 8040 est noté retiré dans le registre écrit à la main : connu, pas un écart
+
+
 # --- plages du yaml : cas limites (relecture du 2026-10-29) ---------------------------------------------
 
 def _infra_plage(tmp_path, plages: str):

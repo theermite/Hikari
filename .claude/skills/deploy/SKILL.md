@@ -99,6 +99,8 @@ If ANY pre-flight fails → STOP. Do not proceed. Fix the issue first.
 
 8. **SMOKE TESTS** (BLOCKING):
 
+   > 🔑 **Compte d'essai** (platform with a login — annexe `Comptes-D-Essai`): verify or create the project's trial account BEFORE the smoke tests (`python scripts/compte_essai.py voir <projet>`), and play the login journey with it, never with Jay's account. Pushing a real test into production beyond the normal journey is an « intrusion » : Jay's agreement first. When the proof is done, write `[EPROUVE] fait par <qui> le <AAAA-MM-JJ>` on a line of its own in the report.
+
    > Takumi verifie que la supervision recoit vraiment
    - Critical user paths verified (login, core features, payment if applicable)
    - On public platforms: verify Human Quality Gates post-deploy (Cognitive Load, Sensory Comfort, Error Resilience, Adaptation, Dignity)

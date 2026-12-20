@@ -50,15 +50,19 @@ def _yaml_ports_section(text: str) -> str:
 # Les sections du registre écrit à la main qui décrivent la machine de Jay, pas le serveur : le même numéro
 # de port y désigne un autre service (8007 : SearXNG local ; 3004 : un serveur de développement).
 _LOCAL_SECTION = re.compile(r"^## .*(ermite-game|local dev)", re.IGNORECASE)
+_RETIRED_SECTION = re.compile(r"^## Ports retir", re.IGNORECASE)  # le titre de la section qui range les ports retirés ou muets
 
 
-def _machine_rows(text: str, machine: str):
-    """Les lignes de port du registre écrit à la main qui appartiennent à `machine` ("vps" ou "local")."""
-    garde, local = [], False
+def _machine_rows(text: str, machine: str, sans_retires: bool = False):
+    """Les lignes de port du registre écrit à la main qui appartiennent à `machine` ("vps" ou "local").
+
+    `sans_retires` laisse de côté la section « Ports retirés ou muets » : ses lignes sont des notes, pas des ports déclarés."""
+    garde, local, retire = [], False, False
     for ligne in text.split("\n"):
         if ligne.startswith("## "):
             local = bool(_LOCAL_SECTION.match(ligne))
-        if local == (machine == "local"):
+            retire = bool(_RETIRED_SECTION.match(ligne))
+        if local == (machine == "local") and not (sans_retires and retire):
             garde.append(ligne)
     return _MD_ROW.finditer("\n".join(garde))
 
@@ -106,8 +110,9 @@ def divergence(infra_root: Path) -> tuple[list[int], list[int]]:
         return [], []
     dans_yaml = {p for m in _YAML_PORT.finditer(_yaml_ports_section(yaml_text))
                  for p in range(_bounds(m.group(1), m.group(2))[0], _bounds(m.group(1), m.group(2))[1] + 1)}
-    dans_md = {int(m.group(1)) for m in _machine_rows(md_text, "vps")}
-    return sorted(dans_yaml - dans_md), sorted(dans_md - dans_yaml)
+    dans_md = {int(m.group(1)) for m in _machine_rows(md_text, "vps", sans_retires=True)}
+    connus_du_md = dans_md | {int(m.group(1)) for m in _machine_rows(md_text, "vps")}  # un port noté retiré est connu
+    return sorted(dans_yaml - connus_du_md), sorted(dans_md - dans_yaml)
 
 
 def _norm(value: str) -> str:

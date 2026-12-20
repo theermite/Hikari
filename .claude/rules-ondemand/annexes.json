@@ -369,6 +369,56 @@
       "declencheurs": [],
       "porteur": "La regle 01 (section Annexes) et la competence /session-start l'ordonnent avant tout lot de briques sans validation.",
       "limite": "Rien dans un appel d'outil ne distingue une session autonome d'une session ordinaire: la porte est la discipline et le journal de run."
+    },
+    {
+      "id": "comptes-d-essai",
+      "fichier": ".claude/rules-ondemand/Comptes-D-Essai.md",
+      "declencheurs": [
+        {
+          "outils": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "Bash"
+          ],
+          "chemins": [
+            "**/docs/Sessions/**"
+          ]
+        }
+      ],
+      "limite": "Le declencheur est l'ecriture d'un rapport de seance, pas le moment ou on teste: rien dans un appel d'outil ne dit 'cette seance teste une plateforme avec connexion'. Le porteur du moment de test est /dev, /deploy et /session-start (etape compte d'essai)."
+    },
+    {
+      "id": "video-son-mesure",
+      "fichier": ".claude/rules-ondemand/Video-Son-Mesure.md",
+      "declencheurs": [
+        {
+          "outils": [
+            "Bash"
+          ],
+          "commandes": [
+            "(?<![\\w./\\\\-])(?:ffmpeg|sox|magick|inkscape|rsvg-convert|vectorcraft-cli)(?:\\.exe)?(?![\\w-])",
+            "[\\\\/\"']ffmpeg(?:\\.exe)?[\"']?(?:\\s|$)",
+            "(?:Montage-Videos|montage-videos)[/\\\\]+studio[/\\\\]+\\w+\\.py"
+          ]
+        },
+        {
+          "outils": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "Bash"
+          ],
+          "chemins": [
+            "**/*.ass",
+            "**/*.srt",
+            "**/*.vectorcraft",
+            "**/Montage-Videos/**/*.py",
+            "**/Montage-Videos/**/*.json"
+          ]
+        }
+      ],
+      "limite": "Le declencheur est le GESTE (une commande qui nomme un outil de rendu, un fichier de sous-titres, un script du studio), pas la demande de Jay: une seance qui n'ecrit ni ne lance rien de tel ne le croise pas. Le filet est le rappel de fin de tour `quality/media-mesure-rappel.py`, qui juge le « pret » sur le journal meme si l'annexe n'a pas ete lue. Un outil de rendu absent de la liste n'est pas vu."
     }
   ]
 }

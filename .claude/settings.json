@@ -276,6 +276,16 @@
           },
           {
             "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/compte-essai-check.py",
+            "description": "Session report: refuses an \"Eprouve\" proof on a project with a login that has no trial account declared and no [COMPTE-ESSAI-SKIP] exit (Jay 2026-11-19, annexe Comptes-D-Essai)"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/media-mesure-check.py",
+            "description": "Rapport de seance : avertit (ne bloque jamais) d'un « pret » sur un livrable image, son ou video que le journal ne prouve pas (loudness, silence, images ouvertes, identite) ; marque [MESURE-MEDIA] (Jay 2026-12-20, annexe Video-Son-Mesure)"
+          },
+          {
+            "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lego/i18n-no-hardcode.py",
             "description": "Hardcoded UI text is refused in a MultiEdit too (it escaped the Write|Edit group)"
           }
@@ -385,6 +395,16 @@
           },
           {
             "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/compte-essai-check.py",
+            "description": "Session report: refuses an \"Eprouve\" proof on a project with a login that has no trial account declared and no [COMPTE-ESSAI-SKIP] exit (Jay 2026-11-19, annexe Comptes-D-Essai)"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/media-mesure-check.py",
+            "description": "Rapport de seance : avertit (ne bloque jamais) d'un « pret » sur un livrable image, son ou video que le journal ne prouve pas (loudness, silence, images ouvertes, identite) ; marque [MESURE-MEDIA] (Jay 2026-12-20, annexe Video-Son-Mesure)"
+          },
+          {
+            "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/fiche-fraicheur-check.py",
             "description": "Session report: warn once per session when the project note in Shinzo is older than the last code commit (Jay 2026-11-01)"
           },
@@ -402,6 +422,16 @@
       }
     ],
     "PostToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/media-mesure-enregistre.py",
+            "description": "Inscrit l'empreinte (sha256) du fichier média mesuré et les chiffres lus : une mesure ne vaut que pour ce contenu (annexe Video-Son-Mesure)"
+          }
+        ]
+      },
       {
         "matcher": "",
         "hooks": [
@@ -675,6 +705,11 @@
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/langues-check.py",
             "description": "Recherche de fond : une langue annoncee ok dans le marqueur [LANGUES] doit avoir ete cherchee dans son ecriture, une fois par tour (Jay 2026-10-31, regle ciblee)"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/media-mesure-rappel.py",
+            "description": "Fin de tour : « pret » dit d'une image, d'un son ou d'une video sans la mesure apres le dernier rendu : rappel au tour suivant (Jay 2026-12-20, annexe Video-Son-Mesure)"
           }
         ]
       }

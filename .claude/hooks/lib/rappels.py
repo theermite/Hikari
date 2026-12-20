@@ -12,7 +12,7 @@ from pathlib import Path
 from session_state import read_state, write_state
 
 # Liste fermée: un nom hors liste est une faute de frappe, pas un nouveau rappel (il ne serait jamais dit).
-NOMS = ("permission", "handoff", "online-claim", "recap", "announce", "memoire", "francais", "langues", "decisions", "plan", "langage", "horloge")
+NOMS = ("permission", "handoff", "online-claim", "recap", "announce", "memoire", "francais", "langues", "decisions", "plan", "langage", "horloge", "mesure")
 PREFIXE = "rappel-"
 
 

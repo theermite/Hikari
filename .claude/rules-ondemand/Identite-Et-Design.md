@@ -44,8 +44,9 @@ Aucune fausse urgence, faux avis, prix barré fictif ou culpabilisation · perso
 ## Experts nommés par phase (critiquent AVANT que le propriétaire voie le rendu)
 Phase 1 : Deep Research Master, Veille Master · phases 0, 2, 3, 7, 8 : Brand Communication Master · phases 4 à 7, 9 : UX Design Master · phases 4, 5, 6, 8, 9 : Accessibility Master · phase 10 : Compliance Auditor Master puis Cross Model Reviewer Master (dossier entier). Détail et brief de réfutation : `.claude/skills/identite/SKILL.md`.
 
-## Cadre de maîtrise du design (place réservée, non écrite)
-**Seconde brique, à cadrer avec Jay** : fiche ArtCraft testée, protocole de vérification avant tout rendu, défaut vu = mesure automatique, test de rappel. Rien n'est écrit ici tant que Jay ne l'a pas cadrée ; en attendant, les gestes 4 et 5 ci-dessus et `Toolbox/modeles/identite-de-marque/RECETTES-ARTCRAFT.md` tiennent lieu de socle.
+## Cadre de maîtrise du design (posé le 2026-12-20)
+
+Cinq pièces, validées par Jay : (1) la carte honnête des capacités d'ArtCraft et du studio, (2) le protocole de vérification avant tout « prêt » (image, son, rythme, identité), (3) le garde-fou qui avertit quand « prêt » est dit sans la mesure, (4) le registre des défauts constatés, (5) les cas étalons. Le protocole et le garde-fou sont dans l'annexe `Video-Son-Mesure` et `quality/media-mesure-check.py` ; la carte, le registre et les cas étalons sont dans Kata, `docs/Maitrise-Design/`. L'annexe `Video-Son-Mesure` se déclenche sur le **geste** (une commande `ffmpeg`, un script du studio), pas sur le dossier : c'est ce qui manquait ici.
 
 ## Limite écrite
 Le workflow n'a été éprouvé que sur Shinkofa (fluide) et partiellement sur The Ermite (lourd, non terminé). On le corrige après la deuxième marque menée jusqu'au bout.

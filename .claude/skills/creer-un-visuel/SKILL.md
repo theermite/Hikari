@@ -5,7 +5,7 @@ description: À charger AVANT de créer, composer, retoucher ou juger un visuel 
 
 # Créer un visuel
 
-> **Identité de marque, charte, logo, voix, maquette de site pour une marque** : utiliser la commande `/identite` (11 phases, entretien d'essence, dossier livrable). Cette fiche-ci couvre un visuel isolé. **Annexe à lire** : `Identite-Et-Design` (accessibilité, IA, lignes rouges).
+> **Identité de marque, charte, logo, voix, maquette de site pour une marque** : utiliser la commande `/identite` (11 phases, entretien d'essence, dossier livrable). Cette fiche-ci couvre un visuel isolé. **Annexe à lire** : `Identite-Et-Design` (accessibilité, IA, lignes rouges). **Dès qu'une vidéo, un son ou une image est fabriqué** (`ffmpeg`, script, logiciel), même hors de ce dossier : annexe `Video-Son-Mesure` (loudness, silence, images ouvertes, identité) ; sans elle, pas de « prêt ».
 
 Un visuel sert **une personne, un but, un message, une action**. On répond à Jay en français, en mots simples.
 
@@ -50,7 +50,7 @@ Contenu réel → hiérarchie 1-2-3 → grille et espace en gris → typo (2 fam
 
 - [ ] Mesures : contraste, dimensions, poids ; impression : fond perdu, profil
 - [ ] Image **ouverte et regardée** à la plus petite taille réelle, puis floutée et en gris
-- [ ] Vidéo : `revue.py` (images, son relu), pas seulement les images de contrôle
+- [ ] Vidéo : `revue.py` (images, son relu) et `controle.py` sur le fichier FINAL, pas seulement les images de contrôle ; marque `[MESURE-MEDIA]` (annexe `Video-Son-Mesure`)
 - [ ] Lecture à froid par un contexte neuf, sans l'intention, avec l'ordre de réfuter : quoi, pour qui, que faire ?
 - [ ] Droits des images, polices, musiques notés (`bibliotheque/registre.csv`)
 
