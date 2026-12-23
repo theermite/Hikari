@@ -30,6 +30,11 @@ MARQUE = "[EPROUVE] fait par Takumi le 2026-12-19\n"
 PREUVE = EPROUVE + MARQUE
 
 
+def _averti(r) -> bool:
+    """Depuis l'allègement du 2026-12-23 : ce garde avertit et laisse passer (code 0, message dit)."""
+    return r.returncode == 0 and bool(r.stderr.strip())
+
+
 def _projet(tmp_path: Path, nom: str = "Plateforme", *, manifeste: dict[str, str] | None = None) -> Path:
     racine = tmp_path / nom
     (racine / ".git").mkdir(parents=True)
@@ -225,7 +230,7 @@ def _lancer(tmp_path: Path, racine: Path, contenu: str, registre: Path) -> subpr
 def test_should_exit_2_on_a_refusal_and_0_on_a_pass(tmp_path):
     racine = _projet(tmp_path, manifeste=NEXT_AUTH)
     refus = _lancer(tmp_path, racine, PREUVE, tmp_path / "vide.json")
-    assert refus.returncode == 2 and "COMPTE-ESSAI-SKIP" in refus.stderr
+    assert _averti(refus) and "COMPTE-ESSAI-SKIP" in refus.stderr
     ok = _lancer(tmp_path, racine, PREUVE, _registre(tmp_path, "Plateforme"))
     assert ok.returncode == 0
 
@@ -234,7 +239,7 @@ def test_should_write_nothing_to_the_friction_journal_when_a_test_refuses(tmp_pa
     # Les tests provoquent de vrais refus : aucun ne doit atterrir dans le journal de frictions de Jay
     # (20 lignes y étaient arrivées le 2026-12-19, l'environnement réduit perdait l'arrêt de conftest.py).
     racine = _projet(tmp_path, manifeste=NEXT_AUTH)
-    assert _lancer(tmp_path, racine, PREUVE, tmp_path / "vide.json").returncode == 2
+    assert _averti(_lancer(tmp_path, racine, PREUVE, tmp_path / "vide.json"))
     assert not (tmp_path / "maison" / ".claude" / "state" / "frictions.jsonl").exists()
 
 

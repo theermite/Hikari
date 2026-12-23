@@ -10,9 +10,15 @@ import json
 import os
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 HOOK = Path(__file__).resolve().parents[1] / "guards" / "question-registre-gate.py"
+
+
+def _averti(r) -> bool:
+    """Depuis l'allègement du 2026-12-23 : ce garde avertit et laisse passer (code 0, message dit)."""
+    return r.returncode == 0 and bool(r.stderr.strip())
 
 
 def _dec(ident, statut, qui="jay", reponse="", mots=None):
@@ -33,7 +39,7 @@ def _lancer(tmp_path: Path, question: str, registre=REGISTRE, outil="AskUserQues
     (shinzo / "02-Projets").mkdir(parents=True, exist_ok=True)
     if registre is not None:
         (shinzo / "02-Projets" / "_Decisions.json").write_text(json.dumps({"decisions": registre}), encoding="utf-8")
-    charge = {"hook_event_name": "PreToolUse", "tool_name": outil, "session_id": "s",
+    charge = {"hook_event_name": "PreToolUse", "tool_name": outil, "session_id": uuid.uuid4().hex,
               "tool_input": {"questions": [{"question": question, "header": "Choix",
                                             "options": [{"label": "Oui", "description": "x"}, {"label": "Non", "description": "y"}]}]}}
     env = {**os.environ, "SHINZO_DIR": str(shinzo), "PROJETS_DIR": str(tmp_path)}
@@ -42,12 +48,12 @@ def _lancer(tmp_path: Path, question: str, registre=REGISTRE, outil="AskUserQues
 
 def test_une_question_deja_tranchee_est_refusee_avec_la_reponse(tmp_path):
     r = _lancer(tmp_path, "Un seul mot pour dire ce qu'est Takumi pour toi ?")
-    assert r.returncode == 2
+    assert _averti(r)
     assert b"D-2026-11-20-takumi-maitre-expert" in r.stderr and "Maître expert.".encode() in r.stderr
 
 
 def test_citer_l_identifiant_d_une_tranchee_est_refuse_aussi(tmp_path):
-    assert _lancer(tmp_path, "Que fait-on de D-2026-11-20-takumi-maitre-expert ?").returncode == 2
+    assert _averti(_lancer(tmp_path, "Que fait-on de D-2026-11-20-takumi-maitre-expert ?"))
 
 
 def test_une_question_qui_cite_une_decision_ouverte_de_jay_passe(tmp_path):
@@ -60,12 +66,12 @@ def test_une_decision_a_recouper_peut_etre_posee(tmp_path):
 
 def test_une_decision_de_takumi_n_est_jamais_posee_a_jay(tmp_path):
     r = _lancer(tmp_path, "Quel comment technique (D-2026-11-24-comment-technique) ?")
-    assert r.returncode == 2 and b"Takumi" in r.stderr
+    assert _averti(r) and b"Takumi" in r.stderr
 
 
 def test_une_question_sans_identifiant_ouvert_est_refusee_avec_la_commande_pour_l_enregistrer(tmp_path):
     r = _lancer(tmp_path, "Quelle couleur pour le bouton ?")
-    assert r.returncode == 2 and b"decisions.py ouvrir" in r.stderr
+    assert _averti(r) and b"decisions.py ouvrir" in r.stderr
 
 
 def test_sans_registre_la_porte_s_ouvre_elle_ne_devine_pas(tmp_path):
@@ -89,21 +95,21 @@ def test_une_decision_ouverte_posee_avec_son_sujet_n_est_pas_refusee_par_les_mot
     ]
     q = "D-2026-11-24-calibration-marge : quelle marge de calibration pour admettre un relecteur ?"
     assert _lancer(tmp_path, q, registre=registre).returncode == 0
-    assert _lancer(tmp_path, q + " Et D-2026-11-24-cadre ?", registre=registre).returncode == 2, "l'identifiant explicite d'une tranchee refuse toujours"
+    assert _averti(_lancer(tmp_path, q + " Et D-2026-11-24-cadre ?", registre=registre)), "l'identifiant explicite d'une tranchee refuse toujours"
 
 
 def test_les_arrets_secret_blocage_tiers_sortant_se_declarent_et_passent(tmp_path):
     for motif in ("secret", "blocage", "tiers", "sortant"):
         assert _lancer(tmp_path, f"[ARRET] {motif} : il me manque la valeur de la cle\nQuelle valeur ?").returncode == 0, motif
-    assert _lancer(tmp_path, "[ARRET] gout : deux voies possibles ici\nLaquelle ?").returncode == 2, "un choix de gout passe par le registre"
-    assert _lancer(tmp_path, "[ARRET] secret : x\nQuelle valeur ?").returncode == 2, "une raison de moins de trois mots n'est pas une declaration"
+    assert _averti(_lancer(tmp_path, "[ARRET] gout : deux voies possibles ici\nLaquelle ?")), "un choix de gout passe par le registre"
+    assert _averti(_lancer(tmp_path, "[ARRET] secret : x\nQuelle valeur ?")), "une raison de moins de trois mots n'est pas une declaration"
 
 
 def test_arret_ne_leve_pas_le_refus_d_une_decision_tranchee_ni_de_takumi(tmp_path):
     """Relecture 4116a6d, remarque 1: la declaration d'arret ne dispense que de citer une decision ouverte."""
-    assert _lancer(tmp_path, "[ARRET] tiers : il faut ton avis\nOn revoit D-2026-11-20-takumi-maitre-expert ?").returncode == 2
-    assert _lancer(tmp_path, "[ARRET] blocage : garde qui refuse\nUn seul mot pour dire ce qu'est Takumi ?").returncode == 2
-    assert _lancer(tmp_path, "[ARRET] tiers : avis requis vite\nQuel comment technique (D-2026-11-24-comment-technique) ?").returncode == 2
+    assert _averti(_lancer(tmp_path, "[ARRET] tiers : il faut ton avis\nOn revoit D-2026-11-20-takumi-maitre-expert ?"))
+    assert _averti(_lancer(tmp_path, "[ARRET] blocage : garde qui refuse\nUn seul mot pour dire ce qu'est Takumi ?"))
+    assert _averti(_lancer(tmp_path, "[ARRET] tiers : avis requis vite\nQuel comment technique (D-2026-11-24-comment-technique) ?"))
 
 
 def test_les_mots_d_une_decision_de_takumi_ne_refusent_pas_une_question_qui_cite_une_ouverte_de_jay(tmp_path):
@@ -111,4 +117,4 @@ def test_les_mots_d_une_decision_de_takumi_ne_refusent_pas_une_question_qui_cite
                 _dec("D-2026-11-24-premier-projet", "ouverte")]
     q = "D-2026-11-24-premier-projet : le rapport donne-t-il la trace complete du premier projet ?"
     assert _lancer(tmp_path, q, registre=registre).returncode == 0
-    assert _lancer(tmp_path, q + " D-2026-11-19-rapport ?", registre=registre).returncode == 2
+    assert _averti(_lancer(tmp_path, q + " D-2026-11-19-rapport ?", registre=registre))

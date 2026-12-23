@@ -19,8 +19,10 @@ project: Kata
 ## Context Engineering
 
 Max 4 concurrent sub-agents (announce "sub-agent N of max 4" ; beyond, queue). Context
-reset: after 2 failed corrections on the same symptom → announce "Context reset
-recommended" and stop the fixes until Jay decides.
+reset: after 2 failed corrections on the same symptom → step back, name the root cause
+and change method (rule 03 § 6); ask Jay only if the root stays unclear.
+
+*[Amendé 2026-12-23 : après deux échecs, recul et changement de méthode (Jay 2026-10-28), sans arrêt d'office.]*
 
 <!-- source: Workflows.md#10 -->
 **Context size is READ, never estimated (BLOCKING — Jay 2026-09-06)**: the gauge

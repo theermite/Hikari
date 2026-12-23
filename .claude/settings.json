@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/question-registre-gate.py",
-            "description": "Porte AVANT la question : une question à Jay cite une décision OUVERTE du registre ; une décision déjà tranchée ou de Takumi est refusée avec sa réponse (Jay 2026-11-24)"
+            "description": "Porte AVANT la question : une question à Jay cite une décision OUVERTE du registre ; une décision déjà tranchée ou de Takumi reçoit un avertissement avec sa réponse (Jay 2026-11-24)"
           }
         ]
       },
@@ -37,7 +37,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/delegation-toolbox-check.py",
-            "description": "La boite a outils d'abord (Jay 2026-12-11) : refuse un agent ou une seance lancee dont le brief ne porte pas l'etape 0 (chercher dans la Toolbox, brancher plutot que reconstruire)"
+            "description": "La boite a outils d'abord (Jay 2026-12-11) : refuse une seance lancee, avertit pour un agent, dont le brief ne porte pas l'etape 0 (chercher dans la Toolbox, brancher plutot que reconstruire)"
           }
         ]
       },
@@ -141,11 +141,6 @@
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/session-start-mandatory-read.py",
-            "description": "Block first state-mutating tool until MANDATORY FIRST READ files are read"
-          },
-          {
-            "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/annexes-gate.py",
             "description": "Block work until the annex it requires has been read (registry: .claude/rules-ondemand/annexes.json)"
           },
@@ -182,7 +177,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/anti-quick-fix.py",
-            "description": "Block git commit fix:/hotfix: without [ROBUSTNESS] (6 mois / cause racine / alternative durable) or [ROBUSTNESS-SKIP] motif"
+            "description": "Warn on git commit fix:/hotfix: without [ROBUSTNESS] (6 mois / cause racine / alternative durable) or [ROBUSTNESS-SKIP] motif"
           },
           {
             "type": "command",
@@ -242,7 +237,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/post-review-cause-check.py",
-            "description": "After a review verdict FAIL, block the next commit unless it carries [CAUSE] (famille / cause / ce qui empeche la repetition); at the 2nd failure in a row, also require a changed approach"
+            "description": "After a review verdict FAIL, warn at every commit that does not carry [CAUSE] (famille / cause / ce qui empeche la repetition); at the 2nd failure in a row, also require a changed approach"
           },
           {
             "type": "command",
@@ -277,7 +272,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/compte-essai-check.py",
-            "description": "Session report: refuses an \"Eprouve\" proof on a project with a login that has no trial account declared and no [COMPTE-ESSAI-SKIP] exit (Jay 2026-11-19, annexe Comptes-D-Essai)"
+            "description": "Session report: warns on an \"Eprouve\" proof on a project with a login that has no trial account declared and no [COMPTE-ESSAI-SKIP] exit (Jay 2026-11-19, annexe Comptes-D-Essai)"
           },
           {
             "type": "command",
@@ -316,11 +311,6 @@
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/session-start-mandatory-read.py",
-            "description": "Block first state-mutating tool until MANDATORY FIRST READ files are read"
-          },
-          {
-            "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/annexes-gate.py",
             "description": "Block work until the annex it requires has been read (registry: .claude/rules-ondemand/annexes.json)"
           },
@@ -328,16 +318,6 @@
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/obsidian-mandatory-read.py",
             "description": "Block first state-mutating tool until 4 Obsidian project notes are loaded via vault_read"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" memory/rules-vs-memory.py",
-            "description": "Warn when Takumi cites methodology rules from memory instead of source files"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/reformulate-gate.py",
-            "description": "Block 2nd Write|Edit in same turn without REFORMULATION marker"
           },
           {
             "type": "command",
@@ -352,7 +332,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/veille-extended.py",
-            "description": "Block docs/Audits|Decisions|Research writes without [VEILLE]/[SKB]/[VEILLE-SKIP] marker"
+            "description": "Warn on docs/Audits|Decisions|Research writes without [VEILLE]/[SKB]/[VEILLE-SKIP] marker"
           },
           {
             "type": "command",
@@ -362,7 +342,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lego/morphic-decoy-check.py",
-            "description": "Block a hand-drawn comfort-settings panel (3+ adaptation axes, no @theermite/morphic-* reference); warn at 2 axes. Reads HTML mockups too."
+            "description": "Warn on a hand-drawn comfort-settings panel (3+ adaptation axes, no @theermite/morphic-* reference); warn at 2 axes. Reads HTML mockups too."
           },
           {
             "type": "command",
@@ -396,7 +376,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/compte-essai-check.py",
-            "description": "Session report: refuses an \"Eprouve\" proof on a project with a login that has no trial account declared and no [COMPTE-ESSAI-SKIP] exit (Jay 2026-11-19, annexe Comptes-D-Essai)"
+            "description": "Session report: warns on an \"Eprouve\" proof on a project with a login that has no trial account declared and no [COMPTE-ESSAI-SKIP] exit (Jay 2026-11-19, annexe Comptes-D-Essai)"
           },
           {
             "type": "command",
@@ -585,11 +565,6 @@
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/session-start-obsidian.py",
-            "description": "SessionStart reminder: load 4 mandatory Obsidian project notes (companion to obsidian-mandatory-read.py)"
-          },
-          {
-            "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/session-start-handoff.py"
           },
           {
@@ -609,11 +584,6 @@
       {
         "matcher": "",
         "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/notes-jay-markers.py",
-            "description": "Count Notes-Jay items without status markers and surface summary"
-          },
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" time-tracker/realtime-tracker.py",
@@ -670,11 +640,6 @@
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/clear-recap-check.py",
             "description": "Forme libre (plus de gabarit, Jay 2026-11-04) ; refuse seulement le jargon accumule (3 termes internes) et les numeros de commit dans la conversation : garde le tour ouvert une fois"
-          },
-          {
-            "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" quality/announce-without-doing-check.py",
-            "description": "Si le tour se termine sur l'annonce d'une action que Takumi peut faire seul (ensuite je..., prochaine etape : je...), sans question ni attente d'un evenement exterieur : garde le tour ouvert une fois, fais-le (Jay 2026-11-04). Sortie : [ANNONCE-OK] raison"
           },
           {
             "type": "command",

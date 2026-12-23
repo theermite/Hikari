@@ -24,3 +24,5 @@ project: Kata
 
 ## Ce que ça ne fait pas
 La comparaison est un geste, aucun programme ne juge le goût. La mesure du son, du rythme et de l'image reste dans l'annexe `Video-Son-Mesure`.
+
+Avant de montrer : `python D:/Montage-Videos/studio/fabriquer.py <recette ou rendu> --marque <Marque>`, puis regarder la planche.

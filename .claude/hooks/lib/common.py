@@ -163,23 +163,27 @@ def warn(message: str) -> None:
 def _deja_dit(message: str) -> bool:
     """Un même avertissement n'est dit qu'une fois par séance (relecture 2026-11-22: une porte qui se réarme le répétait à
     chaque appel d'outil). Un texte différent, ou une autre séance, avertit de nouveau. Ne lève jamais: en cas de doute, on dit."""
+    if not _INPUT.get("session_id"):
+        return False  # sans séance, rien à comparer : on dit toujours (un essai ne fait pas taire le suivant)
     try:
         import hashlib
         from session_state import mark_once
         empreinte = hashlib.sha256(message.encode("utf-8")).hexdigest()[:16]
-        return not mark_once("procedure-warned", empreinte, session_id=_INPUT.get("session_id") or None)
+        return not mark_once("procedure-warned", empreinte, session_id=_INPUT["session_id"])
     except Exception:  # noqa: BLE001
         return False
 
 
-def procedure_warn(message: str) -> None:
+def procedure_warn(message: str, *, a_chaque_fois: bool = False) -> None:
     """Un refus de PROCÉDURE devenu avertissement (Jay, 2026-11-22): dit au modèle et à l'humain, laisse passer (code 0).
 
     Réservé aux garde-fous de procédure (annexe non lue, lecture de départ, marqueur de veille). Un garde de sécurité
     (secret, donnée d'autrui, envoi sortant, déploiement sans audit) continue d'appeler `block`.
+    `a_chaque_fois`: pour un garde qui juge un ACTE (un commit, un rapport, une question). Une seule fois par séance, le
+    deuxième commit fautif passait en silence (relecture du 2026-12-23).
     Ne figure pas au journal des refus: un avertissement n'est pas un refus, le taux de faux refus ne le compte pas.
     """
-    if _deja_dit(message):
+    if not a_chaque_fois and _deja_dit(message):
         sys.exit(0)
     warn(message.replace("BLOCKED:", "AVERTISSEMENT (procédure, ne bloque pas):", 1))
     sys.exit(0)

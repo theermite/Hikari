@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Shinzo mandatory-read gate — PreToolUse(Edit|Write|Bash).
 
-Companion to session-start-obsidian.py reminder. Workflows.md declares
+Workflows.md declares
 Shinzo sync BLOCKING at session start: project notes MUST be loaded from
 Shinzo 02-Projets/ via the Read tool before any state-mutating tool.
 

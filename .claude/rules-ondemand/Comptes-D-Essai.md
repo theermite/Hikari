@@ -84,7 +84,7 @@ Un persona est un compte d'essai qui **joue un profil** : un utilisateur type de
 [EPROUVE] fait par <qui> le <AAAA-MM-JJ>
 ```
 
-`hooks/quality/compte-essai-check.py` (PreToolUse sur un rapport de séance) **bloque seulement cette marque**, sur un projet **avec connexion**, tant qu'il n'y a ni (1) un compte d'essai actif au registre pour ce projet, ni (2) la sortie écrite sur une ligne à elle :
+`hooks/quality/compte-essai-check.py` (PreToolUse sur un rapport de séance) **avertit seulement sur cette marque** (refus avant le 2026-12-23), sur un projet **avec connexion**, tant qu'il n'y a ni (1) un compte d'essai actif au registre pour ce projet, ni (2) la sortie écrite sur une ligne à elle :
 
 ```
 [COMPTE-ESSAI-SKIP] motif: <pas-de-connexion | local-sans-compte | non-eprouve | intrusion-production-non-accordee>
@@ -92,7 +92,7 @@ Un persona est un compte d'essai qui **joue un profil** : un utilisateur type de
 
 Liste fermée. `non-eprouve` : la preuve n'est pas faite, et le rapport le dit. Le plan d'une preuve (« Éprouvé : Jay l'essaie sur téléphone », écrit avant de coder, comme la méthode l'exige) n'est **jamais** bloqué.
 
-**Pourquoi une marque et pas la lecture de la ligne « Éprouvé »** : le plan de la preuve et son résultat portent la même étiquette, et aucune lecture de l'étiquette ne les sépare. Cinq relectures indépendantes ont rendu FAIL, toutes sur cette famille (deviner la preuve dans du texte libre) : formes imaginées, préfixes de mots, symboles, tableaux, plans pris pour des résultats. La moitié des refus au rejeu sur les 5 864 rapports réels étaient faux. La méthode a donc changé (décision du 2026-12-19, accord du pilote) : la séance **pose** la marque quand elle affirme, et le code la lit sans rien deviner. Un test rejoue les 5 864 rapports réels : aucun ne porte la marque, donc le blocage n'en refuse aucun.
+**Pourquoi une marque et pas la lecture de la ligne « Éprouvé »** : le plan de la preuve et son résultat portent la même étiquette, et aucune lecture de l'étiquette ne les sépare. Cinq relectures indépendantes ont rendu FAIL, toutes sur cette famille (deviner la preuve dans du texte libre) : formes imaginées, préfixes de mots, symboles, tableaux, plans pris pour des résultats. La moitié des refus au rejeu sur les 5 864 rapports réels étaient faux. La méthode a donc changé (décision du 2026-12-19, accord du pilote) : la séance **pose** la marque quand elle affirme, et le code la lit sans rien deviner. Un test rejoue les 5 864 rapports réels : aucun ne porte la marque, donc l'avertissement n'en vise aucun.
 
 **L'avertissement** (jamais un refus) : une ligne qui s'ouvre par l'étiquette « Éprouvé » (ou « Testé en conditions réelles »), sans la marque, sans compte déclaré et sans sortie écrite, sur un projet avec connexion, fait afficher le message qui nomme la marque exacte à poser, s'il s'agit bien de la preuve faite. Si c'est le plan, l'avis s'ignore. Cette lecture de l'étiquette est tolérante aux décors (puce, numéro, tableau, gras, emoji) et reconnaît quelques formes fermées de « non fait » ; elle peut se tromper dans les deux sens, c'est pour cela qu'elle n'agit plus que par avertissement.
 
@@ -105,7 +105,7 @@ Liste fermée. `non-eprouve` : la preuve n'est pas faite, et le rapport le dit. 
 4. Un commentaire en fin de ligne d'un `mix.exs` peut faire lire une dépendance qui n'en est pas une.
 5. Un rapport écrit par `Bash` (redirection) n'est pas jugé : le garde-fou est branché sur Write, Edit et MultiEdit.
 6. Un `> [COMPTE-ESSAI-SKIP]` cité, ou le gabarit à un seul choix recopié, est accepté comme sortie : il faut un geste volontaire.
-7. Une marque **recopiée comme exemple avec une vraie date**, hors code en ligne et hors bloc de code (une phrase qui dit « n'écris pas [EPROUVE] fait par X le 2026-01-01 »), est refusée à tort : la sortie `[COMPTE-ESSAI-SKIP]` ou un exemple en bloc de code la lève. Aucune lecture de la prose ne sépare un exemple d'une preuve, c'est la cause des cinq FAIL.
+7. Une marque **recopiée comme exemple avec une vraie date**, hors code en ligne et hors bloc de code (une phrase qui dit « n'écris pas [EPROUVE] fait par X le 2026-01-01 »), reçoit un avertissement à tort : la sortie `[COMPTE-ESSAI-SKIP]` ou un exemple en bloc de code la lève. Aucune lecture de la prose ne sépare un exemple d'une preuve, c'est la cause des cinq FAIL.
 9. Deux défauts mineurs relevés par la 8e relecture (PASS), jamais vus dans les 5 864 rapports réels : la sortie entre accents graves est lue dans une cellule de tableau, pas en ligne seule ; une marque en exemple après un accent grave et une espace, ou dans un commentaire HTML, est lue comme une vraie. L'ordre « fait par … le … » est imposé : `[EPROUVE] le 2026-12-19 par Takumi` n'est pas lu. (Corrigés ensuite : le point ou la virgule final du motif, et une ligne d'accents graves en ligne prise pour un bloc.) Un motif entre parenthèses (`motif: (non-eprouve)`) est refusé : écris-le seul.
 8. L'avis n'est donné qu'à la première écriture d'une ligne « Éprouvé » : tant que le rapport sur le disque la porte déjà, il ne revient pas. Un rapport réécrit en entier après avoir perdu la ligne le redonne.
 

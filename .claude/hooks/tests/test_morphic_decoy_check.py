@@ -26,6 +26,11 @@ import pytest
 HOOK = Path(__file__).resolve().parents[1] / "lego" / "morphic-decoy-check.py"
 
 
+def _averti(r) -> bool:
+    """Depuis l'allègement du 2026-12-23 : ce garde avertit et laisse passer (code 0, message dit)."""
+    return r.returncode == 0 and bool(r.stderr.strip())
+
+
 def _run(file_path: str, content: str) -> subprocess.CompletedProcess:
     payload = {"tool_input": {"file_path": file_path, "content": content}}
     return subprocess.run(
@@ -49,8 +54,8 @@ def test_should_block_when_html_mockup_draws_three_axes_without_module():
     </div>
     """
     r = _run("docs/maquette/index.html", content)
-    assert r.returncode == 2
-    assert b"BLOCKED" in r.stderr
+    assert _averti(r)
+    assert b"AVERTISSEMENT" in r.stderr
     assert b"morphic" in r.stderr.lower()
 
 
@@ -67,14 +72,14 @@ def test_should_block_when_tsx_reimplements_axes_without_module():
     }
     """
     r = _run("mockup/src/components/AdaptationMorphiqueContenu.tsx", content)
-    assert r.returncode == 2
+    assert _averti(r)
 
 
 def test_should_name_the_real_module_in_the_block_message():
     """A block that does not say what to use instead sends the reader nowhere."""
     content = "<h4>Adaptation morphique</h4><b>Densite</b><b>Contraste eleve</b><b>Daltonisme</b>"
     r = _run("docs/mockup.html", content)
-    assert r.returncode == 2
+    assert _averti(r)
     assert b"@theermite/morphic-adapter" in r.stderr
     assert b"RECOVERY" in r.stderr
 
@@ -210,7 +215,7 @@ def test_should_match_axis_labels_regardless_of_accents_and_case():
     An accent must never be the difference between caught and missed."""
     content = "<h4>ADAPTATION MORPHIQUE</h4><b>Densité</b><b>Contraste élevé</b><b>Daltonisme</b>"
     r = _run("docs/mockup.html", content)
-    assert r.returncode == 2
+    assert _averti(r)
 
 
 def test_should_handle_missing_file_path_without_crashing():
@@ -244,7 +249,7 @@ def test_should_read_edit_payloads_via_new_string():
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
     )
-    assert r.returncode == 2
+    assert _averti(r)
 
 
 @pytest.mark.parametrize(
@@ -291,7 +296,7 @@ def test_should_block_when_the_module_is_only_named_never_called(mention: str):
         "<b>Contraste eleve</b><b>Daltonisme</b>"
     )
     r = _run("docs/mockup.html", content)
-    assert r.returncode == 2, mention
+    assert _averti(r), mention
 
 
 def test_should_block_on_a_lookalike_scope_that_does_not_exist():
@@ -301,7 +306,7 @@ def test_should_block_on_a_lookalike_scope_that_does_not_exist():
     <h4>Adaptation morphique</h4><b>Densite</b><b>Contraste eleve</b><b>Daltonisme</b>
     """
     r = _run("docs/mockup.html", content)
-    assert r.returncode == 2
+    assert _averti(r)
 
 
 # --- a generic word is not a specific signal ----------------------------------
@@ -349,13 +354,13 @@ def test_should_not_block_a_generic_admin_display_table():
 def test_should_still_block_the_same_page_once_it_claims_to_be_morphic():
     """Add the anchor and the very same markup becomes a decoy."""
     r = _run("shop/product.html", "<h4>Adaptation morphique</h4>" + _PRODUCT_PAGE)
-    assert r.returncode == 2
+    assert _averti(r)
 
 
 def test_should_block_on_a_colorblind_anchor_without_the_panel_wording():
     content = "<b>Daltonisme</b><b>Theme sombre</b><b>Vue compacte</b>"
     r = _run("app/settings.html", content)
-    assert r.returncode == 2
+    assert _averti(r)
 
 
 def test_should_pass_when_the_anchor_stands_alone():

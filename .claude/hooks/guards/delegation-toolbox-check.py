@@ -2,11 +2,11 @@
 """Garde de délégation — PreToolUse Agent|Task|mcp__ccd_session__start_session.
 
 Jay 2026-12-11 : une séance ou un agent lancé avec un brief ne passe par aucun contrôle de la méthode, et le brief ne
-porte pas l'étape « chercher dans la Toolbox ». Ce garde REFUSE un lancement dont le brief ne porte pas l'ÉTAPE 0
+porte pas l'étape « chercher dans la Toolbox ». Ce garde refuse une séance dont le brief ne porte pas l'ÉTAPE 0
 (lib/toolbox_first.py: ETAPE_BRIEF) et rend le texte exact à coller.
 
-Option écartée : ajouter l'étape automatiquement (updatedInput) — le harnais n'offre pas ce chemin de façon fiable
-sur les outils MCP, et un brief modifié en silence n'est plus celui que le pilote a écrit.
+Depuis le 2026-12-23 (allègement) : pour Agent et Task, un avertissement remplace le refus : l'agent peut encore recevoir
+l'étape par message. Pour une séance, le refus reste : elle n'a que son brief.
 
 Ne déclenchent rien : un agent qui ne construit pas (Explore, Plan, relecteurs, veille, recherche, audits), une
 proposition sans brief (`initiation: offer`, `proposal_id` seul). Un brief qui ne construit aucune pièce déclare
@@ -21,8 +21,16 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
-from common import block, read_hook_input  # noqa: E402
+from common import block, read_hook_input, warn  # noqa: E402
 from toolbox_first import ETAPE_BRIEF, MOTIFS_SANS_OBJET, brief_porte_l_etape, delegation_a_verifier  # noqa: E402
+
+
+def _avertir(message: str) -> None:
+    """Agent et Task : l'agent part, l'étape manquante est rappelée à qui l'a lancé. Pas de réécriture du brief
+    (`updatedInput`) : en mode automatique, un appel modifié par un hook après son contrôle peut être refusé, avec les
+    appels voisins du même message (relecture du 2026-12-23)."""
+    warn(message)
+    sys.exit(0)
 
 
 def main() -> None:
@@ -31,6 +39,9 @@ def main() -> None:
     brief = delegation_a_verifier(str(data.get("tool_name") or ""), entree)
     if brief is None or brief_porte_l_etape(brief):
         sys.exit(0)
+    if data.get("tool_name") in ("Agent", "Task"):
+        _avertir("AVERTISSEMENT (procédure, ne bloque pas): cet agent part sans l'étape « la boîte à outils d'abord ». S'il "
+                 "construit une pièce, envoie-lui ceci tout de suite (SendMessage) :\n  " + ETAPE_BRIEF)
     block(
         "BLOCKED: le brief de cette délégation ne porte pas l'étape « la boîte à outils d'abord ».\n"
         "RECOURS : ajoute ceci au brief, en première étape, puis relance :\n  " + ETAPE_BRIEF + "\n"

@@ -29,6 +29,11 @@ HOOK = Path(__file__).resolve().parents[1] / "quality" / "anti-quick-fix.py"
 # --- Helpers ----------------------------------------------------------------
 
 
+def _averti(r) -> bool:
+    """Depuis l'allègement du 2026-12-23 : ce garde avertit et laisse passer (code 0, message dit)."""
+    return r.returncode == 0 and bool(r.stderr.strip())
+
+
 def _make_transcript(tmp_path: Path, *texts: str) -> Path:
     """Write a JSONL transcript in the REAL Claude Code shape.
 
@@ -174,8 +179,8 @@ def test_blocks_fix_commit_without_marker(tmp_path):
     transcript = _make_transcript(tmp_path, "some unrelated assistant text")
     r = _run("git commit -m 'fix(auth): handle null token'",
              transcript=transcript, session_id=_sid())
-    assert r.returncode == 2
-    assert b"BLOCKED" in r.stderr
+    assert _averti(r)
+    assert b"AVERTISSEMENT" in r.stderr
     assert b"ROBUSTNESS" in r.stderr
 
 
@@ -183,8 +188,8 @@ def test_blocks_hotfix_commit_without_marker(tmp_path):
     transcript = _make_transcript(tmp_path, "no marker here")
     r = _run("git commit -m 'hotfix: deploy rollback'",
              transcript=transcript, session_id=_sid())
-    assert r.returncode == 2
-    assert b"BLOCKED" in r.stderr
+    assert _averti(r)
+    assert b"AVERTISSEMENT" in r.stderr
 
 
 def test_blocks_when_robustness_body_incomplete(tmp_path):
@@ -195,7 +200,7 @@ def test_blocks_when_robustness_body_incomplete(tmp_path):
     transcript = _make_transcript(tmp_path, bad_marker)
     r = _run("git commit -m 'fix: nullable user id'",
              transcript=transcript, session_id=_sid())
-    assert r.returncode == 2
+    assert _averti(r)
     assert b"missing required label" in r.stderr
     assert b"alternative durable" in r.stderr
 
@@ -214,7 +219,7 @@ def test_blocks_when_appelants_reels_missing(tmp_path):
     transcript = _make_transcript(tmp_path, bad_marker)
     r = _run("git commit -m 'fix: clamp pagination size'",
              transcript=transcript, session_id=_sid())
-    assert r.returncode == 2
+    assert _averti(r)
     assert b"appelants reels" in r.stderr
 
 
@@ -224,7 +229,7 @@ def test_blocks_when_garde_a_l_envers_missing(tmp_path):
     transcript = _make_transcript(tmp_path, bad_marker)
     r = _run("git commit -m 'fix: clamp pagination size'",
              transcript=transcript, session_id=_sid())
-    assert r.returncode == 2
+    assert _averti(r)
     assert b"garde" in r.stderr.lower()
 
 
@@ -249,7 +254,7 @@ def test_passes_with_non_applicable_on_the_two_new_fields(tmp_path):
 def test_blocks_when_skip_motif_not_in_enum(tmp_path):
     transcript = _make_transcript(tmp_path, "[ROBUSTNESS-SKIP] motif: because-i-said-so")
     r = _run("git commit -m 'fix: trivial'", transcript=transcript, session_id=_sid())
-    assert r.returncode == 2
+    assert _averti(r)
     assert b"not in closed enum" in r.stderr
 
 
@@ -260,7 +265,7 @@ def test_blocks_skip_when_subject_mentions_regression(tmp_path):
     transcript = _make_transcript(tmp_path, "[ROBUSTNESS-SKIP] motif: typo")
     r = _run("git commit -m 'fix(auth): regression on logout'",
              transcript=transcript, session_id=_sid())
-    assert r.returncode == 2
+    assert _averti(r)
     assert b"regression" in r.stderr.lower()
 
 
@@ -322,7 +327,7 @@ def test_blocks_after_three_consecutive_skips(tmp_path):
 
     t3 = _make_transcript(tmp_path / "t3", "[ROBUSTNESS-SKIP] motif: comment-only")
     r3 = _run("git commit -m 'fix: comment c'", transcript=t3, session_id=sid)
-    assert r3.returncode == 2
+    assert _averti(r3)
     assert b"threshold reached" in r3.stderr
 
 
@@ -349,7 +354,7 @@ def test_real_fix_commit_in_compound_still_gates(tmp_path):
     transcript = _make_transcript(tmp_path, "no marker")
     r = _run('cd repo && git commit -m "fix(api): clamp size"',
              transcript=transcript, session_id=_sid())
-    assert r.returncode == 2, f"a real chained fix commit must still gate: {r.stderr!r}"
+    assert _averti(r), f"a real chained fix commit must still gate: {r.stderr!r}"
     assert b"ROBUSTNESS" in r.stderr
 
 
@@ -405,4 +410,4 @@ def test_tool_result_marker_never_substitutes_for_takumis_own(tmp_path):
     _append_hook_output(transcript, _full_marker())
     r = _run("git commit -m 'fix: sneaky'",
              transcript=transcript, session_id=_sid())
-    assert r.returncode == 2, "a marker inside a tool result is not evidence"
+    assert _averti(r), "a marker inside a tool result is not evidence"

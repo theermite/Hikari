@@ -69,7 +69,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
-from common import (  # noqa: E402
+from common import (
+    procedure_warn,  # noqa: E402
     block,
     get_command,
     pass_through,
@@ -395,7 +396,7 @@ def main():
 
     message = verdict(raw, texts, failures)
     if message:
-        block(message)
+        procedure_warn(message, a_chaque_fois=True)
     pass_through()
 
 

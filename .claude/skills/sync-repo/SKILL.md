@@ -44,7 +44,7 @@ standard every rule follows (6 fields, falsifiable proof never a checkbox).
    workshop — never reach for `--all-projects` to get past that refusal, it
    syncs, commits and pushes every repo. Unknown project → it is not in the
    propagation list: STOP and tell Jay, do not improvise.
-3. **APPLY** — after Jay's approval word, the same command with `--apply`. The
+3. **APPLY** — once Jay has asked for the propagation, the same command with `--apply`. The
    script does the copy, the retirement, the commit and the push itself.
 4. **PROVE THE ARRIVAL** — the run's own report is not the proof. Ask the
    receiver:

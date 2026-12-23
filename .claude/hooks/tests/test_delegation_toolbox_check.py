@@ -15,18 +15,27 @@ from toolbox_first import ETAPE_BRIEF  # noqa: E402
 
 
 def _run(outil: str, **entree) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps({"tool_name": outil, "tool_input": entree}).encode(),
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(
+        {"hook_event_name": "PreToolUse", "tool_name": outil, "tool_input": entree}).encode(),
                           capture_output=True, timeout=15, env={"PATH": "/usr/bin:/bin", "SYSTEMROOT": "C:/Windows",
                                                                 "FRICTION_LOG_OFF": "1"})
 
 
-def test_agent_qui_construit_sans_l_etape_est_refuse_avec_le_texte_exact():
+def _rappelee(r) -> bool:
+    """Agent/Task : l'étape est rappelée au modèle, le brief n'est jamais réécrit (relecture du 2026-12-23)."""
+    if r.returncode != 0 or not r.stdout.strip():
+        return False
+    sortie = json.loads(r.stdout)["hookSpecificOutput"]
+    return "updatedInput" not in sortie and "permissionDecision" not in sortie and ETAPE_BRIEF in sortie["additionalContext"]
+
+
+def test_agent_qui_construit_sans_l_etape_recoit_le_texte_exact():
     r = _run("Agent", subagent_type="general-purpose", prompt="Construis le moteur de PDF dans Kobo.")
-    assert r.returncode == 2 and ETAPE_BRIEF.encode() in r.stderr
+    assert _rappelee(r)
 
 
-def test_agent_sans_type_est_refuse():
-    assert _run("Agent", prompt="Ajoute un client MCP.").returncode == 2
+def test_agent_sans_type_est_averti():
+    assert _rappelee(_run("Agent", prompt="Ajoute un client MCP."))
 
 
 def test_session_lancee_sans_l_etape_est_refusee():
@@ -45,11 +54,11 @@ def test_l_etape_dans_le_contexte_d_une_session_passe():
 
 
 def test_mentionner_la_toolbox_sans_le_marqueur_ne_suffit_pas():
-    assert _run("Agent", prompt="Regarde la Toolbox, INDEX.md si tu veux.").returncode == 2
+    assert _rappelee(_run("Agent", prompt="Regarde la Toolbox, INDEX.md si tu veux."))
 
 
 def test_le_marqueur_sans_la_toolbox_et_son_index_ne_suffit_pas():
-    assert _run("Agent", prompt="Dis [TOOLBOX] cherché: x -> existe: rien").returncode == 2
+    assert _rappelee(_run("Agent", prompt="Dis [TOOLBOX] cherché: x -> existe: rien"))
 
 
 @pytest.mark.parametrize("motif", ["lecture-seule", "documentation", "methode", "operation"])
@@ -57,8 +66,8 @@ def test_sans_objet_avec_motif_ferme_passe(motif):
     assert _run("Agent", prompt=f"Lis les journaux. [TOOLBOX-SANS-OBJET] motif: {motif}").returncode == 0
 
 
-def test_sans_objet_avec_motif_libre_est_refuse():
-    assert _run("Agent", prompt="Fais X. [TOOLBOX-SANS-OBJET] motif: pressé").returncode == 2
+def test_sans_objet_avec_motif_libre_est_averti():
+    assert _rappelee(_run("Agent", prompt="Fais X. [TOOLBOX-SANS-OBJET] motif: pressé"))
 
 
 @pytest.mark.parametrize("type_", ["Explore", "Plan", "Cross Model Reviewer Master", "Veille Master", "Deep Research Master",
@@ -73,11 +82,11 @@ def test_proposition_sans_brief_ne_declenche_rien():
 
 
 def test_le_marqueur_et_un_index_sans_nommer_la_toolbox_ne_suffisent_pas():
-    assert _run("Agent", prompt="Dis [TOOLBOX] cherché: x -> existe: rien après avoir lu INDEX.md").returncode == 2
+    assert _rappelee(_run("Agent", prompt="Dis [TOOLBOX] cherché: x -> existe: rien après avoir lu INDEX.md"))
 
 
 def test_un_agent_dont_le_nom_contient_plan_sans_etre_plan_est_controle():
-    assert _run("Agent", subagent_type="web-planner-builder", prompt="Construis X.").returncode == 2
+    assert _rappelee(_run("Agent", subagent_type="web-planner-builder", prompt="Construis X."))
 
 
 def test_ux_design_master_est_exempte():

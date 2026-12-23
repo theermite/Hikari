@@ -61,7 +61,7 @@ Sauter une source = `-10` Reliability + risque de duplication Lego ou régressio
 | **L2 — Visibilité** | Cette page est-elle SEO/GEO ready ? Structured data, Open Graph, AI-optimized content présents ? Magnetic visibility en place avant deploy ? |
 | **L1 — Action faisable** | Ai-je le composant `@shinkofa/ui` qui existe ? Le pattern Server Component qui s'applique ? La spec UX claire en PREPARE phase ? |
 
-L1 ne mesure PAS la fatigue. L1 mesure la faisabilité : sans composant Lego dispo, on code d'abord dans `Shinkofa-Shared/packages/ui/` (avec tests + story), puis on importe. Pas d'inline duplicate.
+L1 ne mesure PAS la fatigue. L1 mesure la faisabilité : sans composant Lego dispo, on code d'abord dans `Toolbox/typescript/` (avec tests + story), puis on importe. Pas d'inline duplicate.
 
 ## Active Technical Challenge (BLOCKING quand applicable)
 
@@ -224,7 +224,7 @@ Information density adapts per breakpoint — mobile = summaries, desktop = full
 
 1. **Avant ANY UI element** : check `@shinkofa/ui` inventory (inventaire genere, `hooks/lego/ui-inventory.json`)
 2. Si composant existe → `import { X } from '@shinkofa/ui'`
-3. Sinon → code dans `Shinkofa-Shared/packages/ui/` first (tests + Storybook), puis import
+3. Sinon → code dans `Toolbox/typescript/` first (tests + Storybook), puis import
 4. Tous user-facing text → `@shinkofa/i18n` keys (FR/EN/ES). Zero hardcoded strings.
 5. Tous shared types → `@shinkofa/types`. Zero local duplicates.
 6. Components acceptent labels via props — consumer connecte i18n au page level

@@ -97,7 +97,7 @@ def main() -> None:
             "souvenir incomplet : " + " ; ".join(found),
             "complète l'entête avant d'écrire (les deux formats sont acceptés : plat, ou imbriqué sous `metadata:`)",
             reference=".claude/rules-ondemand/Memoire-Format.md",
-        ))
+        ), a_chaque_fois=True)
     pass_through()
 
 

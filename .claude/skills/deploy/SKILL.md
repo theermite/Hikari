@@ -139,7 +139,7 @@ If rollback fails → **ESCALATE TO JAY IMMEDIATELY**.
 
 ## Rules
 
-- Gate 5: Tests pass, security clean, Blueprint score >= 95%. Coverage must meet Risk Classification thresholds: Critical 95%, Sensitive 90%, Standard 80%, Tooling 60%.
+- Gate 5: Tests pass, security clean. Coverage meets the risk class thresholds of rule 03 § 2 bis.
 - Gate 6: Health check passed, monitoring active, smoke tests green.
 - Fix = Deploy: "done" means deployed AND verified. Non-negotiable.
 - Always backup before deploy. No exceptions.

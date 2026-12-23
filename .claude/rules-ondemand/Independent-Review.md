@@ -2,7 +2,6 @@
 
 **Proof state**: 🟠 partial — real grounding (8 defects caught in one evening, 2026-08-10), still a young rule.
 
-> Full source: github.com/theermite/Shinzo · `07-Methode/Regles/Independent-Review.md`
 
 **Level**: BLOCKING.
 

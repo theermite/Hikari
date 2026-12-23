@@ -60,6 +60,8 @@ Contenu réel → hiérarchie 1-2-3 → grille et espace en gris → typo (2 fam
 - [ ] Lecture à froid par un contexte neuf, sans l'intention, avec l'ordre de réfuter : quoi, pour qui, que faire ?
 - [ ] Droits des images, polices, musiques notés (`bibliotheque/registre.csv`)
 
+**Une seule commande pour fabriquer et prouver** : `python D:/Montage-Videos/studio/fabriquer.py <recette.py ou rendu> --marque <Marque>`. Elle sort les fautes mesurables et une planche : le rendu à côté des images validées et refusées, en taille téléphone, puis flouté. La planche se regarde avant de montrer.
+
 ## 6. Lignes rouges
 
 - Aucune fausse urgence, faux avis, prix barré fictif, culpabilisation.

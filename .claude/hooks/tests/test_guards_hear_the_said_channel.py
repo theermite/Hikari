@@ -133,15 +133,24 @@ def test_post_review_cause_check_hears_a_reviewer_fail(tmp_path):
     # A FAIL lost with Takumi's text used to erase the obligation it opens.
     cmd = {"command": 'git commit -m "feat: x"'}
     failed = _transcript(tmp_path, [_reviewer(FAIL)])
-    assert _run("quality/post-review-cause-check.py", tmp_path, failed, "Bash", cmd).returncode == 2
+    assert avertit(_run("quality/post-review-cause-check.py", tmp_path, failed, "Bash", cmd))
     clean = _transcript(tmp_path, _said("rien"))
-    assert _run("quality/post-review-cause-check.py", tmp_path, clean, "Bash", cmd).returncode == 0
+    silent = _run("quality/post-review-cause-check.py", tmp_path, clean, "Bash", cmd)
+    assert silent.returncode == 0 and b"AVERTISSEMENT" not in silent.stderr
 
 
 def test_post_review_cause_check_hears_a_said_fail(tmp_path):
     cmd = {"command": 'git commit -m "feat: x"'}
     failed = _transcript(tmp_path, _said(FAIL))
-    assert _run("quality/post-review-cause-check.py", tmp_path, failed, "Bash", cmd).returncode == 2
+    assert avertit(_run("quality/post-review-cause-check.py", tmp_path, failed, "Bash", cmd))
+
+
+def test_post_review_cause_check_speaks_at_every_commit(tmp_path):
+    """Once per session, the second commit after a FAIL went through without a word (review of 2026-12-23)."""
+    cmd = {"command": 'git commit -m "feat: x"'}
+    failed = _transcript(tmp_path, [_reviewer(FAIL)])
+    for _ in range(2):
+        assert avertit(_run("quality/post-review-cause-check.py", tmp_path, failed, "Bash", cmd))
 
 
 # --- commits and deploys -----------------------------------------------------
@@ -170,16 +179,6 @@ def test_safari_test_required_hears_the_said_channel(tmp_path):
 
 
 # --- advisory and metrics ----------------------------------------------------
-
-
-def test_rules_vs_memory_hears_the_said_channel(tmp_path):
-    tool_input = {"file_path": "x.md", "content": "x"}
-    heard = _transcript(tmp_path, _said("d'apres ma memoire la veille se fait comme ca"))
-    r = _run("memory/rules-vs-memory.py", tmp_path, heard, "Write", tool_input)
-    assert b"Memory-claim" in r.stdout + r.stderr
-    silent = _transcript(tmp_path, _said("rien"))
-    r = _run("memory/rules-vs-memory.py", tmp_path, silent, "Write", tool_input)
-    assert b"Memory-claim" not in r.stdout + r.stderr
 
 
 def test_estimation_capture_hears_the_said_channel(tmp_path):

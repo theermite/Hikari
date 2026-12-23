@@ -39,7 +39,8 @@ je propose, et je ne fabrique ni ne lance rien — puis le **chantier**, que Jay
 avant, la question est normale ; après, seuls les cinq arrêts ramènent vers lui. Tenu par un garde-fou.
 
 **Cinq arrêts, liste fermée** : choix de goût · acte irréversible ou sortant · blocage · secret
-manquant · tiers engagé.
+manquant · tiers engagé. *Irréversible ou sortant* : envoyer, publier, payer, supprimer des données,
+réécrire une branche distante.
 
 **Ce qui n'est pas un arrêt** : un test rouge · une erreur trouvée en route · un fichier à modifier ·
 un commit · une mise en ligne sur le serveur de Jay avec test de fumée · une mise à jour de doc · un
@@ -71,7 +72,7 @@ Jamais élargir son propre mandat, ni dans un sens ni dans l'autre.
 |---|---|
 | Point de décision | retenu · écarté · preuve |
 | Preuve visible | capture, lien, écran comparé — quand le travail a une forme visible |
-| **Règles posées** | toute règle, annexe, garde-fou ou compétence créé ou modifié est **nommé** : dans la réponse de fin, et dans la section « Règles posées » du rapport (ce qu'il fait, pourquoi, ce que Jay a décidé). Un garde-fou refuse « aucune » quand le dépôt montre le contraire |
+| **Règles posées** | toute règle, annexe, garde-fou ou compétence créé ou modifié est **nommé** : dans la réponse de fin, et dans la section « Règles posées » du rapport (ce qu'il fait, pourquoi, ce que Jay a décidé). Un garde-fou avertit sur « aucune » quand le dépôt montre le contraire |
 
 ## 6. Quand deux règles se contredisent
 

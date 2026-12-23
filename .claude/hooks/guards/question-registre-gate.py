@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Question-registre gate — PreToolUse sur AskUserQuestion. On ne pose pas à Jay une décision déjà tranchée.
 
-Jay 2026-11-24: « La plupart de ces questions, j'y ai déjà répondu. » La porte est AVANT la question: le geste est refusé, Jay ne
-voit rien. Elle ne juge pas le sens, elle compare au registre des décisions (`lib/decisions.py`):
-  1. la question nomme ou redit une décision tranchée ou remplacée : refusée, avec la réponse et sa source ;
-  2. elle nomme une décision de Takumi (le comment) : refusée, ce n'est pas la question de Jay ;
-  3. elle ne cite l'identifiant d'aucune décision OUVERTE de Jay : refusée, avec la commande qui l'enregistre d'abord ;
+Jay 2026-11-24: « La plupart de ces questions, j'y ai déjà répondu. » La porte est AVANT la question: un avertissement avec la
+réponse part au modèle, la question passe (refus avant le 2026-12-23). Elle ne juge pas le sens, elle compare au registre des décisions (`lib/decisions.py`):
+  1. la question nomme ou redit une décision tranchée ou remplacée : avertie, avec la réponse et sa source ;
+  2. elle nomme une décision de Takumi (le comment) : avertie, ce n'est pas la question de Jay ;
+  3. elle ne cite l'identifiant d'aucune décision OUVERTE de Jay : avertie, avec la commande qui l'enregistre d'abord ;
   4. sinon elle passe. Sans registre lisible, la porte s'ouvre (elle ne devine pas).
 Limites écrites: citer l'identifiant d'une décision ouverte sans rapport avec la question la fait passer (elle garantit la forme
 et l'absence d'une décision close redite, pas le sens). Elle ne voit que l'outil de question. Une question écrite en prose dans le chat n'est pas refusée avant que Jay
@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 
 import decisions as dec  # noqa: E402
-from common import block, pass_through, read_hook_input  # noqa: E402
+from common import block, pass_through, read_hook_input, procedure_warn  # noqa: E402
 
 
 def texte_des_questions(donnees: dict) -> str:
@@ -78,7 +78,7 @@ def main() -> None:
         pass_through()
     message = verdict(texte_des_questions(data), registre)
     if message:
-        block(message)
+        procedure_warn(message, a_chaque_fois=True)
     pass_through()
 
 

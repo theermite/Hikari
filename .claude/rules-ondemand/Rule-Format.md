@@ -2,7 +2,6 @@
 
 **Proof state**: 🔵 modern — LLM instruction-writing, arXiv-grounded.
 
-> Full source: github.com/theermite/Shinzo · `07-Methode/Regles/Rule-Format.md`
 > Writing standard for every rule. Applied when creating / editing rules, not every session.
 
 **The principle**: a written rule does not apply by itself. An LLM perfectly recites

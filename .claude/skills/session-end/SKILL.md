@@ -20,10 +20,10 @@ Execute these steps IN ORDER. Gate 8 must pass.
    - Tests: passed / failed / new tests written (or "N/A — non-code project" in LITE_MODE)
    - Errors encountered → **root cause (5 whys)** → correction applied
    - Decisions made
-   - **Trace du conseil (BLOCKING, hook-enforced)** — `[CHALLENGE] <what was contradicted,
+   - **Trace du conseil (mandatory, a hook warns)** — `[CHALLENGE] <what was contradicted,
      and what came of it>` OR `[NO-CHALLENGE] motif: <aucune-decision-structurante |
      chemin-unique-impose | contradiction-portee-par-jay | session-de-correction-dirigee>`.
-     The report cannot be written without one of the two. The reason is a signal to count,
+     A report without one of the two gets a warning. The reason is a signal to count,
      never an escape hatch. See `.claude/rules/04-Verite.md` — Active Technical Challenge.
    - **Reproches de livraison** — every complaint Jay made about the OUTPUT itself
      (unreadable, too dense, too technical, too much), his words verbatim + the cause found

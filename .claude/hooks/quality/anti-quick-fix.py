@@ -309,10 +309,9 @@ def subject_demands_full_marker(subject: str) -> str | None:
 
 
 def _block(msg: str) -> None:
-    print(msg, file=sys.stderr)
-    from common import trace_refus
-    trace_refus(msg)
-    sys.exit(2)
+    """Avertit et laisse passer (allègement du 2026-12-23) : la forme d'un bloc ne prouve pas la réflexion."""
+    from common import procedure_warn
+    procedure_warn(msg, a_chaque_fois=True)
 
 
 def _block_no_marker(subject: str) -> None:

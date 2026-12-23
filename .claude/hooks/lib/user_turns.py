@@ -1,6 +1,6 @@
 """What Jay typed: real user turns, approval words, relance nudges.
 
-Shared by quality/reformulate-gate.py and lib/reformulate_agreements.py.
+Shared by the reply checks (french-reply, handoff-nudge, langues) and the transcript readers.
 Stdlib only.
 """
 
@@ -37,7 +37,7 @@ def _is_real_user_message(msg: dict) -> bool:
 # here only skips a redundant reformulation prompt; the real gates (veille,
 # tests, lint) still fire on every write — same risk profile as has_approved_plan.
 # Approval words, exact (mirror Interpretation-Protocol "Approval Words"). Alone,
-# they also count as an agreement on a design document (has_design_approval).
+# they also count as an agreement.
 APPROVAL_WORDS = frozenset({
     "ok", "okay", "oui", "go", "go go", "go ahead", "valide", "continue",
     "vas y", "vasy", "approuve", "d accord", "parfait", "nickel", "top", "super",

@@ -37,7 +37,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
-from common import (  # noqa: E402
+from common import (
+    procedure_warn,  # noqa: E402
     block,
     find_repo_root,
     format_block,
@@ -328,7 +329,7 @@ def main() -> None:
         pass_through()
     message = verdict(chemin, contenu)
     if message:
-        block(message)
+        procedure_warn(message, a_chaque_fois=True)
     avis = avertissement(chemin, contenu)
     if avis:
         warn(avis)

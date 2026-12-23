@@ -122,7 +122,7 @@ Execute these steps IN ORDER. No skipping. Wait for Jay's validation at the fina
 
 10. **SHINZO SYNC**: Create `[SHINZO]/02-Projets/[project].md` with sections: Notes, Décisions, Bugs, Prochaines étapes, Connexions. Add an entry to `[SHINZO]/02-Projets/_Index.md`. Reference `docs/CDC.md` + `docs/PET.md`. Commit + push Shinzo. `[SHINZO]` = `D:/30-Dev-Projects/Shinzo` (local) · `~/Shinzo` (VPS).
 
-11. **VALIDATE**: Wait for Jay's explicit approval before ANY coding. The approval covers the CDC, the PET **and the autonomy contract**: it is what authorises a later autonomous run (`.claude/rules-ondemand/Session-Autonome.md`). If CDC or PET changes afterwards, the contract is void until Jay validates it again.
+11. **VALIDATE**: one validation only, on the intention note and the mockup, before coding; Jay opens the work with `/demarrer`. It covers the CDC, the PET **and the autonomy contract**: it is what authorises a later autonomous run (`.claude/rules-ondemand/Session-Autonome.md`). If CDC or PET changes afterwards, the contract is void until Jay validates it again.
 
 ## Questionnaire (6 questions for Jay — asked ONE AT A TIME in step 1 bis)
 
@@ -147,7 +147,7 @@ After Jay validates the recap, suggest ALL technical choices. Jay validates.
 - **Order (changed 2026-08-30)**: CDC -> mock-up -> INTEGRATION -> PET -> Verify -> autonomy contract (2026-10-17) -> presentation. The mock-up now comes BEFORE the PET: the interaction model is born in the mock-up, and planning the execution of screens nobody has seen is what made the PET blind to it.
 - **Mock-up = charte graphique de référence** : la présentation (slides) et le dev réutilisent son design system. Cohérence présentation ↔ prototype ↔ écran final.
 - **Présentation = slides, jamais un one-pager à scroller.** Public non-tech, charte de la plateforme.
-- Everything is potentially sellable — visibility-first (CDC §12).
+- Visibility-first (CDC §12).
 - Non-tech agents intervene BEFORE coding decisions (step 5), not during.
 - **Lego décidé à la conception, jamais au clavier (BLOCKING — 2026-08-30)** : chaque feature du CDC et chaque brique du PET nomme ce qu'elle réutilise, lu dans l'inventaire GÉNÉRÉ (`Kata/.claude/hooks/lego/ui-inventory.json`). « À créer dans la bibliothèque » est une réponse ; « composant local » n'en est pas une. Mesure : 146 fichiers du workspace recodent un composant déjà fourni.
 - **Le socle est imprimé, jamais cité (BLOCKING — 2026-08-30)** : les lignes vivent dans le CDC avec un état chacune. On n'écarte pas ce qu'on n'a pas sous les yeux.

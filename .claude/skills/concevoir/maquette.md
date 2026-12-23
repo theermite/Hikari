@@ -13,7 +13,7 @@
    | 2 | **Charte graphique de la plateforme** | Thème sombre, **plat/moderne (zéro relief 3D ni dégradé façon bouton)**, couleurs d'accent, avatar/marque en illustration. Cette charte devient la référence pour la présentation ET le dev. |
    | 3 | **Responsive réel** | Desktop **pleine largeur** (contenu non-boxé) + mobile/tablette (menu hamburger). Tester les deux. |
    | 4 | **Adaptatif au rôle** | Sections liées à un rôle **cachées** sans le rôle (jamais de mur « pas membre »). |
-   | 5 | **Briques réelles, jamais redessinées** | Tout réglage de confort (thème, mouvement, densité, police, daltonisme) est dessiné par `MorphicButton` de `@theermite/morphic-adapter` — chargé par CDN dans une maquette statique. Les autres éléments citent la brique `@shinkofa/ui` correspondante. Un panneau refait à la main est **bloqué à l'écriture** par `hooks/lego/morphic-decoy-check.py`. Audit 2026-08-30 : 4 dépôts avaient dessiné un faux panneau, dont un bouton « Contraste » décoratif signalé comme un bug du vrai module. |
+   | 5 | **Briques réelles, jamais redessinées** | Tout réglage de confort (thème, mouvement, densité, police, daltonisme) est dessiné par `MorphicButton` de `@theermite/morphic-adapter` — chargé par CDN dans une maquette statique. Les autres éléments citent la brique `@shinkofa/ui` correspondante. Un panneau refait à la main est **signalé à l'écriture** par `hooks/lego/morphic-decoy-check.py`. Audit 2026-08-30 : 4 dépôts avaient dessiné un faux panneau, dont un bouton « Contraste » décoratif signalé comme un bug du vrai module. |
 
    **4 règles de plus, format standard depuis le dojo** (Jay 2026-10-12 : « on garde ce fonctionnement pour les maquettes ») — référence : `Michi-Shinkofa/docs/Maquettes/Dojo/` :
    | # | Règle | Pourquoi |

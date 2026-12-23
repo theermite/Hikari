@@ -91,8 +91,8 @@ sur son nom : une pièce forcée hors de son contrat coûte plus cher qu'une con
 |---|---|---|
 | Fichier de code neuf, dans la source d'un dépôt consommateur | `guards/toolbox-first-check.py` | **refuse** si son nom est celui d'une brique (sauf marqueur `existe:` qui nomme cette brique) ; **avertit** si le marqueur `[TOOLBOX] cherché: <mots> -> existe: <brique et version> \| rien` ou la recherche réelle dans l'index manque (Jay 2026-12-12, « la voie du milieu ») |
 | Module Elixir qui porte le nom d'une brique | `lego/toolbox-elixir-inventory.py` | avertit, nomme la brique |
-| Brief d'un agent ou d'une séance lancée | `guards/delegation-toolbox-check.py` | **refuse** un brief sans l'étape 0 « chercher dans la Toolbox » |
-| Rapport de séance | `quality/challenge-trace-check.py` | **refuse** un rapport sans « Briques réutilisées / créées », chaque création avec sa raison |
+| Brief d'un agent ou d'une séance lancée | `guards/delegation-toolbox-check.py` | **avertit** quand le brief d’un agent n’a pas l’étape 0 « chercher dans la Toolbox » ; **refuse** une séance lancée sans elle |
+| Rapport de séance | `quality/challenge-trace-check.py` | **avertit** d'un rapport sans « Briques réutilisées / créées », chaque création avec sa raison |
 
 Ne déclenchent rien : tests, réglages, migrations, fichiers générés, modification d'un fichier existant.
 
@@ -110,7 +110,7 @@ pour trouver la **cause racine**, avant d'en tenter une autre. C'est le travail 
 vers Jay : lui regarde l'ensemble et propose une autre direction quand la racine n'a pas été trouvée de
 manière évidente — on le consulte dans ce cas, pas systématiquement.
 
-**Le marqueur obligatoire** sur tout commit `fix:` ou `hotfix:` (tenu par un garde-fou) : `[ROBUSTNESS]` à cinq lignes (6 mois · cause racine · alternative durable · appelants réels · garde à l'envers), ou `[ROBUSTNESS-SKIP] motif: <typo|revert|test-fix|lint-fix|formatting|comment-only>`. Le garde renvoie le gabarit exact ; il est aussi dans l'annexe `Debug-Et-Blocage`.
+**Le marqueur obligatoire** sur tout commit `fix:` ou `hotfix:` (un garde-fou avertit) : `[ROBUSTNESS]` à cinq lignes (6 mois · cause racine · alternative durable · appelants réels · garde à l'envers), ou `[ROBUSTNESS-SKIP] motif: <typo|revert|test-fix|lint-fix|formatting|comment-only>`. Le garde renvoie le gabarit exact ; il est aussi dans l'annexe `Debug-Et-Blocage`.
 
 ## 7. Le test de fin de séance
 

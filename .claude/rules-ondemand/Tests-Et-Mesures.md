@@ -30,8 +30,10 @@ Real DB for integration (no DB mock). Tests named `should_[action]_when_[conditi
 passwords, 2fa/mfa · payment, billing, subscription, stripe, invoices, refunds,
 checkout · DB migrations · security, crypto, encryption · rgpd/gdpr, data
 export/delete · payment/auth webhooks. + functions tagged `@critical` +
-`docs/critical-paths.md`. NON-critical (floor 80%): UI, content, analytics, dev tools,
+`docs/critical-paths.md`. NON-critical (floors: rule 03 § 2 bis): UI, content, analytics, dev tools,
 scripts, fixtures. Ambiguous → the most restrictive (95%).
+
+*[Amendé 2026-12-23 : le plancher chiffré renvoie à la règle 03 § 2 bis, seul endroit des seuils.]*
 
 <!-- source: Quality.md#9 -->
 **5 reliability metrics (not 1)**: line coverage ≥80% (95% critical) · empty tests = 0

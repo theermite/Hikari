@@ -79,7 +79,7 @@ auto-save), zero timer, minimal distractions, customization.
 
 <!-- source: Quality.md#30 -->
 **For UI**: check the `@shinkofa/ui` inventory. If it exists → import.
-If not → code it in `Shinkofa-Shared/packages/ui/` first (tests + story), then import. All
+If not → code it in `Toolbox/typescript/` first (tests + story), then import. All
 text via `@shinkofa/i18n` (FR/EN/ES, FR source). All shared types via `@shinkofa/types`.
 Coding a duplicate = BLOCKING. i18n workflow → Shinzo.
 *[Amendé 2026-11-03 — fusion du 2026-11-02]* Shinkofa-Shared a fusionné dans Toolbox : la bibliothèque se code
@@ -122,12 +122,14 @@ panel is never named like the original — that is exactly why it got rebuilt. I
 `.tsx/.jsx` only, so every HTML mockup escaped. The new guard detects the axis
 VOCABULARY and reads markup of every kind.
 **Proof**: `hooks/lego/morphic-decoy-check.py` — 3+ distinct axes with no module
-reference blocks the write ; 2 axes warns and names the suspect. **A mention is not a
+reference warns at every
+write ; 2 axes warns and names the suspect. **A mention is not a
 proof of use**: a comment quoting `MorphicButton` does not count, only the exact package
 specifier or a rendered element does (a decoy names the real module precisely to look
 real — observed on a real artefact the same day).
 **Without hook**: before drawing any comfort setting, state which module draws it and
 where it is imported from. A panel you cannot trace to the package is a decoy.
+*[Amendé 2026-12-23 : « blocks the write » devient « warns at every write » — allègement demandé par Jay.]*
 
 <!-- source: Quality.md#34 -->
 ## Morphic Adaptation (BLOCKING on public platforms)

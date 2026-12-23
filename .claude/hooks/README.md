@@ -13,7 +13,7 @@
 ├── lego/          # Shinkofa Lego Library compliance (UI inventory, i18n, shared types)
 ├── lifecycle/     # SessionStart/SessionEnd/PreCompact lifecycle
 ├── memory/        # Memory-system policing
-├── quality/       # Quality protocol gates (TDG, reformulate, logs-first, UTF-8, simple-language, veille)
+├── quality/       # Quality protocol gates (TDG, logs-first, UTF-8, simple-language, veille)
 ├── time-tracker/  # Time-estimation telemetry (capture + comparator + session stats)
 ├── lib/           # Shared helpers (`common.py`, `session_state.py`)
 └── tests/         # pytest suite — run from this dir: `python -m pytest tests/`

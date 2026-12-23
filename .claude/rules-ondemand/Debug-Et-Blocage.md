@@ -27,8 +27,10 @@ the only hard guarantee.
 ## Debug Escalation (3 levels)
 
 L1: LOGS FIRST — on a GlitchTip-wired app, check GlitchTip FIRST (centralized prod
-errors), then local logs → commits → error. L2: SKB + web (8 languages). L3: STOP,
+errors), then local logs → commits → error. L2: SKB + web (7 languages). L3: STOP,
 detailed report, back to Jay.
+
+*[Amendé 2026-12-23 : recherche en sept langues (règle 05 § 6).]*
 
 <!-- source: Workflows.md#22 -->
 ## Post-Block Recovery (BLOCKING)
@@ -56,11 +58,13 @@ hooks: the AI is its own Jidoka). Stop to RESOLVE, not to block:
 |---------|--------|
 | A test is red | Stop → fix before moving on. Red tests at session start = to fix. |
 | A pre-existing error is SEEN (even off-topic) | Never ignored. Trace + diagnose it, then decide: fix now or note to fix ASAP. |
-| 2 failed corrections on the same symptom | Announce "Context reset recommended", stop the fixes until Jay decides. |
+| 2 failed corrections on the same symptom | Step back, name the root cause, change method (rule 03 § 6); ask Jay only if the root stays unclear. |
 
 Honesty: these depend on discipline (~text-level reliability), not a gate. An external
 verifier (Jay, a 2nd model) remains the only hard guarantee (Jidoka Portability Bridge,
 `Quality.md` A9).
+
+*[Amendé 2026-12-23 : après deux échecs, recul et changement de méthode (Jay 2026-10-28), sans arrêt d'office.]*
 
 <!-- source: règle 03-Qualite § 6 (déplacé le 2026-11-01 pour alléger le contexte chargé) -->
 <!-- source: Monozukuri.md#6 -->

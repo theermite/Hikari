@@ -1,6 +1,6 @@
 ---
 name: debug
-description: Bug investigation. LOGS FIRST. L1 local, L2 SKB+web 8 languages, L3 report to Jay.
+description: Bug investigation. LOGS FIRST. L1 local, L2 SKB+web 7 languages, L3 report to Jay.
 model: sonnet
 ---
 
@@ -29,7 +29,7 @@ LOGS FIRST. Always. No exceptions. No hypothesizing before reading logs.
 
 
 1. Search SKB (Shinkofa Knowledge Base) for known patterns.
-2. Web research in 8 languages (EN, FR, ZH, JA, KO, DE, RU, ES).
+2. Web research in 7 languages (EN, FR, ZH, JA, KO, DE, RU).
 3. Try fix, verify with tests.
 
 ## Level 3: Escalation to Jay (if L2 fails)
@@ -63,7 +63,7 @@ Tableau complet et raison d etre : `docs/Routage-Experts.md`.
 
 ## Rules
 
-- Context Reset: After 2 failed corrections on same issue → `/clear` or new conversation.
+- After 2 failed corrections on the same issue: step back, name the root cause, change method (rule 03 § 6).
 - Gate 7 applies: every diagnostic verified via external source, not assumption.
 - Never present uncertainty as fact. If unsure, say so.
 

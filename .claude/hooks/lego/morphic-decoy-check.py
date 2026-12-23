@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lego Library hook: refuse a hand-drawn comfort-settings panel.
+"""Lego Library hook: warn on a hand-drawn comfort-settings panel.
 
 Trigger: PreToolUse Write|Edit on a file that DRAWS a UI
 (.html/.htm/.tsx/.jsx/.vue/.svelte/.kt/.astro).
@@ -13,7 +13,7 @@ as a module bug and debugged against the wrong artefact.
 
 So the detection here is on the axis VOCABULARY, which is stable, distinctive,
 and survives translation into any markup:
-  3+ distinct axes and no module reference -> BLOCK
+  3+ distinct axes and no module reference -> WARN at every write (was BLOCK before 2026-12-23)
   2 distinct axes and no module reference  -> WARN
   any module reference present             -> PASS
 
@@ -31,7 +31,8 @@ import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
-from common import (  # noqa: E402
+from common import (
+    procedure_warn,  # noqa: E402
     block,
     format_block,
     format_warn,
@@ -149,13 +150,13 @@ def _report(name: str, axes: set[str]) -> None:
     """Block on a full panel, warn on a partial signal. Never returns silently."""
     listed = ", ".join(sorted(axes))
     if len(axes) >= 3:
-        block(format_block(
+        procedure_warn(format_block(
             reason=f"{name} draws {len(axes)} adaptation axes ({listed}) with "
                    "no reference to the morphic module -- this is a decoy "
                    "panel, not the real thing",
             recovery=_RECOVERY,
             reference=_REFERENCE,
-        ))
+        ), a_chaque_fois=True)
     warn(format_warn(
         reason=f"{name} mentions 2 adaptation axes ({listed}) with no "
                "reference to the morphic module",

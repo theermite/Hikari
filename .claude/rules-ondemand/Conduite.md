@@ -166,11 +166,8 @@ and a plan Jay accepts is the authorization.
 authorization » devient un plan qui informe — l'audit du 2026-11-01 y lisait une porte d'approbation hors des cinq arrêts.]* One atomic commit per brick (never a giant
 commit for N bricks). The plan authorizes scope, never quality (TDG/veille/tests/lint/
 security apply).
-A design document (`docs/PET.md`, `docs/CDC.md`, `docs/Briefs/*.md`) shown to Jay and
-answered by an exact approval word is the same authorization for the reformulate gate
-(Jay 2026-10-18, `has_design_approval`). So is Jay's own last instruction that names a
-brick of the project's `docs/PET.md` and is not a question (`names_a_pet_brick`; never a
-sub-agent's brief). Only that gate relaxes.
+*[Amendé 2026-12-23 : la dispense qui reconnaissait un accord sur un document de conception est retirée avec le garde
+de reformulation ; le travail s'ouvre par `/demarrer`.]*
 
 <!-- source: Workflows.md#7 -->
 ## Autonomy contract — who types the command (BLOCKING — Jay 2026-10-18)
