@@ -12,7 +12,7 @@ Execute these steps IN ORDER. Gate 8 must pass.
 
 ## Steps
 
-0. **PROJECT TYPE DETECTION**: Check for the presence of AT LEAST ONE of these files at the repo root: `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Makefile`, `docker-compose.yml`, `pom.xml`, `build.gradle`. If **NONE** found → activate **LITE_MODE**. LITE_MODE affects steps 1 and 6 (marked below).
+0. **PROJECT TYPE DETECTION**: Check for the presence of AT LEAST ONE of these files at the repo root: `package.json`, `pyproject.toml`, `mix.exs`, `pytest.ini`, `Cargo.toml`, `go.mod`, `Makefile`, `docker-compose.yml`, `pom.xml`, `build.gradle` (`mix.exs` and `pytest.ini` added 2026-12-22: Elixir projects and Kata itself were classed « non-code » and their tests skipped). If **NONE** found → activate **LITE_MODE**. LITE_MODE affects steps 1 and 6 (marked below).
 
 1. **TESTS** *(SKIP in LITE_MODE — note "N/A — non-code project" in report)*: Run full test suite. Record pass/fail counts.
 2. **REPORT**: Generate session report containing:

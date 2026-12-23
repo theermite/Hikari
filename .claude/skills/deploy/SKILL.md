@@ -71,10 +71,13 @@ If ANY pre-flight fails → STOP. Do not proceed. Fix the issue first.
    ```bash
    # Database backup
    docker exec <pg-container> pg_dump -U postgres --no-owner --no-acl <db> | gzip > ~/backups/<project>-$(date +%Y%m%d-%H%M%S).sql.gz
-   # Verify backup
-   ls -la ~/backups/<project>-*.sql.gz | tail -1
-   # File must exist and be > 0 bytes
+   # Verify backup — a file that exists is not a backup that restores (audit 2026-12-22):
+   B=$(ls -t ~/backups/<project>-*.sql.gz | head -1)
+   gzip -t "$B" && echo "archive entiere"                       # the archive is complete (a cut dump fails here)
+   gunzip -c "$B" | tail -5 | grep -q "PostgreSQL database dump complete" && echo "dump termine"   # pg_dump reached its end
+   gunzip -c "$B" | grep -c "^COPY "                            # number of tables carried: must match the previous backup's order of size
    ```
+   All three must hold. An empty database, a cut pipe or a wrong container name all leave a non-empty file.
 
 6. **DEPLOY**:
    ```bash
@@ -122,11 +125,15 @@ If ANY post-deploy check fails (steps 7-8):
 docker compose stop <service>
 # 2. Restore previous image
 docker compose up -d <service>  # (previous image if tagged)
-# OR restore from backup:
-# gunzip < ~/backups/<project>-<timestamp>.sql.gz | docker exec -i <pg-container> psql -U postgres <db>
 # 3. Verify rollback
 curl -sf http://localhost:<port>/health && echo "ROLLBACK OK" || echo "ROLLBACK FAILED — ESCALATE"
 ```
+
+**Rolling back the CODE is Takumi's act. Restoring the DATABASE is a stop of the mandate** (stop 2: irreversible —
+audit 2026-12-22). Loading the backup over production erases everything users wrote since the backup, and nothing
+brings it back. Never run it on your own. If the previous image cannot run on the current data (a migration already
+applied), stop and tell Jay, on a line that opens with `[ARRET] sortant :`, what would be lost (since which hour),
+and offer every way out: restore the backup · write the reverse migration · repair forward. He decides.
 
 If rollback fails → **ESCALATE TO JAY IMMEDIATELY**.
 
@@ -150,7 +157,7 @@ checked at the end:
 |---|---|---|
 | **Visible** | does it look like the mockup, on screen? | Jay |
 | **Proven** | which command, and which output, prove it works? | the independent review |
-| **Experienced** | does it hold live, end to end? | Jay |
+| **Experienced** | does it hold live, end to end? | Takumi, who tries it himself (trial account, browser, edge cases) — Jay 2026-12-22 |
 
 A brick without these three has a stop, not an end.
 Source: `docs/Doctrine-2026-10-25.md` § 3.

@@ -79,7 +79,7 @@ def test_le_hook_injecte_au_premier_message_puis_se_tait_sur_un_message_ordinair
     premier = _hook(depot, "Bonjour", "s1", shinzo)
     assert premier.returncode == 0 and b"D-2026-11-24-o" in premier.stdout and "ÉTAT CALCULÉ".encode() in premier.stdout
     second = _hook(depot, "Corrige la fonction de tri", "s1", shinzo)
-    assert second.returncode == 0 and second.stdout == b""
+    assert second.returncode == 0 and "ÉTAT CALCULÉ".encode() not in second.stdout and b"D-2026" not in second.stdout  # seule la ligne [TEMPS] reste
 
 
 def test_le_hook_reinjecte_quand_jay_demande_un_point(tmp_path):
@@ -95,3 +95,57 @@ def test_le_hook_ne_casse_jamais_un_message(tmp_path):
     sans_registre.mkdir()
     r = _hook(depot, "Bonjour", "s3", sans_registre)
     assert r.returncode == 0 and b"registre" in r.stdout.lower()
+
+
+# --- le temps de la séance, rappelé à chaque message de Jay (Jay 2026-12-22) -------------------------------------------
+
+def _jay(texte: str) -> dict:
+    return {"type": "user", "timestamp": "2099-01-01T10:00:00Z", "origin": {"kind": "human"}, "message": {"role": "user", "content": texte}}
+
+
+def _run_temps(depot: Path, prompt: str, entrees: list[dict], session: str) -> str:
+    journal = depot / "t.jsonl"
+    journal.write_text("\n".join(json.dumps(e) for e in entrees) + "\n", encoding="utf-8")
+    donnees = {"session_id": session, "prompt": prompt, "transcript_path": str(journal)}
+    r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(donnees).encode(), capture_output=True, timeout=60, cwd=depot,
+                       env={**os.environ, "FRICTION_LOG_OFF": "1"})
+    assert r.returncode == 0
+    return r.stdout.decode("utf-8")
+
+
+def test_la_ligne_du_temps_dit_la_preparation_et_la_commande():
+    ligne = ei.ligne_du_temps(ei.Etat(ei.PREPARATION))
+    assert ligne.startswith("[TEMPS] PRÉPARATION") and "/demarrer" in ligne and len(ligne) < 330
+
+
+def test_la_ligne_du_temps_dit_le_chantier_ouvert():
+    assert ei.ligne_du_temps(ei.Etat(ei.CHANTIER)).startswith("[TEMPS] CHANTIER")
+
+
+def test_pas_de_ligne_quand_la_seance_n_est_pas_tenue():
+    assert ei.ligne_du_temps(ei.Etat(ei.DELEGUE)) == "" and ei.ligne_du_temps(ei.Etat(ei.INCONNU)) == ""
+
+
+def test_le_hook_annonce_la_preparation_a_chaque_message_ordinaire(tmp_path):
+    depot, _ = _monde(tmp_path)
+    _run_temps(depot, "Bonjour", [_jay("Bonjour")], "s-temps-1")
+    sortie = _run_temps(depot, "Corrige la fonction de tri", [_jay("Bonjour"), _jay("Corrige la fonction de tri")], "s-temps-1")
+    assert sortie.strip().startswith("[TEMPS] PRÉPARATION") and "ÉTAT CALCULÉ" not in sortie
+
+
+def test_le_hook_annonce_le_chantier_des_que_jay_lance_la_commande(tmp_path):
+    depot, _ = _monde(tmp_path)
+    sortie = _run_temps(depot, "/demarrer le premier chantier", [_jay("Bonjour")], "s-temps-2")  # le message en cours n'est pas encore au journal
+    assert "[TEMPS] CHANTIER" in sortie and "[TEMPS] PRÉPARATION" not in sortie
+
+
+def test_une_note_de_la_machine_ne_change_pas_le_temps_annonce(tmp_path):
+    depot, _ = _monde(tmp_path)
+    ouverte = [_jay("<command-message>demarrer</command-message>\n<command-name>/demarrer</command-name>")]
+    assert "[TEMPS] CHANTIER" in _run_temps(depot, "<task-notification>fini</task-notification>", ouverte, "s-temps-3")
+
+
+def test_pas_de_rappel_de_preparation_dans_une_seance_commencee_avant_l_activation():
+    """Une séance ancienne garde sa façon de travailler : lui répéter « préparation » à chaque message contredirait ce que Jay y a déjà demandé."""
+    assert ei.ligne_du_temps(ei.Etat(ei.PREPARATION, True)) == ""
+    assert ei.ligne_du_temps(ei.Etat(ei.CHANTIER, True)).startswith("[TEMPS] CHANTIER")

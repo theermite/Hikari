@@ -86,7 +86,7 @@ def read_jsonl(filename: str, repo_root: Path | None = None) -> list[dict]:
 
 def hash_snippet(text: str) -> str:
     """Stable 12-char hash for dedup of captured estimation snippets."""
-    return hashlib.sha1(text.strip().encode("utf-8", "ignore")).hexdigest()[:12]
+    return hashlib.sha256(text.strip().encode("utf-8", "ignore")).hexdigest()[:12]
 
 
 def to_minutes(value: float, unit: str) -> float:

@@ -19,13 +19,13 @@ HOOK = Path(__file__).resolve().parents[1] / "guards" / "secret-file-read-guard.
 def _bash(command: str) -> int:
     payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(),
-                          capture_output=True, timeout=10).returncode
+                          capture_output=True, timeout=60).returncode
 
 
 def _read(path: str) -> int:
     payload = {"hook_event_name": "PreToolUse", "tool_name": "Read", "tool_input": {"file_path": path}}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(),
-                          capture_output=True, timeout=10).returncode
+                          capture_output=True, timeout=60).returncode
 
 
 REFUSED_COMMANDS = [

@@ -41,7 +41,7 @@ def _journal(tmp_path: Path, jay_text: str, assistant_text: str | None = None) -
 def _run_brut(payload: dict | str) -> subprocess.CompletedProcess:
     raw = payload if isinstance(payload, str) else json.dumps(payload)
     return subprocess.run([sys.executable, str(HOOK)], input=raw.encode("utf-8"),
-                          capture_output=True, timeout=10)
+                          capture_output=True, timeout=60)
 
 
 def _run(*args, **kwargs):

@@ -213,3 +213,25 @@ def test_les_gardes_a_desarmer_sont_ceux_dont_plus_d_un_dixieme_des_refus_juges_
     assert friction_log.gardes_a_desarmer(friction_log.lire(journal)) == []  # 1 faux sur 10 jugés = 1/10 : pas strictement plus
     friction_log.verdict("2026-11-10T10:01:00Z", "faux", chemin=journal)
     assert friction_log.gardes_a_desarmer(friction_log.lire(journal)) == ["g.py"]  # 2 sur 10 : plus d'un dixième
+
+
+def test_un_refus_sans_seance_n_entre_pas_dans_le_vrai_journal(tmp_path, monkeypatch):
+    """Audit du 2026-12-22 : 326 des 2 452 refus du mois n'avaient pas de séance — des tests et des rejeux à la main (173 des 174
+    refus « média » visaient des dossiers pytest). Un vrai appel de garde-fou porte toujours l'identifiant de sa séance."""
+    monkeypatch.setattr(friction_log.Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.delenv("FRICTION_LOG", raising=False)
+    monkeypatch.delenv("FRICTION_LOG_OFF", raising=False)
+    vrai = tmp_path / ".claude" / "state" / "frictions.jsonl"
+    friction_log.refus("BLOCKED: x", {"tool_name": "Bash", "tool_input": {"command": "git push"}}, "g.py")
+    friction_log.refus("BLOCKED: x", {"tool_name": "Bash", "tool_input": {"command": "git push"}, "session_id": ""}, "g.py")
+    assert not vrai.exists()
+    friction_log.refus("BLOCKED: x", {"tool_name": "Bash", "tool_input": {"command": "git push"}, "session_id": "s1"}, "g.py")
+    assert [json.loads(l)["session"] for l in vrai.read_text(encoding="utf-8").splitlines()] == ["s1"]
+
+
+def test_un_journal_choisi_recoit_aussi_les_refus_sans_seance(tmp_path, monkeypatch):
+    journal = tmp_path / "f.jsonl"
+    monkeypatch.setenv("FRICTION_LOG", str(journal))
+    monkeypatch.delenv("FRICTION_LOG_OFF", raising=False)
+    friction_log.refus("BLOCKED: x", {"tool_name": "Bash", "tool_input": {"command": "git push"}}, "g.py")
+    assert len(journal.read_text(encoding="utf-8").splitlines()) == 1

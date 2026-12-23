@@ -151,3 +151,23 @@ def test_an_entry_flagged_meta_never_opens_a_turn_whatever_its_text(tmp_path):
     j.entries.append({"type": "user", "isMeta": True, "message": {"role": "user", "content": "texte quelconque sans préfixe connu"}})
     j.bash("b", "2")
     assert [r.command for r in _runs(j, tmp_path)] == ["a", "b"]
+
+
+def test_the_copy_of_a_call_written_after_its_result_does_not_erase_the_result(tmp_path):
+    """Measured 2026-12-22 on a real journal: the application writes, after each result, an `api-request-blob` copy of the
+    message that carried the call. Read as a call, the copy came AFTER the result and reset it to empty: a green test run
+    lost its output, the older red run stayed « the last one », and every commit of the turn was refused."""
+    j = Journal().user("t").bash("pytest", "1 failed, 14 passed").bash("pytest -q", "133 passed in 28s")
+    appel = next(b for e in j.entries for b in (e["message"]["content"] if isinstance(e["message"]["content"], list) else [])
+                 if b.get("type") == "tool_use" and b["input"].get("command") == "pytest -q")
+    j.entries.append({"type": "api-request-blob", "hash": "h", "message": {"role": "assistant", "content": [appel]}})
+    runs = _runs(j, tmp_path)
+    assert [(r.command, r.output) for r in runs] == [("pytest", "1 failed, 14 passed"), ("pytest -q", "133 passed in 28s")]
+    assert not tl.looks_red(runs[-1].output, runs[-1].is_error)
+
+
+def test_a_copy_entry_never_opens_a_turn(tmp_path):
+    j = Journal().user("t").bash("ls", "a")
+    j.entries.append({"type": "api-request-blob", "hash": "h", "message": {"role": "user", "content": "texte recopié"}})
+    j.bash("pwd", "/x")
+    assert [r.command for r in _runs(j, tmp_path)] == ["ls", "pwd"]

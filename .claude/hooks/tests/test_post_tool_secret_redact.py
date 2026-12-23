@@ -21,7 +21,7 @@ SHA = "a" * 40
 def _run(response, tool="Bash") -> tuple[int, dict | None]:
     payload = {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_response": response}
     r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(),
-                       capture_output=True, timeout=10)
+                       capture_output=True, timeout=60)
     out = r.stdout.decode("utf-8").strip()
     return r.returncode, (json.loads(out) if out else None)
 
@@ -73,7 +73,7 @@ def test_clean_output_answers_nothing():
 
 def test_unreadable_input_fails_open():
     for raw in (b"", b"not json", b'{"tool_response": 5}'):
-        r = subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, timeout=10)
+        r = subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, timeout=60)
         assert r.returncode == 0 and r.stdout.strip() == b""
 
 

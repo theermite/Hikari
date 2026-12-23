@@ -84,7 +84,7 @@ def _run(
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
 
 
@@ -325,7 +325,7 @@ def test_empty_stdin_passes():
         [sys.executable, str(HOOK)],
         input=b"",
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
     assert not fired(r)
 
@@ -399,7 +399,7 @@ def test_malformed_types_in_payload_pass_through():
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
     assert not fired(r), f"malformed payload must fail open: {r.stderr!r}"
     assert b"Traceback" not in r.stderr

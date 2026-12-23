@@ -24,7 +24,7 @@ proof: hooks existants (gates, review, smoke) + recette écrite
 | 1 | **Cadrer** | la note d'intention : le besoin, le pourquoi, ce que ça change pour Jay | Jay, une fois |
 | 2 | **Planifier** | les briques, chacune avec ses **trois preuves écrites avant de coder** | Jay, sur le plan |
 | 3 | **Réaliser** | une brique = un commit atomique ; un tag de sauvegarde tous les trois ou quatre commits | — |
-| 4 | **Prouver** | les trois preuves : visible, prouvé, éprouvé | Jay et le bureau de contrôle |
+| 4 | **Prouver** | les trois preuves : visible, prouvé, éprouvé | Jay (visible), le bureau de contrôle (prouvé), Takumi (éprouvé) |
 | 5 | **Mettre en service** | mise en ligne + test de fumée | Takumi seul |
 | 6 | **Faire exister** | l'outil est **utilisé** par Jay : c'est la seule preuve qu'il existe | Jay |
 | 7 | **Entretenir** | la passe hebdomadaire | Takumi seul |

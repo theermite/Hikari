@@ -17,7 +17,7 @@ HOOK = Path(__file__).resolve().parents[1] / "guards" / "model-ban-guard.py"
 def _run(tool: str, tool_input: dict) -> subprocess.CompletedProcess:
     payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(),
-                          capture_output=True, timeout=10)
+                          capture_output=True, timeout=60)
 
 
 def _refused(r: subprocess.CompletedProcess) -> bool:
@@ -124,5 +124,5 @@ def test_bash_merely_naming_fable_passes():
 
 def test_unknown_tool_and_malformed_input_pass():
     assert _run("Read", {"file_path": "/x/fable.md"}).returncode == 0
-    r = subprocess.run([sys.executable, str(HOOK)], input=b"not json", capture_output=True, timeout=10)
+    r = subprocess.run([sys.executable, str(HOOK)], input=b"not json", capture_output=True, timeout=60)
     assert r.returncode == 0

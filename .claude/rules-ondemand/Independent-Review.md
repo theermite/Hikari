@@ -121,7 +121,7 @@ change, and re-writing four lines each round is friction with no added truth.
 and belongs to this cycle. It **cannot** check that the brief describes the diff actually
 handed over — a brief about the payment module would satisfy a review of the theme toggle.
 Nothing textual can prove that link. So this raises the probability of a real briefing; it
-does not guarantee one. The hard guarantee stays an external verifier (`Quality.md` A9).
+does not guarantee one. The hard guarantee stays an external verifier (`03-Qualite.md` § 3).
 
 **Without hook**: write the brief in the conversation before launching, and quote the
 reviewer's first line verbatim.
@@ -213,7 +213,7 @@ The next commit carries:
 Hikari over 21 days, almost every defect a review kept finding was detectable BEFORE writing
 — a fix with no real caller (« le correctif n'avait aucun appelant reel »), a guard whose
 test never actually exercised it without the guard. Same fields added to `[ROBUSTNESS]`
-(`Monozukuri.md`) — one question, asked at both the points where it already fires.
+(`03-Qualite.md` § 6) — one question, asked at both the points where it already fires.
 
 **At the second FAIL in a row ON THE SAME FAMILY, patching is over — step back (Jay 2026-10-28).**
 The commit must also carry `- approche changee: oui — <what is structurally different now>`, and the
@@ -255,10 +255,10 @@ persévéré dans cette erreur. »
 PASS. It cannot prove the reviewer was truly independent — the agent could write the marker
 itself. So this gate raises the probability of a real review; it does not guarantee one.
 The hard guarantee stays what it always was: an external verifier — Jay, or a model that is
-not this one (`Quality.md` A9).
+not this one (`03-Qualite.md` § 3).
 
 **Without hook**: emit the marker yourself, quote the reviewer's verdict verbatim, and
-name what it found. Jay stays the last external verifier (`Quality.md` A9).
+name what it found. Jay stays the last external verifier (`03-Qualite.md` § 3).
 
 **BLOCKING recap**: fresh eyes before a deploy or a propagation · a launch brief carrying
 the project's objective and asking to REFUTE · the verdict as the reviewer's first line ·

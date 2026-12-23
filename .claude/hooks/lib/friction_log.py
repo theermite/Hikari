@@ -60,6 +60,8 @@ def refus(message: str, donnees: dict, garde: str) -> None:
     """Le refus d'un garde-fou. La cible est un chemin, ou le premier mot d'une commande — jamais la commande."""
     donnees = donnees if isinstance(donnees, dict) else {}
     outil = donnees.get("tool_name", "")
+    if not donnees.get("session_id") and not os.environ.get("FRICTION_LOG"):
+        return  # sans séance, ce n'est pas un vrai appel (test, rejeu à la main) : il fausserait les comptes du vrai journal
     append({"garde": garde, "outil": outil, "cible": _cible(outil, donnees.get("tool_input")),
             "motif": message.removeprefix("BLOCKED:").strip(), "session": donnees.get("session_id", "")})
 

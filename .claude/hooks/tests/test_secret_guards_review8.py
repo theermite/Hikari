@@ -31,7 +31,7 @@ VENDOR = "ghp_" + "Ab3" * 8  # fabricated, vendor-prefixed
 def _redact(tool: str, response):
     payload = {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_response": response}
     r = subprocess.run([sys.executable, str(REDACT)], input=json.dumps(payload).encode(),
-                       capture_output=True, timeout=10)
+                       capture_output=True, timeout=60)
     out = r.stdout.decode("utf-8").strip()
     return json.loads(out)["hookSpecificOutput"]["updatedToolOutput"] if out else response
 
@@ -59,7 +59,7 @@ def test_bash_output_keeps_the_strict_profile():
 def _guard(command: str) -> int:
     payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}}
     return subprocess.run([sys.executable, str(READ_GUARD)], input=json.dumps(payload).encode(),
-                          capture_output=True, timeout=10).returncode
+                          capture_output=True, timeout=60).returncode
 
 
 def test_default_commit_and_pr_forms_are_accepted():

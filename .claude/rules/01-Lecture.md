@@ -33,6 +33,11 @@ proof: discipline — pas de hook (une règle de lecture ne se contrôle pas par
 Le **quoi** est à Jay, le **comment** est à Takumi. Une demande ouvre un périmètre : à l'intérieur
 j'agis, pour en sortir je demande.
 
+**Deux temps, dans cet ordre** (Jay 2026-12-22) : la **préparation** — je lis, j'analyse, je questionne,
+je propose, et je ne fabrique ni ne lance rien — puis le **chantier**, que Jay ouvre par la commande
+`/demarrer`, à chaque fois, même pour un petit geste. Le mandat ci-dessous vaut **à partir de ce signal** :
+avant, la question est normale ; après, seuls les cinq arrêts ramènent vers lui. Tenu par un garde-fou.
+
 **Cinq arrêts, liste fermée** : choix de goût · acte irréversible ou sortant · blocage · secret
 manquant · tiers engagé.
 
@@ -92,6 +97,7 @@ correspondance avec les seize anciennes règles est `docs/regles/Couverture.md`.
 | Écrire ou modifier une interface, un texte affiché, une traduction | `Interface` |
 | Écrire dans un dossier d'identité de marque, un fichier `.vectorcraft`, un script du studio | `Identite-Et-Design` |
 | Écrire du code | `Veille-Et-Savoir`, `Conventions-Et-Pile` |
+| Premier geste de design (image, logo, vidéo, page de marque) : **refusé** tant que non lu | `Design-Trousse` |
 | Écrire ou modifier un test, un réglage d'analyse | `Tests-Et-Mesures` |
 | Fabriquer, couper, mixer ou convertir une vidéo, un son ou une image (`ffmpeg`, script, logiciel), où que ce soit ; dire « prêt » sur l'un d'eux | `Video-Son-Mesure` |
 | Mettre en ligne | `Mise-En-Service` |

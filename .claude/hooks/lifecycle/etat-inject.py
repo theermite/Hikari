@@ -5,7 +5,8 @@ Jay 2026-11-24: la méthode doit anticiper les erreurs, pas les corriger après 
 mémoire (fusionné ou non, nombre de gardes, décisions à trancher). Ici le code calcule et dépose les faits :
 - toujours, quand le registre existe : les décisions ouvertes (pour Jay seulement) et les dernières tranchées (`lib/decisions.py`) ;
 - là où `scripts/etat.py` existe (Kata) : l'état du chantier (branches, propagation par contenu).
-Quand : au premier message de la séance, puis chaque fois que Jay demande un point, un état, un reste à faire, une propagation, une
+Et, à chaque message : une ligne `[TEMPS]` qui dit si la séance est en préparation ou en chantier (`lib/temps.py`, Jay 2026-12-22).
+Quand (pour l'état) : au premier message de la séance, puis chaque fois que Jay demande un point, un état, un reste à faire, une propagation, une
 fusion ou une décision. Sinon rien (le contexte coûte à chaque réponse). Toute erreur: sortie 0 muette.
 """
 
@@ -21,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 import decisions as dec  # noqa: E402
 from common import find_repo_root, read_hook_input  # noqa: E402
 from session_state import read_state, write_state  # noqa: E402
+from temps import CHANTIER, COMMANDE, DELEGUE, INCONNU, PREPARATION, Etat, temps  # noqa: E402, F401
 
 STATE_NAME = "etat-injecte"
 MAX_LIGNES_ETAT = 40
@@ -28,6 +30,16 @@ _DEMANDE = re.compile(
     r"(?i)\b(?:point|[ée]tat|avancement|reste|restent|propag\w*|fusion\w*|fusionn\w*|d[ée]cision\w*|o[ùu] on en est|o[ùu] en est|"
     r"branche\w*|d[ée]j[àa] (?:fait|tranch\w*|d[ée]cid\w*))\b"
 )
+
+
+def ligne_du_temps(etat: Etat) -> str:
+    """Une ligne, à chaque message de Jay : la séance est-elle en préparation ou en chantier (Jay 2026-12-22) ? Rien si elle n'est pas tenue."""
+    if etat.nom == PREPARATION and not etat.ancienne:
+        return (f"[TEMPS] PRÉPARATION — Jay n'a pas lancé {COMMANDE}. Lis, analyse, questionne, propose ; n'écris pas de code, ne lance "
+                f"aucune séance, ne mets rien en ligne. Aucune de ses phrases ne vaut la commande. Quand c'est prêt, dis-le en une phrase.")
+    if etat.nom == CHANTIER:
+        return f"[TEMPS] CHANTIER ouvert par Jay ({COMMANDE}). Agis jusqu'au bout ; seuls les cinq arrêts, déclarés par une ligne [ARRET], ramènent vers lui."
+    return ""
 
 
 def declencheur(prompt: str, premiere: bool) -> bool:
@@ -64,6 +76,10 @@ def main() -> None:
         _, data = read_hook_input()
         session = str(data.get("session_id") or "") or None
         premiere = not read_state(STATE_NAME, session_id=session).get("fait")
+        ligne = ligne_du_temps(temps(str(data.get("transcript_path") or ""), prompt=str(data.get("prompt") or "")))
+        if ligne:
+            sys.stdout.write(ligne + "\n")
+            sys.stdout.flush()
         if not declencheur(str(data.get("prompt") or ""), premiere):
             sys.exit(0)
         write_state(STATE_NAME, {"fait": True}, session_id=session)

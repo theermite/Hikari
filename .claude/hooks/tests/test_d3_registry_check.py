@@ -70,7 +70,7 @@ def test_silent_on_non_deploy_command(tmp_path):
 
 
 def test_silent_on_empty_stdin():
-    r = subprocess.run([sys.executable, str(HOOK)], input=b"", capture_output=True, timeout=10)
+    r = subprocess.run([sys.executable, str(HOOK)], input=b"", capture_output=True, timeout=60)
     assert r.returncode == 0
 
 

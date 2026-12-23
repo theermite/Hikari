@@ -145,6 +145,355 @@
       ]
     },
     {
+      "id": "design-trousse",
+      "fichier": ".claude/rules-ondemand/Design-Trousse.md",
+      "bloquant": true,
+      "declencheurs": [
+        {
+          "outils": [
+            "Bash"
+          ],
+          "lancements": [
+            {
+              "programmes": [
+                "vectorcraft-cli",
+                "magick",
+                "inkscape",
+                "rsvg-convert"
+              ],
+              "sauf": "^(?:identify\\b|--?version\\b|--?help\\b|-h\\b|-list\\b)"
+            },
+            {
+              "programmes": [
+                "ffmpeg"
+              ],
+              "sortie": "\\.(?:mp4|mov|webm|mkv|png|jpe?g|gif|webp)$"
+            },
+            {
+              "scripts": [
+                "**/Montage-Videos/studio/*.py"
+              ],
+              "sauf": "^(?:transcrire|controle|revue|voix|son)\\.py\\b|^studio\\.py liste\\b"
+            },
+            {
+              "programmes": [
+                "filmcraft-cli",
+                "effectcraft-cli",
+                "figcraft-cli"
+              ],
+              "sauf": "^(?:commands|info|inspect|identify)\\b|--?help\\b|--?version\\b|--list-presets\\b"
+            },
+            {
+              "programmes": [
+                "blender"
+              ],
+              "sauf": "--?help\\b|--?version\\b"
+            },
+            {
+              "scripts": [
+                "**/Atelier/31-identite/**/*.py",
+                "**/Atelier/31-identite/*.py"
+              ]
+            }
+          ]
+        },
+        {
+          "outils": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "Bash"
+          ],
+          "chemins": [
+            "**/*.svg",
+            "**/*.vectorcraft",
+            "**/Identite-*/**",
+            "**/31-identite/**",
+            "**/Charte-Graphique/**",
+            "**/Montage-Videos/**/*.py"
+          ],
+          "sauf_programmes": [
+            "git",
+            "cp",
+            "mv",
+            "rm",
+            "rsync"
+          ]
+        }
+      ],
+      "lectures": [
+        {
+          "fichier": "Shinzo/Eichi/11-Communication-Marketing/Formation-Design/lecons-vectoriel-video.md",
+          "declencheurs": [
+            {
+              "outils": [
+                "Bash"
+              ],
+              "lancements": [
+                {
+                  "programmes": [
+                    "vectorcraft-cli"
+                  ],
+                  "sauf": "^(?:identify\\b|--?version\\b|--?help\\b|-h\\b|-list\\b)"
+                },
+                {
+                  "programmes": [
+                    "ffmpeg"
+                  ],
+                  "sortie": "\\.(?:mp4|mov|webm|mkv|png|jpe?g|gif|webp)$"
+                },
+                {
+                  "scripts": [
+                    "**/Montage-Videos/studio/*.py"
+                  ],
+                  "sauf": "^(?:transcrire|controle|revue|voix|son)\\.py\\b|^studio\\.py liste\\b"
+                },
+                {
+                  "programmes": [
+                    "filmcraft-cli",
+                    "effectcraft-cli",
+                    "figcraft-cli"
+                  ],
+                  "sauf": "^(?:commands|info|inspect|identify)\\b|--?help\\b|--?version\\b|--list-presets\\b"
+                },
+                {
+                  "programmes": [
+                    "blender"
+                  ],
+                  "sauf": "--?help\\b|--?version\\b"
+                },
+                {
+                  "scripts": [
+                    "**/Atelier/31-identite/**/*.py",
+                    "**/Atelier/31-identite/*.py"
+                  ]
+                }
+              ]
+            },
+            {
+              "outils": [
+                "Write",
+                "Edit",
+                "MultiEdit",
+                "Bash"
+              ],
+              "chemins": [
+                "**/*.svg",
+                "**/*.vectorcraft",
+                "**/Montage-Videos/**/*.py"
+              ],
+              "sauf_programmes": [
+                "git",
+                "cp",
+                "mv",
+                "rm",
+                "rsync"
+              ]
+            }
+          ]
+        },
+        {
+          "fichier": "Shinzo/Eichi/11-Communication-Marketing/Formation-Design/lecons-photo-affiche.md",
+          "declencheurs": [
+            {
+              "outils": [
+                "Bash"
+              ],
+              "lancements": [
+                {
+                  "programmes": [
+                    "magick",
+                    "inkscape",
+                    "rsvg-convert"
+                  ],
+                  "sauf": "^(?:identify\\b|--?version\\b|--?help\\b|-h\\b|-list\\b)"
+                }
+              ]
+            },
+            {
+              "outils": [
+                "Write",
+                "Edit",
+                "MultiEdit",
+                "Bash"
+              ],
+              "chemins": [
+                "**/*.png",
+                "**/*.jpg"
+              ],
+              "sauf_programmes": [
+                "git",
+                "cp",
+                "mv",
+                "rm",
+                "rsync"
+              ]
+            }
+          ]
+        },
+        {
+          "fichier": "Shinzo/01-Vision/Charte-Graphique/References-Gout/The-Ermite/Planche-References.md",
+          "si": "ermite",
+          "declencheurs": [
+            {
+              "outils": [
+                "Bash"
+              ],
+              "lancements": [
+                {
+                  "programmes": [
+                    "vectorcraft-cli",
+                    "magick",
+                    "inkscape",
+                    "rsvg-convert"
+                  ],
+                  "sauf": "^(?:identify\\b|--?version\\b|--?help\\b|-h\\b|-list\\b)"
+                },
+                {
+                  "programmes": [
+                    "ffmpeg"
+                  ],
+                  "sortie": "\\.(?:mp4|mov|webm|mkv|png|jpe?g|gif|webp)$"
+                },
+                {
+                  "scripts": [
+                    "**/Montage-Videos/studio/*.py"
+                  ],
+                  "sauf": "^(?:transcrire|controle|revue|voix|son)\\.py\\b|^studio\\.py liste\\b"
+                },
+                {
+                  "programmes": [
+                    "filmcraft-cli",
+                    "effectcraft-cli",
+                    "figcraft-cli"
+                  ],
+                  "sauf": "^(?:commands|info|inspect|identify)\\b|--?help\\b|--?version\\b|--list-presets\\b"
+                },
+                {
+                  "programmes": [
+                    "blender"
+                  ],
+                  "sauf": "--?help\\b|--?version\\b"
+                },
+                {
+                  "scripts": [
+                    "**/Atelier/31-identite/**/*.py",
+                    "**/Atelier/31-identite/*.py"
+                  ]
+                }
+              ]
+            },
+            {
+              "outils": [
+                "Write",
+                "Edit",
+                "MultiEdit",
+                "Bash"
+              ],
+              "chemins": [
+                "**/*.svg",
+                "**/*.vectorcraft",
+                "**/Identite-*/**",
+                "**/31-identite/**",
+                "**/Charte-Graphique/**",
+                "**/Montage-Videos/**/*.py"
+              ],
+              "sauf_programmes": [
+                "git",
+                "cp",
+                "mv",
+                "rm",
+                "rsync"
+              ]
+            }
+          ]
+        },
+        {
+          "fichier": "Shinzo/01-Vision/Charte-Graphique/References-Gout/The-Ermite/Fiche-Miniature.md",
+          "si": "(?s)^(?=.*ermite)(?=.*(?:miniature|thumbnail))",
+          "remplace": [
+            "Shinzo/Eichi/11-Communication-Marketing/Formation-Design/lecons-vectoriel-video.md",
+            "Shinzo/Eichi/11-Communication-Marketing/Formation-Design/lecons-photo-affiche.md",
+            "Shinzo/01-Vision/Charte-Graphique/References-Gout/The-Ermite/Planche-References.md"
+          ],
+          "declencheurs": [
+            {
+              "outils": [
+                "Bash"
+              ],
+              "lancements": [
+                {
+                  "programmes": [
+                    "vectorcraft-cli",
+                    "magick",
+                    "inkscape",
+                    "rsvg-convert"
+                  ],
+                  "sauf": "^(?:identify\\b|--?version\\b|--?help\\b|-h\\b|-list\\b)"
+                },
+                {
+                  "programmes": [
+                    "ffmpeg"
+                  ],
+                  "sortie": "\\.(?:mp4|mov|webm|mkv|png|jpe?g|gif|webp)$"
+                },
+                {
+                  "scripts": [
+                    "**/Montage-Videos/studio/*.py"
+                  ],
+                  "sauf": "^(?:transcrire|controle|revue|voix|son)\\.py\\b|^studio\\.py liste\\b"
+                },
+                {
+                  "programmes": [
+                    "filmcraft-cli",
+                    "effectcraft-cli",
+                    "figcraft-cli"
+                  ],
+                  "sauf": "^(?:commands|info|inspect|identify)\\b|--?help\\b|--?version\\b|--list-presets\\b"
+                },
+                {
+                  "programmes": [
+                    "blender"
+                  ],
+                  "sauf": "--?help\\b|--?version\\b"
+                },
+                {
+                  "scripts": [
+                    "**/Atelier/31-identite/**/*.py",
+                    "**/Atelier/31-identite/*.py"
+                  ]
+                }
+              ]
+            },
+            {
+              "outils": [
+                "Write",
+                "Edit",
+                "MultiEdit",
+                "Bash"
+              ],
+              "chemins": [
+                "**/*.svg",
+                "**/*.vectorcraft",
+                "**/Identite-*/**",
+                "**/31-identite/**",
+                "**/Charte-Graphique/**",
+                "**/Montage-Videos/**/*.py"
+              ],
+              "sauf_programmes": [
+                "git",
+                "cp",
+                "mv",
+                "rm",
+                "rsync"
+              ]
+            }
+          ]
+        }
+      ],
+      "limite": "Refuse sur le geste. Non vus : une page de marque ecrite hors d'un dossier d'identite ; une image faite par du code (Pillow, capture de navigateur, subprocess) ; un outil lance par l'outil PowerShell ; un script du studio lance depuis un dossier courant laisse par un appel precedent ; une variable au milieu d'un chemin ou d'un cd ($S/studio.py), ou venue d'une autre commande. La marque n'est reconnue que si le chemin ou la commande la nomme. Toute lecture compte, meme partielle. Une lecon absente de la machine (Shinzo pas a cote du depot) n'est pas exigee."
+    },
+    {
       "id": "veille-et-savoir",
       "fichier": ".claude/rules-ondemand/Veille-Et-Savoir.md",
       "declencheurs": [

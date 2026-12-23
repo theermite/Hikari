@@ -243,7 +243,7 @@ def _marker_from_text(text: str) -> tuple[str, str, str] | None:
         return None
     m = matches[-1]
     block_text = "\n".join(text[m.start():].splitlines()[:9])
-    digest = hashlib.sha1(block_text.encode("utf-8")).hexdigest()[:16]
+    digest = hashlib.sha256(block_text.encode("utf-8")).hexdigest()[:16]
     return m.group(1), block_text, digest
 
 

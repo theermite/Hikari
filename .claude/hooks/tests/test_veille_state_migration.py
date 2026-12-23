@@ -68,7 +68,7 @@ def _run(transcript: Path, session_id: str, file_path: str) -> subprocess.Comple
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
 
 

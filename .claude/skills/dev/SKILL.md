@@ -83,7 +83,7 @@ checked at the end:
 |---|---|---|
 | **Visible** | does it look like the mockup, on screen? | Jay |
 | **Proven** | which command, and which output, prove it works? | the independent review |
-| **Experienced** | does it hold live, end to end? | Jay |
+| **Experienced** | does it hold live, end to end? | Takumi, who tries it himself (trial account, browser, edge cases) — Jay 2026-12-22 |
 
 A brick without these three has a stop, not an end.
 Source: `docs/Doctrine-2026-10-25.md` § 3.

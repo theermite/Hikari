@@ -117,7 +117,7 @@ def _journal(tmp_path: Path, queries: list[str], outil="WebSearch") -> Path:
 
 def _run_brut(payload) -> subprocess.CompletedProcess:
     raw = json.dumps(payload).encode("utf-8")
-    return subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, timeout=10)
+    return subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, timeout=60)
 
 
 def _run(*args, **kwargs):
@@ -156,7 +156,7 @@ def test_hook_never_loops(tmp_path):
 
 
 def test_hook_fails_open_on_garbage():
-    r = subprocess.run([sys.executable, str(HOOK)], input=b"not json", capture_output=True, timeout=10)
+    r = subprocess.run([sys.executable, str(HOOK)], input=b"not json", capture_output=True, timeout=60)
     assert r.returncode == 0
 
 

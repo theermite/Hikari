@@ -12,7 +12,7 @@ Execute these steps IN ORDER. No skipping (unless LITE_MODE applies — see Step
 
 ## Steps
 
-0. **PROJECT TYPE DETECTION**: Check for the presence of AT LEAST ONE of these files at the repo root: `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Makefile`, `docker-compose.yml`, `pom.xml`, `build.gradle`. If **NONE** found → activate **LITE_MODE**. Display: `LITE_MODE: ON (non-code project)` or `LITE_MODE: OFF (code project detected: [filename])`. LITE_MODE skips steps 6, 7, 8, 9 (marked below). All other steps run normally.
+0. **PROJECT TYPE DETECTION**: Check for the presence of AT LEAST ONE of these files at the repo root: `package.json`, `pyproject.toml`, `mix.exs`, `pytest.ini`, `Cargo.toml`, `go.mod`, `Makefile`, `docker-compose.yml`, `pom.xml`, `build.gradle` (`mix.exs` and `pytest.ini` added 2026-12-22: Elixir projects and Kata itself were classed « non-code » and their tests skipped). If **NONE** found → activate **LITE_MODE**. Display: `LITE_MODE: ON (non-code project)` or `LITE_MODE: OFF (code project detected: [filename])`. LITE_MODE skips steps 6, 7, 8, 9 (marked below). All other steps run normally.
 
 1. **ENVIRONMENT**: Detect OS, machine (local/VPS), paths, shell. Display result.
 2. **GIT SYNC**: Pull latest changes from remote to ensure local repo is up to date (methodology propagation, other machine commits).

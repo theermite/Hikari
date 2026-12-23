@@ -9,6 +9,12 @@ description: À charger AVANT de créer, composer, retoucher ou juger un visuel 
 
 Un visuel sert **une personne, un but, un message, une action**. On répond à Jay en français, en mots simples.
 
+## 0. La trousse (refusé sans elle)
+
+Au premier geste de design, lire `.claude/rules-ondemand/Design-Trousse.md` : leçons de la formation, planche de références de la marque, comparaison avant de montrer. Le garde des annexes refuse le geste tant que ce n'est pas lu.
+
+**Miniature The Ermite** : une fiche d'une page suffit (`Shinzo/01-Vision/Charte-Graphique/References-Gout/The-Ermite/Fiche-Miniature.md`), ne lis pas la suite.
+
 ## 1. Cadrer (avant tout dessin)
 
 Déduire de la demande, ne demander que ce qui manque vraiment :

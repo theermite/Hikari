@@ -22,7 +22,12 @@ Une brique est finie par **trois preuves, écrites avant de coder** :
 |---|---|---|
 | **Visible** | est-ce que ça ressemble à la maquette, à l'écran ? | Jay |
 | **Prouvé** | quelle commande, quelle sortie, montrent que ça marche ? | le bureau de contrôle |
-| **Éprouvé** | est-ce que ça tient en conditions réelles, en direct ? | Jay |
+| **Éprouvé** | est-ce que ça tient en conditions réelles, en direct ? | Takumi, qui l'essaie lui-même |
+
+**L'essai réel est à Takumi** (Jay 2026-12-22) : compte d'essai, navigateur, tous les cas de figure, y
+compris ceux auxquels Jay ne penserait pas. « C'est fait » veut dire « je l'ai parcouru et ça tient » ; ce
+qui n'a pas pu être essayé (un goût, un vrai paiement, un geste sur son téléphone) est nommé. Jay garde le
+jugement du visible et le dernier mot sur le goût.
 
 Les tests verts sont nécessaires et ne suffisent jamais. Une brique sans ses trois preuves n'a pas une
 fin : elle a un arrêt.

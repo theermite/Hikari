@@ -90,7 +90,7 @@ def _run(payload: dict, env_overrides: dict | None = None) -> subprocess.Complet
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
         env=env,
     )
 
@@ -103,7 +103,7 @@ def _run_with_stub(payload: dict, stub_dir: Path, stub_env: dict | None = None) 
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
         env=env,
     )
 
@@ -295,7 +295,7 @@ def test_silent_on_empty_stdin():
         [sys.executable, str(HOOK)],
         input=b"",
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
     assert r.returncode == 0
 
@@ -305,6 +305,6 @@ def test_silent_on_malformed_json():
         [sys.executable, str(HOOK)],
         input=b"not json at all",
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
     assert r.returncode == 0

@@ -41,6 +41,11 @@ Accepted false positives: `docker run -d --env-file .env` (it may print), `*.key
 keys (`keyboard.key`), a key used as an option (`ssh -i ~/.ssh/id_ed25519`, `curl --key`), a listed
 use followed by a reader (`ls -la .env && cat package.json`), and `ssh vps 'ls ~/app/.env'` (a remote
 command that names a secret is refused, even a harmless one).
+2026-12-22: judging the remote command « like the same command typed locally » was tried and WITHDRAWN after
+four independent reviews, each finding a read that main refused and the attempt let through (a variable holding
+the command, ssh options after the host, a host named like a program, `grep -ePATTERN`). The known cost stays:
+about 25 false refusals a month on `ssh host 'docker compose --env-file …'`. Do not retry by listing cases;
+the way back is an exact-form allow-list of the few needed commands, reviewed on its own.
 2026-10-19 (four independent reviews, Jay's decision): a substitution INSIDE a message option is not
 judged (`git commit -m "$(cat .env)"`, `gh pr create --title "$(head -1 .env)"`) — it would write the
 value into git history or send it to GitHub. Three attempts to judge substitutions with patterns each
@@ -229,8 +234,10 @@ def _pattern_indexes(program: str, args: list[str]) -> set[int]:
 def _loads_without_printing(program: str, args: list[str]) -> bool:
     """`--env-file` loads a file; it is only that if the program launched does not print its environment."""
     if program in _CONTAINER_TOOLS:
-        verb = next((t for t in args if t in _COMPOSE_VERBS), None)
-        return verb in _COMPOSE_LOADERS
+        # EVERY verb found must be a loader: read by the first one alone, `-p up config` (a project named « up »)
+        # hid the `config` that prints the file (review 2026-12-22).
+        verbs = [t for t in args if t in _COMPOSE_VERBS]
+        return bool(verbs) and all(verb in _COMPOSE_LOADERS for verb in verbs)
     if any(t in _EVAL_FLAGS for t in args):
         return False
     if "-p" in args and ({program} | set(args)) & _PRINT_RUNTIMES:
@@ -263,7 +270,8 @@ def _is_a_listed_use(program: str, args: list[str], has_substitution: bool) -> b
         return not has_substitution
     if program in _SEARCHERS:
         return any(t in _QUIET_FLAGS for t in args)
-    return program == "git" and _git_subcommand(args) in _GIT_SAFE
+    # `-p` / `--patch` prints the diff of the file before asking what to do with it: a read, whatever the subcommand.
+    return program == "git" and _git_subcommand(args) in _GIT_SAFE and not any(t in ("-p", "--patch") for t in args)
 
 
 def _is_prose(token: str, program: str) -> bool:

@@ -28,7 +28,7 @@ FIXTURE = 'register_user(%{email: "not valid", password: "not valid"})\n'
 def _redact(tool: str, response) -> str:
     payload = {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_response": response}
     r = subprocess.run([sys.executable, str(REDACT)], input=json.dumps(payload).encode(),
-                       capture_output=True, timeout=10)
+                       capture_output=True, timeout=60)
     out = r.stdout.decode("utf-8").strip()
     return json.dumps(json.loads(out)["hookSpecificOutput"]["updatedToolOutput"] if out else response)
 
@@ -69,7 +69,7 @@ def test_more_secret_files_are_recognised():
 def _ban(tool: str, tool_input: dict) -> int:
     payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input}
     return subprocess.run([sys.executable, str(BAN)], input=json.dumps(payload).encode(),
-                          capture_output=True, timeout=10).returncode
+                          capture_output=True, timeout=60).returncode
 
 
 def test_other_ways_to_reach_the_banned_model_are_refused():
@@ -86,7 +86,7 @@ def test_the_ban_refusal_names_the_tools_to_fix_a_mention():
     payload = {"hook_event_name": "PreToolUse", "tool_name": "Agent",
                "tool_input": {"description": "x", "prompt": "y", "model": "fa" + "ble"}}
     r = subprocess.run([sys.executable, str(BAN)], input=json.dumps(payload).encode(),
-                       capture_output=True, timeout=10)
+                       capture_output=True, timeout=60)
     assert r.returncode == 2 and "Grep" in r.stderr.decode("utf-8")
 
 

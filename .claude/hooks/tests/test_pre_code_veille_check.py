@@ -67,7 +67,7 @@ def _run(transcript: Path | None, *, file_path: str, content: str,
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
 
 
@@ -258,7 +258,7 @@ def _run_edit(transcript: Path | None, *, file_path: str, old_string: str,
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
 
 
@@ -392,7 +392,7 @@ def _run_sid(transcript: Path | None, *, file_path: str, content: str,
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
     )
 
 

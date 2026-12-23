@@ -55,7 +55,7 @@ Le site est la phase 9 : une maquette de site avant la phase 8 validée est un e
 
 ## À CHAQUE phase (BLOCKING — dans cet ordre)
 
-1. **Écrire les trois preuves avant de produire** (règle 03 § 1) : *visible* (le rendu, regardé), *mesuré* (commande et sortie), *éprouvé* (Jay le voit ou l'utilise en vrai). Les noter dans `AVANCEMENT.md`.
+1. **Écrire les trois preuves avant de produire** (règle 03 § 1) : *visible* (le rendu, regardé), *mesuré* (commande et sortie), *éprouvé* (Takumi l'essaie lui-même en vrai, Jay 2026-12-22 ; Jay garde le jugement du visible et le dernier mot sur le goût). Les noter dans `AVANCEMENT.md`.
 2. **Produire**, en citant l'essence servie pour chaque choix.
 3. **Une mesure automatique** (contraste, taille, poids, `scene.py`, `revue.py`, `controle.py`, voir `phases.md`). Un défaut vu à l'œil devient une mesure quand c'est possible.
 4. **Une critique à contexte neuf chargée de RÉFUTER** (agent nommé par la phase, jamais ma propre conversation) : brief = périmètre, zones suspectes, l'ordre de réfuter, jamais de valider ; sans l'intention du rédacteur. Un « ça me semble bon » n'a pas eu lieu. Corriger, puis seulement montrer à Jay.

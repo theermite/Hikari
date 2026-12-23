@@ -9,6 +9,9 @@ POURQUOI. Jay, 2026-10-26: « c'est arrivé trop de fois où l'on a démarré un
 socle minimal n'était pas respecté ». Une règle qu'on lit quand on y pense ne tient pas; une
 règle dont l'écriture est bloquée tant qu'elle n'a pas été lue, si.
 
+UNE EXCEPTION QUI REFUSE : une annexe marquée `bloquant` (la trousse de design, Jay 2026-12-22 : les leçons de sa
+formation étaient oubliées) bloque, elle et ses `lectures` dans le dépôt frère.
+
 CE QU'IL NE FAIT PAS. Il ne bloque jamais si le registre est absent (une session doit pouvoir
 démarrer), jamais sur une lecture, jamais sur l'édition des annexes elles-mêmes. Une fois lue,
 une annexe n'est plus réclamée pendant la session.
@@ -26,6 +29,7 @@ sys.path.insert(0, str(LIB_DIR))
 
 import annexes  # noqa: E402
 from common import (  # noqa: E402
+    block,
     find_repo_root,
     format_block,
     get_command,
@@ -80,10 +84,17 @@ def main() -> None:
     registre = annexes.charger(racine)
     outil, chemin, commande, existe = _appel(data, racine)
     requises = annexes.requises(registre, outil, chemin, commande, existe) if registre else []
-    manquantes = _manquantes(requises, data, racine) if requises else []
+    attendues = list(requises)
+    for a in requises:
+        attendues += [{"id": nom, "fichier": nom, "complet": complet, "bloquant": a.get("bloquant")}
+                      for nom, complet in annexes.lectures_dues(a, outil, chemin, commande, existe, racine)]
+    manquantes = _manquantes(attendues, data, racine) if attendues else []
     if manquantes:
-        liste = " ; ".join(a["fichier"] for a in manquantes)
-        procedure_warn(format_block(
+        bloquantes = [a for a in manquantes if a.get("bloquant")]
+        manquantes = bloquantes or manquantes      # un refus ne réclame que ce qui refuse
+        liste = " ; ".join(a.get("complet", a["fichier"]) for a in manquantes)
+        dire = block if bloquantes else procedure_warn
+        dire(format_block(
             f"{len(manquantes)} annexe(s) à lire avant ce travail",
             f"Read {liste} avant de continuer. Une annexe lue n'est plus rappelée de la séance",
             reference=".claude/rules/01-Lecture.md § 7 (quand lire quelle annexe)",

@@ -21,7 +21,8 @@ project: Kata
 Cognitive Load (≤5 decision points / task) · Sensory Comfort (prefers-reduced-motion
 100%) · Error Resilience (auto-save forms >3 fields) · Adaptation (preferences persisted
 between sessions) · Dignity (0 datum without UX impact + 0 dark pattern + 0 condescending
-tone). Detail → Dignity.md.
+tone). Detail → `08-Ecriture.md` § 6 and annexe `Interface`.
+*[Amendé 2026-12-22 : « Detail → Dignity.md » renvoyait à une règle qui n'existe plus ; le renvoi pointe sa destination actuelle.]*
 
 <!-- source: Quality.md#37 -->
 ## Universal Project Checklist

@@ -16,6 +16,7 @@ import re
 from pathlib import Path
 
 import actes
+import lancements
 
 MANIFESTE = Path(".claude") / "rules-ondemand" / "annexes.json"
 
@@ -113,12 +114,17 @@ def _vise_chemin(d: dict, chemin: str, existe: bool) -> bool:
 
 def _vise_chemins_commande(d: dict, commande: str, exemptions: tuple = ()) -> bool:
     """Une commande qui écrit est jugée sur les fichiers qu'elle nomme, comme un Write (sauf les dossiers exemptés)."""
-    chemins = [j for j in chemins_de_commande(commande) if not any(e in j.replace("\\", "/") for e in exemptions)]
+    sauf = d.get("sauf_programmes", ())       # déplacer ou copier un visuel n'est pas le dessiner
+    ecrits = ([e for a in actes.actes(commande) if a.programme not in sauf for e in a.ecrits if "$" not in e]
+              if sauf else chemins_de_commande(commande))
+    chemins = [j for j in ecrits if not any(e in j.replace("\\", "/") for e in exemptions)]
     return any(_vise_chemin(d, j, Path(j).exists()) for j in chemins)
 
 
 def _vise_commande(d: dict, commande: str) -> bool:
-    """Un motif de commande s'applique à la forme de chaque acte, jamais au texte d'un message."""
+    """Un motif s'applique à la forme de chaque acte, jamais au texte d'un message ; `lancements` juge le programme réel."""
+    if d.get("lancements") and lancements.vise(d["lancements"], commande, correspond_chemin):
+        return True
     return any(re.search(m, t) for t in actes.textes(commande) for m in d.get("commandes", []))
 
 
@@ -132,6 +138,38 @@ def _declencheur_vise(d: dict, outil: str, chemin: str, commande: str, existe: b
             return False
         return _vise_commande(d, commande) or _vise_chemins_commande(d, commande, exemptions)
     return outil in _outils_du(d) and (_vise_chemin(d, chemin, existe) or _vise_commande(d, commande))
+
+
+def parents_du_depot(racine: Path) -> list[Path]:
+    """Où chercher le dépôt frère : à côté du dépôt, et à côté du dépôt principal quand `racine` est un worktree.
+
+    Dans un worktree `.git` est un fichier `gitdir: <principal>/.git/worktrees/<nom>` (gitrepository-layout).
+    """
+    racine = Path(racine)
+    parents = [racine.parent]
+    try:
+        lien = (racine / ".git").read_text(encoding="utf-8").strip()
+    except OSError:                                          # un dossier : dépôt ordinaire
+        return parents
+    principal = re.match(r"gitdir:\s*(.+?)[/\\]\.git[/\\]worktrees[/\\]", lien)
+    return parents + [Path(principal.group(1)).parent] if principal else parents
+
+
+def lectures_dues(annexe: dict, outil: str, chemin: str, commande: str, existe: bool, racine: Path) -> list[tuple]:
+    """Les fichiers (nom au registre, chemin complet) hors du dépôt (dépôt frère) que cette annexe exige pour CE geste.
+
+    Chaque entrée de `lectures` reprend la grammaire des déclencheurs, plus `si` : un motif cherché dans le chemin ou
+    la commande (la marque). Un fichier absent de cette machine n'est pas exigé : un refus sans issue est un défaut.
+    """
+    geste = f"{chemin}\n{commande}"
+    parents = parents_du_depot(racine)
+    trouves = [(e, next((p / e["fichier"] for p in parents if (p / e["fichier"]).is_file()), None))
+               for e in annexe.get("lectures", [])]
+    dues = [(e, f) for e, f in trouves
+            if f and ("si" not in e or re.search(e["si"], geste, re.IGNORECASE))
+            and any(_declencheur_vise(d, outil, chemin, commande, existe) for d in e.get("declencheurs", []))]
+    remplaces = {r for e, _ in dues for r in e.get("remplace", [])}   # une fiche courte remplace les longues lectures
+    return [(e["fichier"], f.as_posix()) for e, f in dues if e["fichier"] not in remplaces]
 
 
 def requises(registre: Registre, outil: str, chemin: str = "", commande: str = "", existe: bool = True) -> list[dict]:

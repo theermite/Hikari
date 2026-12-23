@@ -93,6 +93,8 @@ class Acte:
     inoffensif: bool = False        # test, vérification ou conteneur dont le contenu est jugé à part: n'écrit rien
     certain: bool = False           # écrivain connu (formateur, gestionnaire de paquets)
     dossier: str = ""               # où l'acte agit (`cd`, `git -C`): un geste dans un dépôt voisin n'est pas un geste d'ici
+    appel: str = ""                 # le programme tel qu'il est écrit (chemin ou variable compris)
+    args: tuple = ()                # ses arguments, sans leurs guillemets
 
 
 @dataclass
@@ -148,6 +150,8 @@ def _uv(mots: list[Mot], nom: str) -> list[Mot] | None:
 
 def _un_cran(mots: list[Mot]) -> list[Mot] | None:
     texte, nom = mots[0].texte, _nom(mots[0].texte)
+    if nom == "command" and len(mots) > 1 and mots[1].texte in ("-v", "-V"):
+        return None                                          # `command -v x` demande où est x, il ne le lance pas
     if _AFFECTATION.match(texte) or nom in _MOTS_DE_TETE:
         return mots[1:]
     if nom in _ENVELOPPES:
@@ -316,7 +320,7 @@ def _x_git(c: _Ctx) -> None:
 
 def _x_defaut(c: _Ctx) -> None:
     c.ecrits += ecrits_du_programme(c.prog, c.a, c.cwd)
-    c.lecture = (c.prog in _LECTURES or c.prog in ("sed", "sort") and not c.ecrits) and not (
+    c.lecture = (c.prog in _LECTURES or c.prog == "command" or c.prog in ("sed", "sort") and not c.ecrits) and not (
         c.prog == "rg" and any(x.startswith("--pre") for x in c.a))   # sed/sort: lecture sauf `-i` / `-o` (déjà dans ecrits)
     # `npm version` crée un commit et une étiquette git, sauf avec --no-git-tag-version
     c.partage = c.prog in ("npm", "pnpm", "yarn") and c.a[:1] == ["version"] and "--no-git-tag-version" not in c.a
@@ -358,7 +362,8 @@ def _commande(mots: list[Mot], cwd: str, p: int, sortie: list, redirs: list, cor
     inoffensif = c.inoffensif or c.lecture or actes_inoffensifs.inoffensif(c.prog, c.a)
     certain = actes_ecrivains.certain(c.prog, c.a)     # fichiers écrits et gestes git: jugés avec la racine
     sortie.append(Acte(c.prog, _texte(c, mots[0].texte), tuple(c.ecrits), c.lecture and not c.ecrits, c.partage,
-                       inoffensif and not certain, certain, c.cwd if c.dossier is None else c.dossier))
+                       inoffensif and not certain, certain, c.cwd if c.dossier is None else c.dossier,
+                       mots[0].texte, tuple(c.a)))
     return cwd
 
 

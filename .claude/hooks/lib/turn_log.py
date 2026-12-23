@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from transcript_reader import entry_message, iter_entries
+from transcript_reader import entry_message, is_copy_entry, iter_entries
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,8 @@ def tool_runs(transcript_path: str) -> list[Run]:
     entries: list = []
     try:
         for entry in iter_entries(transcript_path):
+            if is_copy_entry(entry):
+                continue  # a copy of a message already read: as a call it would come after its result and erase it
             if _is_jay_message(entry):
                 break
             entries.append(entry)

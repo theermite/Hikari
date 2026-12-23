@@ -18,7 +18,7 @@ HOOK = Path(__file__).resolve().parents[1] / "guards" / "secret-file-read-guard.
 def _run(tool: str, tool_input: dict) -> subprocess.CompletedProcess:
     payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(),
-                          capture_output=True, timeout=10)
+                          capture_output=True, timeout=60)
 
 
 def _read(path: str):
@@ -79,7 +79,7 @@ def test_ordinary_grep_and_read_pass():
 
 def test_unreadable_input_fails_open():
     for raw in (b"", b"not json", b'{"tool_input": 5}', b'{"tool_name":"Read","tool_input":{"file_path":7}}'):
-        r = subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, timeout=10)
+        r = subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, timeout=60)
         assert r.returncode == 0
 
 

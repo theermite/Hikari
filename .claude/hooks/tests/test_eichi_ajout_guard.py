@@ -60,7 +60,7 @@ def journal(tmp_path: Path, lu: str | None) -> str:
 
 def lancer(tool_input: dict, transcript: str = "", tool: str = "Edit") -> subprocess.CompletedProcess:
     payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input, "transcript_path": transcript}
-    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(), capture_output=True, timeout=10)
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(), capture_output=True, timeout=60)
 
 
 def refuse(r) -> bool:

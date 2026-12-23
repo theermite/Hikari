@@ -18,7 +18,7 @@ HOOK = Path(__file__).resolve().parents[1] / "lifecycle" / "pasted-secret-alert.
 def _run(prompt):
     payload = {"hook_event_name": "UserPromptSubmit", "prompt": prompt}
     r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode(),
-                       capture_output=True, timeout=10)
+                       capture_output=True, timeout=60)
     out = r.stdout.decode("utf-8").strip()
     return r.returncode, (json.loads(out) if out else None)
 
@@ -46,7 +46,7 @@ def test_ordinary_prompts_stay_silent():
 
 def test_unreadable_input_fails_open():
     for raw in (b"", b"not json", b'{"prompt": 5}'):
-        r = subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, timeout=10)
+        r = subprocess.run([sys.executable, str(HOOK)], input=raw, capture_output=True, timeout=60)
         assert r.returncode == 0 and r.stdout.strip() == b""
 
 

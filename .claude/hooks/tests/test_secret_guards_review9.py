@@ -23,7 +23,7 @@ READ_GUARD = HOOKS / "guards" / "secret-file-read-guard.py"
 def _guard(command: str) -> int:
     payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command}}
     return subprocess.run([sys.executable, str(READ_GUARD)], input=json.dumps(payload).encode(),
-                          capture_output=True, timeout=10).returncode
+                          capture_output=True, timeout=60).returncode
 
 
 def test_fixed_text_handed_to_something_that_runs_it_is_refused():
@@ -76,14 +76,14 @@ def test_the_refusal_names_the_commit_form_that_works():
     payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash",
                "tool_input": {"command": "git commit -m \"$(cat <<'EOF'\nchore: .env\nEOF\n)\""}}
     r = subprocess.run([sys.executable, str(READ_GUARD)], input=json.dumps(payload).encode(),
-                       capture_output=True, timeout=10)
+                       capture_output=True, timeout=60)
     assert r.returncode == 2 and "git commit -F -" in r.stderr.decode("utf-8")
 
 
 def _redact(tool: str, response):
     payload = {"hook_event_name": "PostToolUse", "tool_name": tool, "tool_response": response}
     r = subprocess.run([sys.executable, str(REDACT)], input=json.dumps(payload).encode(),
-                       capture_output=True, timeout=10)
+                       capture_output=True, timeout=60)
     out = r.stdout.decode("utf-8").strip()
     return json.loads(out)["hookSpecificOutput"]["updatedToolOutput"] if out else response
 

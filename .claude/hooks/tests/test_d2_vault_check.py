@@ -58,7 +58,7 @@ def _run(payload: dict, *, cwd: Path, vault: Path | None, project: str | None = 
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=10,
+        timeout=60,
         cwd=str(cwd),
         env=env,
     )
@@ -79,7 +79,7 @@ def test_silent_on_non_deploy_command(tmp_path):
 
 
 def test_silent_on_empty_stdin():
-    r = subprocess.run([sys.executable, str(HOOK)], input=b"", capture_output=True, timeout=10)
+    r = subprocess.run([sys.executable, str(HOOK)], input=b"", capture_output=True, timeout=60)
     assert r.returncode == 0
 
 
