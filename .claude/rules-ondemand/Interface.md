@@ -55,8 +55,12 @@ limit/paywall, sale, AI conversation, departure, notifications. Detail of each �
 <!-- source: Quality.md#14 -->
 **Aucun garde-fou ne mesure ces chiffres** (mesuré 2026-09-05). Ils se prouvent en
 lançant la mesure et en citant sa sortie dans le rapport, jamais en les affirmant.
+*[Amendé 2026-12-24 : la mesure est celle de l'audit de site ; le garde de mise en ligne lit son rapport (annexe `Standards-Sites`).]*
 
-LCP <2.0s · INP <100ms · CLS <0.05. Lazy loading · bundle splitting (no JS >200KB gzip)
+Plancher : LCP 2,5 s · INP 200 ms · CLS 0,1. Cible : LCP 2 s · INP 100 ms · CLS 0,05 (tous les chiffres : `standards-web.json`, annexe
+`Standards-Sites`).
+*[Amendé 2026-12-24 : un plancher et une cible au lieu d'un seul seuil (Jay : 9 minimum, 10 visé).]*
+Lazy loading · bundle splitting (no JS >200KB gzip)
 · HTTP/3 + Early Hints · `uuidv7()` for PostgreSQL IDs.
 
 <!-- source: Quality.md#15 -->

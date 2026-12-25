@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "doc": "Définition commune de la méthode, lue par les garde-fous de Kata et, plus tard, par Takumi App. La prose reste dans .claude/rules/ ; hooks/tests/test_methode_commune.py échoue si les arrêts, risques, preuves ou étapes divergent des textes, et fige les autres mots lus par les gardes. Les listes sont fermées.",
+  "arrets": [
+    {"id": "gout", "texte": "choix de goût", "variantes": ["goût"]},
+    {"id": "sortant", "texte": "acte irréversible ou sortant", "leve_le_registre": true},
+    {"id": "blocage", "texte": "blocage", "leve_le_registre": true},
+    {"id": "secret", "texte": "secret manquant", "leve_le_registre": true},
+    {"id": "tiers", "texte": "tiers engagé", "leve_le_registre": true}
+  ],
+  "questions_en_plus": [
+    {"id": "quoi"},
+    {"id": "plan"},
+    {"id": "perimetre", "variantes": ["périmètre"]}
+  ],
+  "risques": [
+    {"id": "critique", "texte": "Critique", "couverture": 95},
+    {"id": "sensible", "texte": "Sensible", "couverture": 90},
+    {"id": "standard", "texte": "Standard", "couverture": 80},
+    {"id": "outillage", "texte": "Outillage", "couverture": 60}
+  ],
+  "chemins_critiques": [
+    "/auth/", "/authentication/", "/authorization/", "/payment/", "/payments/",
+    "/billing/", "/crypto/", "/encryption/", "/security/", "/sessions/"
+  ],
+  "preuves": [
+    {"id": "visible", "texte": "Visible"},
+    {"id": "prouve", "texte": "Prouvé"},
+    {"id": "eprouve", "texte": "Éprouvé"}
+  ],
+  "etapes": [
+    {"id": "cadrer", "texte": "Cadrer"},
+    {"id": "planifier", "texte": "Planifier"},
+    {"id": "realiser", "texte": "Réaliser"},
+    {"id": "prouver", "texte": "Prouver"},
+    {"id": "mettre-en-service", "texte": "Mettre en service"},
+    {"id": "faire-exister", "texte": "Faire exister"},
+    {"id": "entretenir", "texte": "Entretenir"}
+  ],
+  "types": [
+    {"id": "plateforme", "fiches": ["socle-minimal", "conventions-et-pile", "tests-et-mesures"]},
+    {"id": "maquette", "fiches": ["design-trousse", "interface"]},
+    {"id": "visuel", "fiches": ["design-trousse", "video-son-mesure"]},
+    {"id": "contenu", "fiches": ["provenance-du-contenu"]},
+    {"id": "etude", "fiches": ["veille-et-savoir"]},
+    {"id": "infrastructure", "fiches": ["mise-en-service"]},
+    {"id": "essai", "fiches": ["comptes-d-essai"]}
+  ]
+}

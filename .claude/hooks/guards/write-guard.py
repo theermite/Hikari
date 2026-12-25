@@ -24,6 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+import methode  # noqa: E402
 from common import emit_context, trace_refus  # noqa: E402
 from ui_checks import check_lego_library  # noqa: E402
 from transcript_reader import is_said_file, norm_path  # noqa: E402
@@ -97,11 +98,10 @@ NAMING_CONVENTIONS = {
     "jsx": (r"^[A-Z][a-zA-Z0-9]*$", "PascalCase"),
 }
 
-CRITICAL_PATHS = (
-    "/auth/", "/authentication/", "/authorization/", "/payment/",
-    "/payments/", "/billing/", "/crypto/", "/encryption/",
-    "/security/", "/sessions/",
-)
+try:
+    CRITICAL_PATHS = methode.chemins_critiques()
+except methode.MethodeIllisible:
+    CRITICAL_PATHS = ("",)  # unreadable definition: every file gets the critical label
 
 
 def read_input():

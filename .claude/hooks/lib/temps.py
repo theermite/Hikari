@@ -2,7 +2,7 @@
 
 Jay : « je n'avais même pas le temps de donner les instructions de manière complète, que Takumi lance le chantier ». Sa décision :
 toute séance commence en PRÉPARATION (lire, analyser, questionner, proposer) ; le CHANTIER ne s'ouvre que par la commande
-`/demarrer`, qu'il lance « systématiquement, même pour les petites demandes » (un bouton dans Takumi App).
+`/go`, qu'il lance « systématiquement, même pour les petites demandes » (un bouton dans Takumi App).
 
 Le temps se lit dans des FAITS du journal, jamais dans les mots de Jay (l'ancien garde de lancement devinait ses phrases :
 « Lance les cinq » refusé, « Lance tout » accepté) :
@@ -31,15 +31,16 @@ import json
 from transcript_reader import entry_message, is_copy_entry
 from user_turns import _is_real_user_message
 
-COMMANDE = "/demarrer"
+COMMANDE = "/go"  # chosen by Jay on 2026-12-23; the former name still opens (sessions and habits already under way)
+_NOM = r"/(?:go|d[eé]marrer)"
 PREPARATION, CHANTIER, DELEGUE, INCONNU = "preparation", "chantier", "delegue", "inconnu"
 ACTIF_DEPUIS = "2026-12-23"  # date de la propagation : une séance commencée avant garde sa façon de travailler
 
 _RAPPEL_EN_TETE = re.compile(r"^\s*<system-reminder>.*?</system-reminder>", re.DOTALL)
 _COLLAGE_EN_TETE = re.compile(r"^\s*<pasted_content\b[^>]*>")
-_TAPEE = re.compile(r"^/d[eé]marrer(?![\w-])", re.IGNORECASE)
-_POSEE = re.compile(r"^<command-message>[^<]*</command-message>\s*<command-name>\s*/d[eé]marrer\s*</command-name>", re.IGNORECASE)
-_POSEE_COURTE = re.compile(r"^<command-name>\s*/d[eé]marrer\s*</command-name>", re.IGNORECASE)
+_TAPEE = re.compile(rf"^{_NOM}(?=$|[\s<]|[.,;:!?…]+(?:\s|$))", re.IGNORECASE)
+_POSEE = re.compile(rf"^<command-message>[^<]*</command-message>\s*<command-name>\s*{_NOM}\s*</command-name>", re.IGNORECASE)
+_POSEE_COURTE = re.compile(rf"^<command-name>\s*{_NOM}\s*</command-name>", re.IGNORECASE)
 _ARRET = re.compile(r"^[ \t>*\-•\W]{0,12}\[ARR[EÊ]T\]")  # le MÊME début de ligne que quality/permission-ask-check.py (puce, gras, citation, emoji)
 _ARRET_POSSIBLE = ("[ARRET]", "[ARR\u00caT]", "[ARR\\u00caT]")  # dans la ligne brute du journal, accent écrit ou échappé
 # Les formes RÉELLES de la première demande d'une séance que Jay n'a pas ouverte lui-même (liste fermée, relevée sur 70 journaux le 2026-12-22).
@@ -256,6 +257,10 @@ def _lire_ligne(lecture: _Lecture, ligne: str) -> None:
 
 def _message_en_cours(lecture: _Lecture, en_cours: str) -> None:
     """Compte le message en cours s'il est tapé par Jay (pas une note de la machine) et pas déjà lu dans le journal."""
+    if not lecture.premiere_demande_vue:
+        lecture.autre_demande(en_cours)  # la consigne d'une séance déléguée arrive ici avant d'être au journal
+    if lecture.delegue:
+        return
     tape = est_commande(en_cours) or not en_cours.startswith(_MACHINE) or bool(_COLLAGE_EN_TETE.match(en_cours))
     deja_au_journal = not lecture.takumi_a_parle and lecture.dernier_texte_jay == en_cours
     if en_cours and tape and not deja_au_journal:

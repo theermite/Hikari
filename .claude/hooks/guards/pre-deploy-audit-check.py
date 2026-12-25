@@ -49,6 +49,7 @@ from common import (  # noqa: E402
     read_hook_input,
 )
 from deploy_reader import is_gated  # noqa: E402
+from site_audit import check as check_site_audit, without_marker  # noqa: E402
 from shell_parse import simple_commands  # noqa: E402
 from transcript_reader import iter_spoken_text, iter_tool_calls  # noqa: E402
 
@@ -412,10 +413,13 @@ def _judge_audits(command, audits, ran, head, changed, dirty_files):
 def main():
     _raw, data = read_hook_input()
     command = get_command(data)
+    global _target
+    _target = target_root(without_marker(command))  # the urgent marker is a first line: the `cd` that follows still counts
+    # A deploy (not a package publication): the site must hold its audit.
+    if is_gated(command, publishes=False):
+        check_site_audit(command, _racine())
     if not _is_gated(command):
         pass_through()  # most Bash calls ship nothing: do not read the journal
-    global _target
-    _target = target_root(command)
     transcript = data.get("transcript_path", "")
     texts = list(iter_spoken_text(transcript, limit=TRANSCRIPT_LOOKBACK)) if transcript else []
     ran = [str(call.get("input", {}).get("command", "")) for call in iter_tool_calls(transcript, "Bash")] if transcript else []

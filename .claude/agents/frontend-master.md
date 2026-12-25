@@ -174,7 +174,7 @@ React 19 + Next.js 16 (App Router) + TailwindCSS 4.x. Vitest 4.0+ pour tests. Pl
 
 ### Targets (BLOCKING)
 - Aucun chunk JS unique > 200KB gzipped
-- LCP < 2.0s, INP < 100ms, CLS < 0.05 (Shinkofa stricter than Google "Good")
+- Plancher LCP 2,5 s · INP 200 ms · CLS 0,1 ; cible LCP 2,0 s · INP 100 ms · CLS 0,05 — source unique : `rules-ondemand/standards-web.json` (annexe `Standards-Sites`)
 
 ### Techniques
 - **Code splitting** : `next/dynamic` avec `ssr: false` pour composants client-only lourds
@@ -339,7 +339,7 @@ Le parc est passé de 32 à 13 agents : ces trois métiers n'étaient presque ja
 complète reste lisible dans `.claude/agents-archive/` (`mobile-master.md`, `performance-master.md`,
 `i18n-master.md`) : la relire quand le sujet est central dans la tâche.
 
-- **Mobile** : budget sur téléphone moyen en 3G (LCP < 2,0 s, INP < 100 ms, CLS < 0,05, premier paquet < 200 Ko
+- **Mobile** : budget sur téléphone moyen en 3G (cible LCP 2,0 s, INP 100 ms, CLS 0,05 ; planchers dans `standards-web.json`, premier paquet < 200 Ko
   compressé) ; champs de saisie à 16 px au moins (sinon Safari zoome) ; zones tactiles de 44 px ; Safari iOS
   vérifié avant toute mise en ligne (régression Kakusei et Shizen du 2026-05-06).
 - **Performance** : ordre de diagnostic fixe (Lighthouse, cascade réseau, couverture, enregistrement, profileur

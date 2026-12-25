@@ -1,11 +1,11 @@
 ---
-name: demarrer
+name: go
 description: Jay ouvre le chantier. Avant cette commande la séance est en préparation (lire, analyser, questionner, proposer) ; après, Takumi agit jusqu'au bout sans revenir vers Jay hors des cinq arrêts.
 model: sonnet
 disable-model-invocation: true
 ---
 
-# /demarrer — Jay ouvre le chantier
+# /go — Jay ouvre le chantier
 
 > **Seul Jay lance cette commande.** Elle est son signal de démarrage (Jay 2026-12-22) : il la lance à chaque fois qu'il veut
 > que Takumi agisse, même pour un petit geste. Aucune de ses phrases ne la remplace, et Takumi ne la lance jamais lui-même.
@@ -31,5 +31,5 @@ Rien d'autre : un sujet resté ouvert en préparation n'est pas dans le chantier
 ## Ce qui referme le chantier
 
 Un message de Jay sans la commande ramène la séance en préparation, sauf s'il répond à un arrêt déclaré. Pour agir de
-nouveau, Jay relance `/demarrer`. Si un geste est refusé pour cette raison, le dire à Jay en une phrase simple, sans lui
+nouveau, Jay relance `/go`. Si un geste est refusé pour cette raison, le dire à Jay en une phrase simple, sans lui
 demander de reformuler.

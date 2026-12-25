@@ -89,6 +89,38 @@
       ]
     },
     {
+      "id": "standards-sites",
+      "fichier": ".claude/rules-ondemand/Standards-Sites.md",
+      "declencheurs": [
+        {
+          "outils": [
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "Bash"
+          ],
+          "chemins": [
+            "**/*.tsx",
+            "**/*.jsx",
+            "**/*.vue",
+            "**/*.html",
+            "**/*.css",
+            "**/*.scss",
+            "**/*.heex",
+            "**/*.eex",
+            "**/*.svelte",
+            "**/*.astro",
+            "**/*_live.ex",
+            "**/*_html.ex",
+            "**/components/**/*.ex",
+            "**/docs/CDC.md",
+            "**/docs/PET.md",
+            "**/docs/Mockups-*.html"
+          ]
+        }
+      ]
+    },
+    {
       "id": "interface",
       "fichier": ".claude/rules-ondemand/Interface.md",
       "declencheurs": [

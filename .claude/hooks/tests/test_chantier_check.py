@@ -1,7 +1,7 @@
 """guards/chantier-check.py — préparation puis chantier (Jay 2026-12-22).
 
 Hors chantier, deux gestes sont refusés : lancer une séance, écrire du code dans un dépôt. Le chantier s'ouvre par la commande
-`/demarrer` que Jay lance lui-même ; aucune de ses phrases ne la remplace (l'ancien garde refusait « Lance les cinq » et acceptait
+`/go` que Jay lance lui-même ; aucune de ses phrases ne la remplace (l'ancien garde refusait « Lance les cinq » et acceptait
 « Lance tout »). Le clic de Jay sur une carte reste un accord, écrit par l'application.
 """
 
@@ -19,7 +19,7 @@ START = "mcp__ccd_session__start_session"
 HAND = "mcp__ccd_session__hand_off_to_session"
 APRES = "2099-01-01T10:00:00.000Z"
 AVANT = "2026-12-01T10:00:00.000Z"
-COMMANDE = "<command-message>demarrer</command-message>\n<command-name>/demarrer</command-name>"
+COMMANDE = "<command-message>go</command-message>\n<command-name>/go</command-name>"
 
 
 def jay(texte, ts: str = APRES) -> dict:
@@ -73,7 +73,7 @@ def test_une_carte_proposee_passe_toujours(tmp_path, initiation):
 def test_en_preparation_aucune_phrase_de_jay_ne_lance_une_seance(tmp_path, phrase):
     r = run(START, journal(tmp_path, [jay(phrase)]), initiation="user_asked", title="X", prompt=f'[ACCORD-JAY] "{phrase}"')
     assert r.returncode == 2
-    assert "/demarrer" in r.stderr.decode("utf-8") and "offer" in r.stderr.decode("utf-8")
+    assert "/go" in r.stderr.decode("utf-8") and "offer" in r.stderr.decode("utf-8")
 
 
 def test_chantier_ouvert_le_lancement_passe(tmp_path):
@@ -171,7 +171,7 @@ def test_un_clic_reste_valable_quand_seul_takumi_a_parle_depuis(tmp_path):
 def test_en_preparation_le_code_d_un_depot_est_refuse(tmp_path, outil, nom):
     r = run(outil, journal(tmp_path, PREPARATION), file_path=str(depot(tmp_path) / "src" / nom), content="x")
     assert r.returncode == 2
-    assert "/demarrer" in r.stderr.decode("utf-8")
+    assert "/go" in r.stderr.decode("utf-8")
 
 
 @pytest.mark.parametrize("chemin", ["docs/maquette.html", "docs/Maquettes/accueil.html", "Docs/maquette/style.css"])

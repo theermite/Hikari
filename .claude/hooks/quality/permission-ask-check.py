@@ -38,6 +38,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+import methode  # noqa: E402
 from common import pass_through, rappel, read_hook_input  # noqa: E402
 
 MESSAGES = {
@@ -72,7 +73,10 @@ MESSAGES = {
 }
 
 _TAIL = 700
-_MOTIFS = ("sortant", "secret", "blocage", "tiers", "gout", "goût", "quoi", "plan", "perimetre", "périmètre")
+try:
+    _MOTIFS = tuple(methode.motifs_de_question())
+except methode.MethodeIllisible:
+    _MOTIFS = ("(?!)",)  # unreadable definition: no declaration is accepted
 # La déclaration ouvre sa ligne (hors code), à la mise en forme près (gras, puce, citation, emoji), motif fermé, raison
 # d'au moins trois mots qui n'est pas le gabarit recopié (« <…> »).
 _DECLARATION = re.compile(

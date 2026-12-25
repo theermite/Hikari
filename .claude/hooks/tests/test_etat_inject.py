@@ -115,7 +115,7 @@ def _run_temps(depot: Path, prompt: str, entrees: list[dict], session: str) -> s
 
 def test_la_ligne_du_temps_dit_la_preparation_et_la_commande():
     ligne = ei.ligne_du_temps(ei.Etat(ei.PREPARATION))
-    assert ligne.startswith("[TEMPS] PRÉPARATION") and "/demarrer" in ligne and len(ligne) < 330
+    assert ligne.startswith("[TEMPS] PRÉPARATION") and "/go" in ligne and len(ligne) < 330
 
 
 def test_la_ligne_du_temps_dit_le_chantier_ouvert():
@@ -135,13 +135,13 @@ def test_le_hook_annonce_la_preparation_a_chaque_message_ordinaire(tmp_path):
 
 def test_le_hook_annonce_le_chantier_des_que_jay_lance_la_commande(tmp_path):
     depot, _ = _monde(tmp_path)
-    sortie = _run_temps(depot, "/demarrer le premier chantier", [_jay("Bonjour")], "s-temps-2")  # le message en cours n'est pas encore au journal
+    sortie = _run_temps(depot, "/go le premier chantier", [_jay("Bonjour")], "s-temps-2")  # le message en cours n'est pas encore au journal
     assert "[TEMPS] CHANTIER" in sortie and "[TEMPS] PRÉPARATION" not in sortie
 
 
 def test_une_note_de_la_machine_ne_change_pas_le_temps_annonce(tmp_path):
     depot, _ = _monde(tmp_path)
-    ouverte = [_jay("<command-message>demarrer</command-message>\n<command-name>/demarrer</command-name>")]
+    ouverte = [_jay("<command-message>go</command-message>\n<command-name>/go</command-name>")]
     assert "[TEMPS] CHANTIER" in _run_temps(depot, "<task-notification>fini</task-notification>", ouverte, "s-temps-3")
 
 

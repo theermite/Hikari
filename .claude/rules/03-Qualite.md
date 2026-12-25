@@ -42,7 +42,7 @@ code fait, pas ce qu'il devait faire.
 | Couverture globale | 80 % | mesure locale, pas de porte |
 | Chemins critiques (auth, paiement, crypto) | 95 % | mesure locale, pas de porte |
 | Tests mutants sur le critique | ≥ 90 % | à installer |
-| Lighthouse (performance, accessibilité) | 90 | mesure locale, pas de porte |
+| Sites et plateformes (Lighthouse compris), **chaque** axe | 9/10 minimum, 10 visé (`rules-ondemand/standards-web.json`) | audit avant mise en ligne |
 
 Les seuils sont **écrits une fois, ici**. Aucune autre règle ne les répète : un chiffre recopié
 vieillit dans l'ombre.

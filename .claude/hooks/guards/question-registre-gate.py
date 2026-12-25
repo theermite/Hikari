@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 
 import decisions as dec  # noqa: E402
+import methode  # noqa: E402
 from common import block, pass_through, read_hook_input, procedure_warn  # noqa: E402
 
 
@@ -34,7 +35,11 @@ def texte_des_questions(donnees: dict) -> str:
     return "\n".join(morceaux)
 
 
-_ARRET_NON_DECISION = re.compile(r"(?im)^[ \t>*\-\W]{0,12}\[ARR[E\u00ca]T\]\W{0,3}[ \t]*(?:secret|blocage|tiers|sortant)[ \t]*:[ \t]*\S+(?:[ \t]+\S+){2,}")
+try:
+    _ARRETS_DE_FAIT = "|".join(methode.arrets_qui_levent_le_registre()) or "(?!)"
+except methode.MethodeIllisible:
+    _ARRETS_DE_FAIT = "(?!)"  # unreadable definition: no stop lifts the register
+_ARRET_NON_DECISION = re.compile(r"(?im)^[ \t>*\-\W]{0,12}\[ARR[E\u00ca]T\]\W{0,3}[ \t]*(?:" + _ARRETS_DE_FAIT + r")[ \t]*:[ \t]*\S+(?:[ \t]+\S+){2,}")
 
 
 def _cites(texte: str, registre: list[dict]) -> set[str]:

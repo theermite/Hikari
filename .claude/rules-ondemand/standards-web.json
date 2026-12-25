@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "doc": "Seuils de tout site ou plateforme (Jay 2026-12-24). Seul domicile des chiffres : la conception, l'audit et le contrôle avant mise en ligne les lisent ici. Sources : docs/Briefs/Standards-Sites-Et-Audit-2026-12-23.md (Kata).",
+  "note_plancher": 9,
+  "note_cible": 10,
+  "controle": {"validite_jours": 7, "calibrage_jusqu_au": "2027-01-15", "sans_objet_admis": ["referencement", "lecture_ia"]},
+  "axes": {
+    "vitesse": {
+      "plancher": {"lighthouse": 90, "lcp_ms": 2500, "inp_ms": 200, "cls": 0.1, "tbt_ms": 200},
+      "cible": {"lighthouse": 100, "lcp_ms": 2000, "inp_ms": 100, "cls": 0.05, "tbt_ms": 100},
+      "passages": 5
+    },
+    "poids": {
+      "contenu": {"total_kib": 2048, "js_kib": 300},
+      "application": {"total_kib": 1229, "js_kib": 620},
+      "cible_js_kib": 200
+    },
+    "images": {"formats": ["avif", "webp"], "largeurs": [480, 768, 1200, 1600, 2400], "dimensions_declarees": true},
+    "affichage": {"largeurs": [360, 375, 390, 768, 1024, 1440, 1920, 2560], "moteurs": ["chromium", "webkit", "firefox"], "zone_tactile_px": 44, "texte_agrandi_pct": 200, "defauts_admis": 0},
+    "ergonomie": {"note": 9},
+    "socle": {"pourcentage": 100, "source": ".claude/rules-ondemand/Socle-Minimal.md"},
+    "referencement": {"lighthouse": 90, "bloquants": ["canonique", "hreflang", "plan-du-site", "donnees-structurees", "vraie-404", "indexable"]},
+    "lecture_ia": {"texte_sans_javascript_pct": 95, "robots_de_recherche": ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "Googlebot", "Bingbot"]},
+    "accessibilite": {"lighthouse": 90, "axe_graves": 0},
+    "securite": {"jours_certificat_min": 14}
+  }
+}

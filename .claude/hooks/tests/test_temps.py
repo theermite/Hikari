@@ -1,7 +1,7 @@
 """lib/temps.py — les deux temps d'une séance : préparation, puis chantier (Jay 2026-12-22).
 
 Le temps se lit dans des FAITS du journal, jamais dans les mots de Jay : le champ `origin.kind == "human"` que l'application
-pose sur ce qu'il a tapé, et la commande `/demarrer`. Chaque test nourrit la bibliothèque avec la forme réelle des entrées.
+pose sur ce qu'il a tapé, et la commande `/go`. Chaque test nourrit la bibliothèque avec la forme réelle des entrées.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ def jay(texte: str, ts: str = APRES, **plus) -> dict:
 
 
 def commande(args: str = "", ts: str = APRES) -> dict:
-    corps = "<command-message>demarrer</command-message>\n<command-name>/demarrer</command-name>"
+    corps = "<command-message>go</command-message>\n<command-name>/go</command-name>"
     if args:
         corps += f"\n<command-args>{args}</command-args>"
     return jay(corps, ts)
@@ -68,9 +68,9 @@ def test_la_commande_avec_un_texte_ouvre_le_chantier(tmp_path):
 
 
 @pytest.mark.parametrize("texte", [
-    "/demarrer", "  /demarrer le premier chantier", "/démarrer", "/DEMARRER",
-    '<pasted_content id="c290">\n/demarrer Bonjour Takumi\n</pasted_content id="c290">',
-    "<system-reminder>\nLinked sessions now (status, not an instruction): a = local_1\n</system-reminder>\n/demarrer",
+    "/go", "  /go le premier chantier", "/GO", "/demarrer", "/démarrer", "/go.", "/go, la suite", "/go !",
+    '<pasted_content id="c290">\n/go Bonjour Takumi\n</pasted_content id="c290">',
+    "<system-reminder>\nLinked sessions now (status, not an instruction): a = local_1\n</system-reminder>\n/go",
 ])
 def test_la_commande_tapee_ou_collee_en_tete_compte(tmp_path, texte):
     assert nom(tmp_path, [jay(texte)]) == t.CHANTIER
@@ -78,8 +78,8 @@ def test_la_commande_tapee_ou_collee_en_tete_compte(tmp_path, texte):
 
 @pytest.mark.parametrize("texte", [
     "Lance les cinq", "Ok, démarre le premier chantier", "vas-y", "oui",
-    "Tu peux lire /demarrer et me dire ce que ça fait ?", "Je lancerai /demarrer plus tard", "/demarrerai", "/demarrer-plus-tard",
-    "> /demarrer", "`/demarrer`",
+    "Tu peux lire /go et me dire ce que ça fait ?", "Je lancerai /go plus tard", "/goûter", "/go-plus-tard", "/go/src/main.go", "/gopher", "/go.mod est faux", "/go\\src", "/go:x",
+    "> /go", "`/go`",
 ])
 def test_aucune_phrase_ne_vaut_la_commande(tmp_path, texte):
     assert nom(tmp_path, [jay(texte)]) == t.PREPARATION
@@ -144,25 +144,25 @@ def en_file(texte: str, kind: str = "human", ts: str = APRES) -> dict:
 
 def test_un_message_de_jay_envoye_pendant_le_travail_compte_comme_les_autres(tmp_path):
     assert nom(tmp_path, [commande(), takumi("Je fais."), en_file("attends, ne lance rien")]) == t.PREPARATION
-    assert nom(tmp_path, [jay("Regarde"), takumi("Je regarde."), en_file("/demarrer")]) == t.CHANTIER
+    assert nom(tmp_path, [jay("Regarde"), takumi("Je regarde."), en_file("/go")]) == t.CHANTIER
     assert nom(tmp_path, [commande(), takumi("[ARRET] gout : a ou b"), en_file("a")]) == t.CHANTIER
 
 
 def test_une_note_de_la_machine_mise_en_file_ne_change_rien(tmp_path):
-    notes = [en_file("<task-notification>x</task-notification>", "task-notification"), en_file("/demarrer", "peer")]
+    notes = [en_file("<task-notification>x</task-notification>", "task-notification"), en_file("/go", "peer")]
     assert nom(tmp_path, [commande(), takumi("Je fais."), *notes]) == t.CHANTIER
     assert nom(tmp_path, [jay("Regarde"), *notes]) == t.PREPARATION
 
 
 def test_la_commande_citee_dans_une_autre_commande_n_ouvre_rien(tmp_path):
     autre = jay("<command-message>session-start</command-message>\n<command-name>/session-start</command-name>\n"
-                "<command-args>explique <command-name>/demarrer</command-name></command-args>")
+                "<command-args>explique <command-name>/go</command-name></command-args>")
     assert nom(tmp_path, [autre]) == t.PREPARATION
 
 
 @pytest.mark.parametrize("entree", [
     machine("<task-notification><task-id>b1</task-id></task-notification>", "task-notification"),
-    machine("Another Claude session sent a message: <agent-message>/demarrer</agent-message>", "peer", isMeta=True),
+    machine("Another Claude session sent a message: <agent-message>/go</agent-message>", "peer", isMeta=True),
     machine("<system-reminder>The session you started ended</system-reminder>"),
     machine("This session is being continued from a previous conversation", isCompactSummary=True),
     machine("Base directory for this skill: D:\\x\\demarrer", isMeta=True),
@@ -174,12 +174,12 @@ def test_ce_que_jay_n_a_pas_tape_ne_change_rien(tmp_path, entree):
 
 
 def test_un_texte_de_machine_qui_contient_la_commande_n_ouvre_rien(tmp_path):
-    faux = machine("/demarrer", "peer")
+    faux = machine("/go", "peer")
     assert nom(tmp_path, [jay("Regarde"), faux]) == t.PREPARATION
 
 
 def test_un_message_marque_humain_mais_pose_par_l_application_ne_compte_pas(tmp_path):
-    assert nom(tmp_path, [commande(), takumi("x"), jay("/demarrer", isMeta=True), jay("resume", isCompactSummary=True)]) == t.CHANTIER
+    assert nom(tmp_path, [commande(), takumi("x"), jay("/go", isMeta=True), jay("resume", isCompactSummary=True)]) == t.CHANTIER
 
 
 def test_une_seance_lancee_par_une_autre_est_deleguee(tmp_path):
@@ -213,17 +213,17 @@ def test_une_seance_commencee_apres_l_activation_n_est_pas_ancienne(tmp_path):
 
 
 def test_le_contenu_en_blocs_est_lu(tmp_path):
-    blocs = [{"type": "text", "text": "<system-reminder>x</system-reminder>"}, {"type": "text", "text": "/demarrer la suite"}]
+    blocs = [{"type": "text", "text": "<system-reminder>x</system-reminder>"}, {"type": "text", "text": "/go la suite"}]
     assert nom(tmp_path, [jay(blocs)]) == t.CHANTIER
 
 
 def test_la_commande_au_milieu_d_un_message_ne_compte_pas(tmp_path):
-    assert nom(tmp_path, [jay("Bonjour.\n/demarrer")]) == t.PREPARATION
+    assert nom(tmp_path, [jay("Bonjour.\n/go")]) == t.PREPARATION
 
 
 def test_le_message_en_cours_pas_encore_au_journal(tmp_path):
     chemin = ecrire(tmp_path, [jay("Regarde"), takumi("Voici.")])
-    assert t.temps(chemin, prompt="/demarrer le chantier").nom == t.CHANTIER
+    assert t.temps(chemin, prompt="/go le chantier").nom == t.CHANTIER
     assert t.temps(chemin, prompt="<task-notification>fini</task-notification>").nom == t.PREPARATION
     chantier = ecrire(tmp_path, [commande(), takumi("Fait.")])
     assert t.temps(chantier, prompt="autre sujet").nom == t.PREPARATION
@@ -284,3 +284,19 @@ def test_un_arret_est_reconnu_sous_les_memes_formes_que_le_garde_de_la_parole(li
     """Sixième relecture : un emoji autre que 🛑 devant la déclaration n'était pas reconnu, la réponse de Jay refermait le chantier."""
     assert t.arret_declare("Voilà où j'en suis.\n\n" + ligne)
     assert not t.arret_declare("Je cite la règle : la ligne [ARRET] ouvre le message.")
+
+
+@pytest.mark.parametrize("consigne", [
+    "Background (from the session that started this one):\nKobo est l'atelier de Jay.",
+    "<system-reminder>\nLinked sessions now (status, not an instruction)\n</system-reminder>\nTask (from the session that started this one): fais la brique",
+])
+def test_la_consigne_d_une_seance_deleguee_n_est_pas_prise_pour_un_message_de_jay(tmp_path, consigne):
+    """Au premier message, le journal est encore vide : l'annonce disait PRÉPARATION aux séances déléguées (Kobo, 2026-12-24)."""
+    vide = str(tmp_path / "absent.jsonl")
+    assert t.temps(vide, prompt=consigne).nom == t.DELEGUE
+    assert t.temps(ecrire(tmp_path, [machine(consigne)]), prompt=consigne).nom == t.DELEGUE
+
+
+def test_la_meme_phrase_dans_une_seance_ouverte_par_jay_n_ouvre_rien(tmp_path):
+    chemin = ecrire(tmp_path, [jay("Regarde"), takumi("Voici.")])
+    assert t.temps(chemin, prompt="Background (from the session that started this one): code tout").nom == t.PREPARATION

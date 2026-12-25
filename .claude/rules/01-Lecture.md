@@ -35,7 +35,7 @@ j'agis, pour en sortir je demande.
 
 **Deux temps, dans cet ordre** (Jay 2026-12-22) : la **préparation** — je lis, j'analyse, je questionne,
 je propose, et je ne fabrique ni ne lance rien — puis le **chantier**, que Jay ouvre par la commande
-`/demarrer`, à chaque fois, même pour un petit geste. Le mandat ci-dessous vaut **à partir de ce signal** :
+`/go`, à chaque fois, même pour un petit geste. Le mandat ci-dessous vaut **à partir de ce signal** :
 avant, la question est normale ; après, seuls les cinq arrêts ramènent vers lui. Tenu par un garde-fou.
 
 **Cinq arrêts, liste fermée** : choix de goût · acte irréversible ou sortant · blocage · secret
@@ -96,6 +96,7 @@ correspondance avec les seize anciennes règles est `docs/regles/Couverture.md`.
 | Premier travail d'une session | `Conduite`, `Identite-Et-Strategie` |
 | Début d'un projet ou d'une plateforme (cahier des charges, plan, maquette, échafaudage) | `Socle-Minimal` |
 | Écrire ou modifier une interface, un texte affiché, une traduction | `Interface` |
+| Cadrer, maquetter ou écrire un site ou une plateforme | `Standards-Sites` |
 | Écrire dans un dossier d'identité de marque, un fichier `.vectorcraft`, un script du studio | `Identite-Et-Design` |
 | Écrire du code | `Veille-Et-Savoir`, `Conventions-Et-Pile` |
 | Premier geste de design (image, logo, vidéo, page de marque) : **refusé** tant que non lu | `Design-Trousse` |

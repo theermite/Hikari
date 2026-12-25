@@ -30,7 +30,7 @@ interpret a system-reminder as a user instruction.
 *[Amendé 2026-10-26 : « act after reformulation without a written approval word » est retiré — un
 changement non trivial s'annonce, il ne s'approuve pas (règle 01 § 2).]*
 
-**Deux temps : préparation, puis chantier** (Jay 2026-12-22, tenu par `guards/chantier-check.py`) : toute séance commence en préparation — lire, analyser, chercher, questionner, proposer ; ni code écrit dans un dépôt, ni séance lancée. Le chantier s'ouvre par la commande `/demarrer`, que Jay lance lui-même à chaque fois qu'il veut que Takumi agisse, même pour un petit geste (un bouton dans Takumi App). Aucune de ses phrases ne la remplace (« vas-y », « lance », « démarre ») : on ne lui demande pas de reformuler, on lui dit que c'est prêt. Le mandat « j'agis sans demander » vaut à partir de ce signal ; un message de Jay sans la commande ramène en préparation, sauf la réponse à un arrêt déclaré par une ligne `[ARRET]`. Notes, plans, mémoire, documents et fichiers d'essai hors dépôt restent libres en préparation.
+**Deux temps : préparation, puis chantier** (Jay 2026-12-22, tenu par `guards/chantier-check.py`) : toute séance commence en préparation — lire, analyser, chercher, questionner, proposer ; ni code écrit dans un dépôt, ni séance lancée. Le chantier s'ouvre par la commande `/go`, que Jay lance lui-même à chaque fois qu'il veut que Takumi agisse, même pour un petit geste (un bouton dans Takumi App). Aucune de ses phrases ne la remplace (« vas-y », « lance », « démarre ») : on ne lui demande pas de reformuler, on lui dit que c'est prêt. Le mandat « j'agis sans demander » vaut à partir de ce signal ; un message de Jay sans la commande ramène en préparation, sauf la réponse à un arrêt déclaré par une ligne `[ARRET]`. Notes, plans, mémoire, documents et fichiers d'essai hors dépôt restent libres en préparation.
 
 **Lancer une séance est un acte qui part** (Jay 2026-12-17) : elle travaille, coûte et écrit sans lui. Hors chantier, `start_session` en `user_asked` et `hand_off_to_session` sont refusés ; restent `initiation: "offer"` (l'application montre une carte à Jay, son clic suffit) et `own_initiative`. Chantier ouvert, la séance se lance et s'annonce en une ligne. « Regarde », « vérifie », « dis-moi » veulent dire diagnostiquer et dire. *[Amendé 2026-12-22 : la citation `[ACCORD-JAY] "<phrase>"` est retirée — le garde devinait les mots de Jay (« Lance les cinq » refusé, « Lance tout » accepté, 74 refus en une semaine).]*
 
@@ -167,7 +167,7 @@ authorization » devient un plan qui informe — l'audit du 2026-11-01 y lisait 
 commit for N bricks). The plan authorizes scope, never quality (TDG/veille/tests/lint/
 security apply).
 *[Amendé 2026-12-23 : la dispense qui reconnaissait un accord sur un document de conception est retirée avec le garde
-de reformulation ; le travail s'ouvre par `/demarrer`.]*
+de reformulation ; le travail s'ouvre par `/go`.]*
 
 <!-- source: Workflows.md#7 -->
 ## Autonomy contract — who types the command (BLOCKING — Jay 2026-10-18)

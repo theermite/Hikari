@@ -122,7 +122,7 @@ Execute these steps IN ORDER. No skipping. Wait for Jay's validation at the fina
 
 10. **SHINZO SYNC**: Create `[SHINZO]/02-Projets/[project].md` with sections: Notes, Décisions, Bugs, Prochaines étapes, Connexions. Add an entry to `[SHINZO]/02-Projets/_Index.md`. Reference `docs/CDC.md` + `docs/PET.md`. Commit + push Shinzo. `[SHINZO]` = `D:/30-Dev-Projects/Shinzo` (local) · `~/Shinzo` (VPS).
 
-11. **VALIDATE**: one validation only, on the intention note and the mockup, before coding; Jay opens the work with `/demarrer`. It covers the CDC, the PET **and the autonomy contract**: it is what authorises a later autonomous run (`.claude/rules-ondemand/Session-Autonome.md`). If CDC or PET changes afterwards, the contract is void until Jay validates it again.
+11. **VALIDATE**: one validation only, on the intention note and the mockup, before coding; Jay opens the work with `/go`. It covers the CDC, the PET **and the autonomy contract**: it is what authorises a later autonomous run (`.claude/rules-ondemand/Session-Autonome.md`). If CDC or PET changes afterwards, the contract is void until Jay validates it again.
 
 ## Questionnaire (6 questions for Jay — asked ONE AT A TIME in step 1 bis)
 

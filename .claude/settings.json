@@ -47,7 +47,7 @@
           {
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/chantier-check.py",
-            "description": "Preparation puis chantier (Jay 2026-12-22) : hors chantier, refuse de lancer une seance (sauf carte offer ou clic de Jay) et d'ecrire du code dans un depot. Le chantier s'ouvre par la commande /demarrer, lue comme un fait du journal, jamais par une phrase"
+            "description": "Preparation puis chantier (Jay 2026-12-22) : hors chantier, refuse de lancer une seance (sauf carte offer ou clic de Jay) et d'ecrire du code dans un depot. Le chantier s'ouvre par la commande /go, lue comme un fait du journal, jamais par une phrase"
           }
         ]
       },

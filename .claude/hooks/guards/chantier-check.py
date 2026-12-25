@@ -2,7 +2,7 @@
 """Garde du chantier — PreToolUse start_session|hand_off_to_session et Write|Edit|MultiEdit|NotebookEdit.
 
 Jay 2026-12-22 : une séance a deux temps. En PRÉPARATION on lit, on analyse, on questionne, on propose ; le CHANTIER ne s'ouvre que
-par sa commande `/demarrer`, qu'il lance à chaque fois, même pour un petit geste. Ce garde tient les deux gestes qui font démarrer
+par sa commande `/go`, qu'il lance à chaque fois, même pour un petit geste. Ce garde tient les deux gestes qui font démarrer
 un chantier sans lui :
   - lancer une séance (refusé hors chantier ; sauf `offer` / `own_initiative`, où l'application lui montre une carte, et la suite
     exacte d'une carte qu'il a cliquée) ;
