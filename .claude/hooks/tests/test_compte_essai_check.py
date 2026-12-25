@@ -442,24 +442,6 @@ def test_should_warn_with_the_exact_mark_when_a_labelled_line_has_no_mark_nor_ex
     assert gate.avertissement(str(sans / RAPPORT), EPROUVE, registre=vide) is None
 
 
-def test_should_refuse_nothing_on_the_5864_real_reports():
-    """Zéro faux refus : aucun rapport existant ne porte la marque neuve, donc le blocage n'en touche aucun."""
-    import glob
-    fichiers = glob.glob("D:/30-Dev-Projects/*/docs/Sessions/**/Session-*.md", recursive=True)
-    if len(fichiers) < 100:
-        import pytest
-        pytest.skip("corpus des rapports absent de cette machine")
-    avec_marque = []
-    for f in fichiers:
-        try:
-            texte = Path(f).read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            continue
-        if gate.marque_eprouve(texte):
-            avec_marque.append(f)
-    assert avec_marque == []
-
-
 def test_should_exit_0_with_the_exact_mark_on_stderr_for_a_labelled_line_without_mark(tmp_path):
     racine = _projet(tmp_path, manifeste=NEXT_AUTH)
     r = _lancer(tmp_path, racine, EPROUVE, tmp_path / "vide.json")

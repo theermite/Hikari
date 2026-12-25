@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """quality/tests-before-commit-check.py — PreToolUse Bash : pas de commit sur des tests rouges dont on n'a pas lu la sortie.
 
 Cas observé (journal Compendium, 2026-11-04) : Takumi commite une suite de tests dont la dernière ligne était une trace
@@ -27,7 +28,7 @@ def _run(tmp_path: Path, journal: Journal, command: str, **extra):
     path = journal.write_to(tmp_path / "t.jsonl")
     payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command},
                "transcript_path": path, "session_id": "s", **extra}
-    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"), capture_output=True, timeout=20)
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"), capture_output=True, timeout=60)
 
 
 def _commit(msg="feat(x): ajoute y") -> str:

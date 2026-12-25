@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Un module qui vit dans ce depot n'est pas une dependance.
 
 Ne 2026-09-06. Le garde-fou de veille a refuse l'ecriture d'un script parce

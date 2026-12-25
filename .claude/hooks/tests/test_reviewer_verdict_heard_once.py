@@ -20,6 +20,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 HOOKS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HOOKS / "lib"))
 
@@ -234,3 +236,56 @@ def test_f5_failed_is_not_the_word_fail(tmp_path):
     odd = PASS.replace("verdict: PASS", "verdict: failed to run: PASS")
     texts = _heard(tmp_path, _text(BRIEF), _handback(FAIL), _text(odd))
     assert any("failed to run" in t for t in texts)
+
+
+# --- 2026-12-25: a verdict older than the reading window, said again ----------
+# The repeat was dropped as an echo and the original was out of the window: the
+# route the block message recommends (« say it again ») could not work.
+LONG_WORK = [_text(f"travail {i}") for i in range(45)]
+
+
+def _decision(tmp_path, *entries, head="abc1234"):
+    """The guard's own entry point: what it reads of the journal is what is under test."""
+    gate = _load("guards/pre-deploy-review-check.py")
+    path, said = tmp_path / "t.jsonl", []
+    path.write_text("\n".join(json.dumps(e) for e in entries) + "\n", encoding="utf-8")
+
+    def stop(message=None):
+        said.append(message)
+        raise SystemExit
+
+    gate.read_hook_input = lambda: ("", {"tool_input": {"command": "npm publish"}, "transcript_path": str(path)})
+    gate.head_courant = lambda racine=None: head
+    gate.record_clearance = lambda *a, **k: None
+    gate.block = gate.pass_through = stop
+    with pytest.raises(SystemExit):
+        gate.main()
+    return said[0]
+
+
+def test_an_old_verdict_on_the_shipped_commit_is_still_heard(tmp_path):
+    assert _decision(tmp_path, _text(BRIEF), _handback(PASS), *LONG_WORK, _text(PASS)) is None
+    assert _decision(tmp_path, _text(BRIEF), _handback(PASS), *LONG_WORK) is None
+
+
+def test_an_old_verdict_never_covers_newer_code(tmp_path):
+    assert "BLOCKED" in _decision(tmp_path, _text(BRIEF), _handback(PASS), *LONG_WORK, head="def5678")
+
+
+def test_an_old_fail_still_blocks(tmp_path):
+    passed_then_failed = (_text(BRIEF), _handback(PASS), _text(BRIEF), _handback(FAIL))
+    assert "FAIL" in _decision(tmp_path, *passed_then_failed, *LONG_WORK)
+
+
+def test_a_recent_fail_wins_over_an_old_pass(tmp_path):
+    assert "FAIL" in _decision(tmp_path, _text(BRIEF), _handback(PASS), *LONG_WORK, _handback(FAIL))
+
+
+def test_no_verdict_anywhere_still_blocks(tmp_path):
+    assert "without an independent review" in _decision(tmp_path, *LONG_WORK)
+
+
+def test_another_sha_in_the_message_does_not_stand_for_the_reviewed_one(tmp_path):
+    ailleurs = "Je travaille sur def5678.\n" + PASS
+    assert "BLOCKED" in _decision(tmp_path, _text(BRIEF), _text(ailleurs), head="def5678")
+    assert _decision(tmp_path, _text(BRIEF), _text(ailleurs)) is None

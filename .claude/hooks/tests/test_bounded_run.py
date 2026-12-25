@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """A command that never returns must not leave anything behind.
 
 Origin: 2026-11-29, about 55 `wsl.exe` and their pipe ends (grep, head, the

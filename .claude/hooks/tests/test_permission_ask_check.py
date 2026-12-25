@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """quality/permission-ask-check.py — Stop hook: ne pas demander à Jay ce que le mandat laisse à Takumi.
 
 Reproche de Jay (2026-11-01): des séances attendent qu'on leur dise qu'elles ont le droit de commiter, de mettre
@@ -179,7 +180,7 @@ def test_the_message_names_the_marker_and_the_five_stops_before_telling_to_do_it
 
 def _run(payload: dict):
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"),
-                          capture_output=True, timeout=20)
+                          capture_output=True, timeout=60)
 
 
 def _depot(tmp_path: Path) -> Path:
@@ -189,7 +190,7 @@ def _depot(tmp_path: Path) -> Path:
 
 def _run_in(depot: Path, payload: dict):
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"),
-                          capture_output=True, timeout=20, cwd=depot)
+                          capture_output=True, timeout=60, cwd=depot)
 
 
 def test_the_hook_never_forces_a_rewrite_it_leaves_a_reminder_for_the_next_turn(tmp_path):

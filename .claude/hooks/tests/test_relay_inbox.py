@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Les messages en attente remontent au demarrage, ou le canal ne sert a rien.
 
 Point 8, seconde moitie. Un canal que personne n'ouvre est un controle que

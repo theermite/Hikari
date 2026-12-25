@@ -28,13 +28,13 @@ seront jamais complètes; ce qui manque se corrige par un cas de test, pas par u
 
 from __future__ import annotations
 
-import posixpath
 import re
 from dataclasses import dataclass, replace
 
 import actes_ecrivains
 import actes_git
 import actes_inoffensifs
+import copies
 import shell_lecteur
 from actes_ecrits import (
     chemins_du_code,
@@ -45,6 +45,8 @@ from actes_ecrits import (
     resoudre,
     valeurs_d_option,
 )
+from copies import dans_le_depot
+from dossier_courant import DossierCourant
 from shell_lecteur import Mot, lire
 
 PROFONDEUR_MAX = 6
@@ -95,6 +97,8 @@ class Acte:
     dossier: str = ""               # où l'acte agit (`cd`, `git -C`): un geste dans un dépôt voisin n'est pas un geste d'ici
     appel: str = ""                 # le programme tel qu'il est écrit (chemin ou variable compris)
     args: tuple = ()                # ses arguments, sans leurs guillemets
+    vise: str | None = None         # la copie que `git worktree remove|move` retire ou déplace, telle qu'elle est écrite
+    sous_modules: bool = False      # change aussi la branche et les fichiers des sous-modules
 
 
 @dataclass
@@ -112,6 +116,8 @@ class _Ctx:
     inoffensif: bool = False
     dossier: str | None = None
     texte: str | None = None
+    vise: str | None = None
+    sous_modules: bool = False
 
     @property
     def a(self) -> list[str]:
@@ -181,7 +187,7 @@ def _chaine_c(args: list[str]) -> str | None:
 def _ajouter(c: _Ctx, actes_lus: list, distant: bool) -> None:
     """Une commande distante (ssh, docker exec) garde son texte, mais n'écrit rien ici et ne change aucun état local."""
     if distant:
-        actes_lus = [replace(a, ecrits=(), partage=False, inoffensif=True, certain=False) for a in actes_lus]
+        actes_lus = [replace(a, ecrits=(), partage=False, inoffensif=True, certain=False, vise=None, sous_modules=False) for a in actes_lus]
     c.sortie.extend(actes_lus)
 
 
@@ -315,6 +321,8 @@ def _x_git(c: _Ctx) -> None:
     c.lecture, c.partage = actes_git.classer(sous, args)
     c.ecrits += [resoudre(x, cwd) for x in _ecrits_git(sous, args)]
     c.dossier = cwd
+    c.vise = actes_git.copie_visee(sous, args)
+    c.sous_modules = actes_git.change_les_sous_modules(sous, args)
     c.texte = " ".join(["git", sous] + [_visible(m) for m in reste]).strip()
 
 
@@ -363,7 +371,7 @@ def _commande(mots: list[Mot], cwd: str, p: int, sortie: list, redirs: list, cor
     certain = actes_ecrivains.certain(c.prog, c.a)     # fichiers écrits et gestes git: jugés avec la racine
     sortie.append(Acte(c.prog, _texte(c, mots[0].texte), tuple(c.ecrits), c.lecture and not c.ecrits, c.partage,
                        inoffensif and not certain, certain, c.cwd if c.dossier is None else c.dossier,
-                       mots[0].texte, tuple(c.a)))
+                       mots[0].texte, tuple(c.a), c.vise, c.sous_modules))
     return cwd
 
 
@@ -371,19 +379,26 @@ def _analyser(commande: str, cwd: str = "", p: int = 0) -> list[Acte]:
     if p > PROFONDEUR_MAX:
         return [Acte("?", "?")]
     sortie: list[Acte] = []
+    ou = DossierCourant(cwd)
     for seg in lire(commande):
+        cwd = ou.entrer(seg.sous_shells)
         for sous in seg.sous:
             sortie += _analyser(sous, cwd, p + 1)
-        cwd = _commande(seg.mots, cwd, p, sortie, seg.redirections, seg.corps)
+        avant = len(sortie)
+        suivant = _commande(seg.mots, cwd, p, sortie, seg.redirections, seg.corps)
+        ou.apres(sortie[-1].programme if len(sortie) > avant else "", suivant)
     return sortie
 
 
 # --- l'interface ---------------------------------------------------------------------------------------
 
-def actes(commande: str) -> list[Acte]:
-    """Les actes d'une commande, imbriqués compris. Une commande illisible est un acte inconnu, jamais une erreur."""
+def actes(commande: str, depart: str = "") -> list[Acte]:
+    """Les actes d'une commande, imbriqués compris. Une commande illisible est un acte inconnu, jamais une erreur.
+
+    `depart`: le dossier où se trouve la séance. Sans lui un chemin relatif reste relatif, et `cd ../..` se lit de travers.
+    """
     try:
-        return _analyser(commande)
+        return _analyser(commande, depart)
     except Exception:  # un garde-fou ne fait pas tomber une séance sur une commande qu'il ne sait pas lire
         return [Acte("?", "?")]
 
@@ -393,20 +408,14 @@ def chemins_ecrits(commande: str) -> list[str]:
     return list(dict.fromkeys(e for a in actes(commande) for e in a.ecrits if "$" not in e))
 
 
-def dans_le_depot(chemin: str, racine: str | None) -> bool:
-    """Ce chemin est-il dans le dépôt? Hors du dépôt (`/tmp`, bloc-notes, `~`, `$VAR`, `hote:chemin`, `../voisin`), rien n'est suivi."""
-    if racine is None:
-        return True
-    c = chemin.replace("\\", "/")
-    en_git_bash = re.match(r"^/([A-Za-z])/(.*)", c)               # `/d/projet` pour `D:/projet`
-    c = f"{en_git_bash.group(1)}:/{en_git_bash.group(2)}" if en_git_bash else c
-    if c.startswith("~") or "$" in c or re.match(r"^[^/:]{2,}:", c):
-        return False
-    c = posixpath.normpath(c)
-    if not (c.startswith("/") or re.match(r"^[A-Za-z]:/", c)):
-        return c != ".." and not c.startswith("../")                  # relatif au dossier de travail du dépôt
-    base = posixpath.normpath(racine.replace("\\", "/")).lower()
-    return c.lower() == base or c.lower().startswith(base + "/")
+def copies_ecrites(commande: str, racine: str, depart: str = "") -> dict[str, bool]:
+    """Les AUTRES copies de travail du dépôt que la commande écrit: {copie: son état partagé est touché}."""
+    return copies.copies_ecrites(actes(commande, depart), racine)
+
+
+def copies_retirees(commande: str, racine: str, depart: str = "") -> list[str]:
+    """Les copies du dépôt, `racine` comprise, que la commande retire ou déplace."""
+    return copies.copies_retirees(actes(commande, depart), racine)
 
 
 def _ecrit_ici(a: Acte, racine: str | None) -> bool:
@@ -414,18 +423,18 @@ def _ecrit_ici(a: Acte, racine: str | None) -> bool:
     return ((a.certain or a.partage) and agit_ici) or any(dans_le_depot(e, racine) for e in a.ecrits)
 
 
-def ecrit(commande: str, racine: str | None = None) -> bool:
+def ecrit(commande: str, racine: str | None = None, depart: str = "") -> bool:
     """Écriture CERTAINE: un fichier du dépôt écrit, un geste d'état partagé, un formateur ou gestionnaire connu.
 
     Seule celle-ci peut faire refuser le commit d'une autre séance (relectures n° 4 à n° 7: une liste d'inoffensifs
     fait refuser à tort, une liste d'écrivains laisse passer; écrire hors du dépôt n'écrit rien de suivi).
     """
-    return any(_ecrit_ici(a, racine) for a in actes(commande))
+    return any(_ecrit_ici(a, racine) for a in actes(commande, depart))
 
 
-def peut_ecrire(commande: str, racine: str | None = None) -> bool:
+def peut_ecrire(commande: str, racine: str | None = None, depart: str = "") -> bool:
     """Écriture certaine OU commande ni lecture ni inoffensive connue (`make`, `./deploy.sh`): avertit seulement."""
-    return any(_ecrit_ici(a, racine) or not (a.lecture or a.inoffensif) for a in actes(commande))
+    return any(_ecrit_ici(a, racine) or not (a.lecture or a.inoffensif) for a in actes(commande, depart))
 
 
 def commentaires(commande: str) -> list[str]:
@@ -437,9 +446,9 @@ def est_lecture(commande: str) -> bool:
     return all(a.lecture and not a.ecrits for a in actes(commande))
 
 
-def touche_etat_partage(commande: str, racine: str | None = None) -> bool:
+def touche_etat_partage(commande: str, racine: str | None = None, depart: str = "") -> bool:
     """Le geste change l'historique, la branche ou l'arbre de travail qu'une autre séance utilise (dans CE dépôt)."""
-    return any(a.partage and dans_le_depot(a.dossier, racine) for a in actes(commande))
+    return any(a.partage and dans_le_depot(a.dossier, racine) for a in actes(commande, depart))
 
 
 def textes(commande: str) -> list[str]:

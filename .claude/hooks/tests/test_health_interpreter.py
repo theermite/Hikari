@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """La sonde nomme l'interprete que les garde-fous utilisent VRAIMENT.
 
 Ne 2026-09-06. Le message d'accueil annoncait « interprete python3 3.14.2 »

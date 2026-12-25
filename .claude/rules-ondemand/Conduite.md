@@ -1,7 +1,7 @@
 ---
 title: "Annexe — Conduite de travail"
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-12-25
 status: v2
 type: annexe
 project: Kata
@@ -250,3 +250,23 @@ carry out, they do not study). Rejected: removing write from all builders so Tak
 writer, which gives maximum control but loses delegated work. Evidence: the journal since 25 Oct
 shows only two agents ever called, so a stricter cut would change nothing measurable yet. Reversal
 needs a new measure (an agent writing outside its part).
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, rouages 1, 3 et 9) -->
+## Qui fait quoi quand plusieurs séances travaillent (Jay 2026-11-19)
+
+| Rôle | Fait | Ne fait pas |
+|---|---|---|
+| **Takumi, pilote maître** | parle à Jay, cadre, contrôle les preuves à la fermeture de chaque brique | écrire dans le dépôt d'un projet |
+| **Pilote de projet** (« pilote Kobo ») | seul à écrire ce qui est définitif : relit, fusionne une branche à la fois, relance les tests, pousse, met en ligne ; lance les séances, les relecteurs et les experts | demander à Jay hors des cinq arrêts |
+| **Séance** (« séance tests de Kobo ») | travaille dans une copie isolée, commite sur sa branche, rend compte : branche, fait, preuves, reste | pousser, fusionner, mettre en ligne |
+
+Une séance seule sur un projet, sans pilote, tient aussi le rôle de pilote. Besoin d'un autre dépôt : on le demande au
+pilote de ce dépôt, seul écrivain chez lui. Exception : Shinzo, où plusieurs séances écrivent par chemins précis.
+Limite : le code ne tient que l'écrivain unique (`guards/writer-lock.py`) ; les rôles tiennent par discipline.
+
+**La conception fait foi** (Jay 2026-11-18) : la réalisation suit le cahier des charges, le plan et la maquette sans les
+réinterpréter. Un écart rencontré se corrige dans le document de conception d'abord, puis dans le code ; jamais une
+improvisation. Preuve : le commit qui s'écarte cite la ligne de conception modifiée.
+
+**Typer le travail à l'entrée** (Jay 2026-11-18) : l'annonce du chantier nomme le type, pris dans la liste `types` de
+`rules-ondemand/methode.json` ; le type donne les fiches à lire, et l'annexe `Tests-Et-Mesures` la preuve attendue.

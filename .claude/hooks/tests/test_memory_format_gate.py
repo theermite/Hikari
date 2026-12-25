@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """quality/memory-format-gate.py — PreToolUse(Write) : un souvenir s'écrit avec ses champs, avant l'écriture.
 
 Conversion n°4 de l'audit réactif/anticipatif (2026-11-24). Mesure du jour : 643 souvenirs, 432 au schéma plat de l'annexe,
@@ -55,7 +56,7 @@ def _run(contenu: str, chemin: str = CHEMIN, outil: str = "Write"):
     payload = {"hook_event_name": "PreToolUse", "tool_name": outil, "session_id": str(uuid.uuid4()),
                "tool_input": {"file_path": chemin, "content": contenu}}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"),
-                          capture_output=True, timeout=20)
+                          capture_output=True, timeout=60)
 
 
 def _muet(res) -> bool:

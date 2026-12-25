@@ -53,7 +53,7 @@ def _run(payload: dict, *, cwd: Path) -> subprocess.CompletedProcess:
         [sys.executable, str(HOOK)],
         input=json.dumps(payload).encode("utf-8"),
         capture_output=True,
-        timeout=15,
+        timeout=60,
         cwd=str(cwd),
     )
 

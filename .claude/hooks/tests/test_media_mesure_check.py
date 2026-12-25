@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """quality/media-mesure-check.py + lib/media_events.py + lib/media_mesure.py — pas de « prêt » sans la mesure du livrable.
 
 Décision de Jay (2026-12-20) : un montage annoncé « prêt » à −27 LUFS (cible −14), sans identité, sans leçon lue. Les cas

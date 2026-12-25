@@ -1,7 +1,7 @@
 ---
 title: "Annexe — Interface, bibliothèque de pièces et dignité"
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-12-25
 status: v2
 type: annexe
 project: Kata
@@ -146,3 +146,11 @@ HPI/multipotentialite/highly-sensitive brain). The morphic engine REDUCES/calms 
 profiles that need it — it does not impose the reduced state on everyone. "Rich by
 default, the morphic handles the rest." Guard-rails: ergonomic never decorative ;
 spatiality ≠ animation (motion opt-in, prefers-reduced-motion) ; density yes, chaos no.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, rouage 3) -->
+## Toute interface passe par une maquette validée (Jay 2026-11-18)
+
+Une interface nouvelle a une vraie maquette (`/concevoir`, étape 6bis). Le reste est le comment, décidé par Takumi : une petite modification d'un écran existant a une
+maquette légère : une capture annotée de l'écran modifié, que Jay valide d'un coup d'œil avant le code. Cette validation est l'arrêt « choix de goût » de la règle 01 § 2 : elle
+porte sur ce qui se voit, jamais sur la manière de le coder. La maquette validée fait foi. À la fin, Takumi compare l'écran à la maquette par captures ; Jay ne revoit que si l'écart est un choix
+de goût.

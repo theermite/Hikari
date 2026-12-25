@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """lifecycle/clear-format-inject.py (ex forme-reponse-inject.py, fusionné le 2026-12-08) — la taille de la réponse se règle AVANT qu'elle soit écrite, selon la FORME de la question.
 
 Jay 2026-11-24: « Je t'ai posé une question simple et on regarde la taille de ta réponse. » Un oui ou un non reçoit une phrase, pas un

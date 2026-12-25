@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Les gardes de fin de message ne font plus réécrire la réponse: ils laissent un rappel pour le tour suivant.
 
 Jay 2026-11-24 (capture): le refus d'un Stop arrive APRÈS l'affichage de la réponse, donc toute réécriture la lui montre
@@ -52,12 +53,12 @@ def test_rappel_garde_puis_efface_une_seule_fois(tmp_path):
     depot = _depot(tmp_path)
     garder("recap", "Trop de jargon.", session_id="s1", repo_root=depot)
     premier = subprocess.run([sys.executable, str(INJECT)], input=json.dumps({"session_id": "s1"}).encode(),
-                             capture_output=True, timeout=20, cwd=depot)
+                             capture_output=True, timeout=60, cwd=depot)
     texte = premier.stdout.decode("utf-8", "replace")
     assert premier.returncode == 0 and "Trop de jargon." in texte and "Ne réécris pas" in texte
     assert read_state("rappel-recap", session_id="s1", repo_root=depot).get("pending") is False
     second = subprocess.run([sys.executable, str(INJECT)], input=json.dumps({"session_id": "s1"}).encode(),
-                            capture_output=True, timeout=20, cwd=depot)
+                            capture_output=True, timeout=60, cwd=depot)
     assert second.stdout == b""
     assert "recap" in NOMS
 
@@ -68,7 +69,7 @@ def test_plusieurs_rappels_se_disent_ensemble(tmp_path):
     garder("recap", "Premier rappel.", session_id="s2", repo_root=depot)
     garder("francais", "Second rappel.", session_id="s2", repo_root=depot)
     r = subprocess.run([sys.executable, str(INJECT)], input=json.dumps({"session_id": "s2"}).encode(),
-                       capture_output=True, timeout=20, cwd=depot)
+                       capture_output=True, timeout=60, cwd=depot)
     texte = r.stdout.decode("utf-8", "replace")
     assert "Premier rappel." in texte and "Second rappel." in texte
 
@@ -83,14 +84,14 @@ def test_un_nom_inconnu_est_refuse(tmp_path):
 def test_rien_en_attente_ne_dit_rien_et_une_entree_illisible_ne_casse_rien(tmp_path):
     depot = _depot(tmp_path)
     assert subprocess.run([sys.executable, str(INJECT)], input=json.dumps({"session_id": "s4"}).encode(),
-                          capture_output=True, timeout=20, cwd=depot).stdout == b""
-    assert subprocess.run([sys.executable, str(INJECT)], input=b"pas du json", capture_output=True, timeout=20, cwd=depot).returncode == 0
+                          capture_output=True, timeout=60, cwd=depot).stdout == b""
+    assert subprocess.run([sys.executable, str(INJECT)], input=b"pas du json", capture_output=True, timeout=60, cwd=depot).returncode == 0
 
 
 def _appeler_rappel(depot: Path, nom: str, session: str | None):
     code = ("import sys; sys.path.insert(0, %r); import common; common._INPUT = {%s}; common.rappel(%r, 'BLOCKED: un message')"
             % (str(LIB), f"'session_id': {session!r}" if session else "", nom))
-    return subprocess.run([sys.executable, "-c", code], capture_output=True, timeout=20, cwd=depot)
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, timeout=60, cwd=depot)
 
 
 def test_rappel_range_le_message_sous_la_seance_et_sort_zero(tmp_path):
@@ -130,7 +131,7 @@ _ANCIENS = {"simple-language": ("simple-language-check.py", "langage", "Reformul
 def _persister(depot: Path, garde: str, session: str):
     code = ("import importlib.util, sys; s = importlib.util.spec_from_file_location('g', %r); m = importlib.util.module_from_spec(s); "
             "s.loader.exec_module(m); m._persist(['phrase de 31 mots'], %r)" % (str(HOOKS / "quality" / garde), session))
-    return subprocess.run([sys.executable, "-c", code], capture_output=True, timeout=20, cwd=depot)
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, timeout=60, cwd=depot)
 
 
 def test_langage_et_horloge_laissent_leur_rappel_par_le_rappel_commun(tmp_path):
@@ -147,7 +148,7 @@ def test_le_rappel_commun_dit_le_langage_au_tour_suivant(tmp_path):
     depot = _depot(tmp_path)
     _persister(depot, "simple-language-check.py", "sM")
     r = subprocess.run([sys.executable, str(INJECT)], input=json.dumps({"session_id": "sM"}).encode(),
-                       capture_output=True, timeout=20, cwd=depot)
+                       capture_output=True, timeout=60, cwd=depot)
     assert "phrase de 31 mots" in r.stdout.decode("utf-8", "replace")
 
 

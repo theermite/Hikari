@@ -99,7 +99,7 @@ Lien Dignity : §a L'ACCUEIL — un schema qui force l'utilisateur à donner des
 Avant TOUTE modification de schema ou migration :
 
 1. `pg_dump -Fc -U postgres $DB > backup-$(date +%Y%m%d-%H%M%S).dump`
-2. Vérifier : `pg_restore --list backup-*.dump | head -5` (lisible = valide)
+2. Vérifier : `pg_restore --list backup-*.dump | head -5` (lisible, pas encore prouvé). Migration qui change des données réelles : restaurer sur une copie ET jouer le retour arrière ; sans ces deux preuves, c'est un arrêt, Jay décide (annexe `Mise-En-Service`)
 3. Vérifier taille > 0 (`ls -lh backup-*.dump`)
 4. SEULEMENT ALORS procéder
 

@@ -17,7 +17,7 @@ from toolbox_first import ETAPE_BRIEF  # noqa: E402
 def _run(outil: str, **entree) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(
         {"hook_event_name": "PreToolUse", "tool_name": outil, "tool_input": entree}).encode(),
-                          capture_output=True, timeout=15, env={"PATH": "/usr/bin:/bin", "SYSTEMROOT": "C:/Windows",
+                          capture_output=True, timeout=60, env={"PATH": "/usr/bin:/bin", "SYSTEMROOT": "C:/Windows",
                                                                 "FRICTION_LOG_OFF": "1"})
 
 

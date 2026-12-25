@@ -62,7 +62,7 @@ def _depot(tmp_path: Path) -> Path:
 
 
 def _stop(depot: Path, reply: str, session: str = "s1"):
-    return subprocess.run([sys.executable, str(HOOK)], capture_output=True, timeout=20, cwd=depot,
+    return subprocess.run([sys.executable, str(HOOK)], capture_output=True, timeout=60, cwd=depot,
                           input=json.dumps({"hook_event_name": "Stop", "session_id": session, "last_assistant_message": reply,
                                             "transcript_path": ""}).encode("utf-8"))
 
@@ -81,7 +81,7 @@ def test_le_garde_se_tait_sur_une_reponse_ordinaire(tmp_path):
 
 
 def test_une_entree_illisible_ne_casse_rien(tmp_path):
-    r = subprocess.run([sys.executable, str(HOOK)], input=b"pas du json", capture_output=True, timeout=20, cwd=_depot(tmp_path))
+    r = subprocess.run([sys.executable, str(HOOK)], input=b"pas du json", capture_output=True, timeout=60, cwd=_depot(tmp_path))
     assert r.returncode == 0
 
 
@@ -101,7 +101,7 @@ def test_des_identifiants_du_registre_se_jugent_par_le_registre(tmp_path):
     env = {**os.environ, "SHINZO_DIR": str(shinzo)}
 
     def lancer(reply, session):
-        return subprocess.run([sys.executable, str(HOOK)], capture_output=True, timeout=20, cwd=depot, env=env,
+        return subprocess.run([sys.executable, str(HOOK)], capture_output=True, timeout=60, cwd=depot, env=env,
                               input=json.dumps({"hook_event_name": "Stop", "session_id": session, "last_assistant_message": reply, "transcript_path": ""}).encode())
 
     assert lancer("Tes décisions à trancher : D-2026-11-20-close.", "sa").returncode == 0

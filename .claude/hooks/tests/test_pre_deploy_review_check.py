@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Tests for guards/pre-deploy-review-check.py — independent review before deploy.
 
 Jay 2026-08-10: "j'aimerais que l'on integre un systeme qui force une relecture

@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """quality/post-review-cause-check.py -- the family-matching half: how many
 consecutive FAILs on the SAME family (count_failures, _same_family).
 

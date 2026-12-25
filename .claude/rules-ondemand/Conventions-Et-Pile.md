@@ -1,7 +1,7 @@
 ---
 title: "Annexe — Conventions, nommage, git et pile technique"
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-12-25
 status: v2
 type: annexe
 project: Kata
@@ -91,3 +91,9 @@ not fashion or raw performance.
 <!-- source: Conventions.md#13 -->
 **Zero Dogma**: preferred stack, not mandatory. If a project needs something else,
 justify and document.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, rouage 4) -->
+**Consigne de pile, par projet** (Jay 2026-11-20): each code project carries `docs/Consigne-De-Pile.md` — its conventions,
+the framework patterns as our projects use them, and examples of code that held. The session reads it before writing code;
+when it is missing, the first brick that writes code creates it from the existing code. Why: the AI knows Elixir less well
+than Python or TypeScript, and its first draft is less reliable there.

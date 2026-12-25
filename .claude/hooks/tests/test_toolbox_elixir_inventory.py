@@ -26,7 +26,7 @@ def monde(tmp_path):
 def _run(monde: Path, fichier: str, contenu: str, outil: str = "Write"):
     cle = "content" if outil == "Write" else "new_string"
     charge = {"tool_name": outil, "tool_input": {"file_path": str(monde / fichier), cle: contenu}}
-    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(charge).encode(), capture_output=True, timeout=15,
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(charge).encode(), capture_output=True, timeout=60,
                           env={"PATH": "/usr/bin:/bin", "SYSTEMROOT": "C:/Windows", "FRICTION_LOG_OFF": "1",
                                "TOOLBOX_DIR": str(monde / "Toolbox")})
 

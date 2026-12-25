@@ -1,11 +1,13 @@
 """Ce qu'un `git` fait, lu APRÈS ses options globales, sur une liste fermée de lectures.
 
 Constat de relecture (2026-10-26): `git -C . commit`, `git -c k=v commit`, l'alias `git ci`, `git branch -D`,
-`git worktree add` et `git pull` échappaient au verrou d'écrivain. Règle: une sous-commande inconnue est un
+`git pull` échappaient au verrou d'écrivain. Règle: une sous-commande inconnue est un
 état partagé; on n'énumère pas les gestes dangereux, on énumère les gestes inoffensifs.
 """
 
 from __future__ import annotations
+
+import re
 
 from shell_lecteur import Mot
 
@@ -59,7 +61,28 @@ def _stash(args: list[str]) -> tuple[bool, bool]:
 
 
 def _worktree(args: list[str]) -> tuple[bool, bool]:
-    lecture = args[:1] == ["list"]
+    """Créer ou retirer une copie ne touche ni l'index ni les fichiers des autres: la copie retirée se juge par `copie_visee`."""
+    return args[:1] == ["list"], False
+
+
+def change_les_sous_modules(sous: str, args: list[str]) -> bool:
+    """`git submodule update` et `--recurse-submodules` changent la branche et les fichiers des sous-modules."""
+    if sous == "submodule":
+        return not _submodule(args)[0]
+    if sous in LECTURES or sous == "clone":                  # un clone remplit un dossier neuf, pas les sous-modules d'ici
+        return False
+    return any(re.fullmatch(r"--recurse-submodules(=(?!no$|false$).*)?", a) for a in args)
+
+
+def copie_visee(sous: str, args: list[str]) -> str | None:
+    """La copie de travail qu'un `git worktree remove|move` retire ou déplace: le geste la touche, d'où qu'il parte."""
+    if sous != "worktree" or args[:1] not in (["remove"], ["move"]):
+        return None
+    return next((a for a in args[1:] if not a.startswith("-")), None)
+
+
+def _submodule(args: list[str]) -> tuple[bool, bool]:
+    lecture = next((a for a in args if not a.startswith("-")), "status") in ("status", "summary")
     return lecture, not lecture
 
 
@@ -71,7 +94,7 @@ def _config(args: list[str]) -> tuple[bool, bool]:
     return any(a in _CONFIG_LECTURE for a in args), False
 
 
-_CLASSEURS = {"branch": _branch, "tag": _tag, "reflog": _reflog, "stash": _stash, "worktree": _worktree, "remote": _remote,
+_CLASSEURS = {"branch": _branch, "tag": _tag, "reflog": _reflog, "stash": _stash, "worktree": _worktree, "submodule": _submodule, "remote": _remote,
               "config": _config, "add": lambda args: (False, False)}
 
 

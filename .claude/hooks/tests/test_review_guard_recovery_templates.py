@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Chaque gabarit de verdict proposé — par le garde de relecture ou par une fiche de la méthode — est accepté
 par ce même garde une fois rempli.
 

@@ -1,7 +1,7 @@
 ---
 title: "Annexe — Le socle minimal d'un projet"
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-12-25
 status: v2
 type: annexe
 project: Kata
@@ -30,4 +30,7 @@ tone). Detail → `08-Ecriture.md` § 6 and annexe `Interface`.
 Every project from day 1: dark/light/high-contrast themes · prefers-reduced-motion ·
 mobile-first 375px+ responsive · trilingual FR/EN/ES · reveal password · back-to-top ·
 error boundaries · loading skeletons · touch ≥44×44px · Feedback Widget · GlitchTip wired
-· morphic (theme+motion+font) · adaptive onboarding (sensory choice BEFORE identity).
+· morphic (theme+motion+font) · adaptive onboarding (sensory choice BEFORE identity) · user guide (tutorial + contextual help).
+
+*[Amendé 2026-12-25 : le mode d'emploi entre au socle. Décision de Jay (carte de la méthode, 2026-11-18) : « une
+application sans mode d'emploi est une grave erreur », même pour une application faite pour lui.]*

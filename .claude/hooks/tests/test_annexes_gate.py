@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Le garde-fou des annexes : une annexe est lue AVANT le travail qui la requiert.
 
 Pourquoi il existe (Jay, 2026-10-26) : « c'est arrivé trop de fois où l'on a démarré une plateforme,

@@ -31,6 +31,7 @@ class Segment:
     redirections: list = field(default_factory=list)   # (opérateur, cible)
     corps: list = field(default_factory=list)          # heredocs et here-strings
     sous: list = field(default_factory=list)           # textes de $( ) et ` `
+    sous_shells: tuple = ()                            # parenthèses ouvertes autour de lui, numérotées, la plus large d'abord
 
 
 def _fin_guillemets(t: str, i: int) -> int:
@@ -113,6 +114,8 @@ class _Lecteur:
         self.mot = self.cite = False
         self.attente: str | None = None            # redirection qui attend sa cible
         self.corps_attendus: list = []             # (délimiteur, tabulations, segment)
+        self.ouvertes: tuple = ()                  # parenthèses de sous-shell encore ouvertes
+        self.numero = 0
         self.commentaires: list[str] = []          # `# …` hors guillemets, au niveau principal
         self.gestes = {
             "\n": self._saut, " ": self._espace, "\t": self._espace, "\r": self._espace, "\\": self._echappe,
@@ -152,6 +155,7 @@ class _Lecteur:
         self._fin_mot()
         self.attente = None
         s = self.seg
+        s.sous_shells = self.ouvertes
         if s.mots or s.redirections or s.corps or s.sous or any(x is s for _, _, x in self.corps_attendus):
             self.segments.append(s)
         self.seg = Segment()
@@ -255,6 +259,11 @@ class _Lecteur:
     def _separateur(self) -> None:
         op = next((o for o in _OPERATEURS if self.t.startswith(o, self.i)), self.t[self.i])
         self._fin_segment()
+        if op == "(":
+            self.numero += 1
+            self.ouvertes += (self.numero,)
+        elif op == ")":
+            self.ouvertes = self.ouvertes[:-1]
         self.i += len(op)
 
 

@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Tests for guards/pre-deploy-audit-check.py — dependency audit output before a deploy.
 
 Security.md said « zero critical/high CVEs at deploy time » and, in the same breath,

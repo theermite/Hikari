@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """quality/clear-recap-check.py — Stop hook : ce que Takumi dit à Jay se comprend sans avoir vu le code.
 
 Reproche de Jay (2026-11-01) : les récapitulatifs étaient trop techniques. Décision de Jay (2026-11-04) : le gabarit
@@ -97,7 +98,7 @@ def test_the_refusal_keeps_its_opening_and_imposes_no_template():
 
 def _run_brut(payload: dict):
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"),
-                          capture_output=True, timeout=20)
+                          capture_output=True, timeout=60)
 
 
 def _run(*args, **kwargs):

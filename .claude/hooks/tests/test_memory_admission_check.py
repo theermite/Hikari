@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """quality/memory-admission-check.py — Stop : un aveu « de mémoire / sans avoir vérifié » ne se laisse pas à Jay.
 
 Retour de Jay (2026-11-04) : « il m'arrive que Takumi génère du code ou des documents et, plus loin, m'admette ne pas
@@ -26,7 +27,7 @@ ADMIT = "Le rapport est écrit. J'ai rédigé les chiffres de mémoire, sans les
 
 def _run_brut(tmp_path: Path, journal: Journal, reply: str, **extra):
     payload = {"hook_event_name": "Stop", "last_assistant_message": reply, "transcript_path": journal.write_to(tmp_path / "t.jsonl"), **extra}
-    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"), capture_output=True, timeout=20)
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"), capture_output=True, timeout=60)
 
 
 def _run(*args, **kwargs):

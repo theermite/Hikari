@@ -1,7 +1,7 @@
 ---
 title: "Annexe — Tests, mesures et analyse statique"
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-12-25
 status: v2
 type: annexe
 project: Kata
@@ -122,3 +122,19 @@ fundamental quality principle · Feedback Widget = architectural necessity (2 cl
 context, 0 PII) · **Algorithm First** (everything that CAN be deterministic MUST be —
 hooks, validation, sorting, formatting ; AI serves where judgment is required ; human
 keeps vision + architecture).
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, rouage 5) -->
+## Une preuve par type de travail (Jay 2026-11-18, complété le 2026-11-19)
+
+| Type | La preuve attendue |
+|---|---|
+| code | tests vus rouges puis verts |
+| visuel, maquette | rendu comparé à la référence, puis l'œil de Jay |
+| contenu | sources nommées et datées, marque IA |
+| conseil, étude | sourcé, applicable, non complaisant (règle 04 § 5) |
+| application mobile | essai sur un appareil réel |
+| infrastructure | sauvegarde réellement restaurée et test de fumée |
+| migration | sauvegarde restaurée sur une copie, comptage avant et après, retour arrière joué |
+
+Le type de `methode.json` choisit les annexes ; ce tableau choisit la preuve. Une « plateforme » prend la ligne code (et application
+mobile ou migration quand elle en contient) ; un « essai » se prouve par le parcours lui-même, décrit dans `Comptes-D-Essai`.

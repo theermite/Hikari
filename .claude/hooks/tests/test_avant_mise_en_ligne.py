@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """deploy/avant-mise-en-ligne.py — un seul avertissement avant une mise en ligne publique, au lieu de quatre.
 
 Plan d'alignement (2026-12-08) : accessibilité CSS, contrôle axe, pages de maintenance et Safari étaient quatre crochets sur

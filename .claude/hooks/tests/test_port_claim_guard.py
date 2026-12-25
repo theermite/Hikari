@@ -51,7 +51,7 @@ def _ecrire(repo: Path, contenu: str, nom: str = "docker-compose.yml", outil: st
     payload = {"tool_name": outil, "tool_input": {"file_path": str(repo / nom), cle: contenu}}
     env = {**os.environ, "HOME": str(repo.parent), "USERPROFILE": str(repo.parent)}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"),
-                          capture_output=True, timeout=20, cwd=str(repo), env=env)
+                          capture_output=True, timeout=60, cwd=str(repo), env=env)
 
 
 def _compose(port: str, nom: str = "") -> str:

@@ -98,14 +98,17 @@ avertit sans jamais faire sauter l'audit des dépendances, qui tourne après lui
   script, le contrôle du site tourne seul : l'audit des dépendances, lui, ne tourne que dans le garde ;
 - le type du site (contenu ou application) et les options de l'audit ne sont pas relus par le contrôle : un audit
   lancé avec les seuils d'une application sur un site de contenu n'est pas détecté ;
-- l'affichage n'est mesuré que dans Chrome : tant que Safari et Firefox ne sont pas branchés dans l'audit, cet axe
-  reste « non mesuré », donc refusé après la période de réglage, sauf dérogation datée ;
+- l'affichage est lu dans Chrome, dans le moteur de Safari (WebKit de bureau, pas Safari sur un iPhone) et dans
+  Firefox ; les deux derniers se téléchargent une fois (`pnpm moteurs` dans l'outil d'audit). Un moteur absent ou
+  figé par la page reste « non mesuré », et l'axe avec lui ;
 - affichage : la machine signale, elle ne tient ni ne refuse aucune largeur d'écran. Tout ce qu'elle lit (page plus
   large que l'écran, contrôle qui paraît petit, collé ou superposé, texte qui paraît coupé ou minuscule, grand écran
   peu occupé, ce qu'elle n'a pas pu voir) est une liste de signalements remise à qui parcourt le site. Une largeur
-  est tenue quand quelqu'un l'a parcourue et l'écrit dans les constats
-  (`"affichage": {"largeurs_parcourues": […], "signalements_juges": "…"}`, le jugement, de trois mots ou plus, étant
-  exigé dès qu'il y a un signalement) ; une largeur qui a un défaut ne se déclare pas, et reste « non mesurée ».
+  est tenue dans un moteur quand quelqu'un l'a parcourue dans ce moteur et l'écrit dans les constats
+  (`"affichage": {"largeurs_parcourues": […], "moteurs_parcourus": ["chromium", "webkit", "firefox"],
+  "signalements_juges": "…"}`, le jugement, de trois mots ou plus, étant exigé dès qu'il y a un signalement ; sans
+  `moteurs_parcourus`, le parcours vaut pour Chrome seul ; Safari et Firefox se regardent sur les captures d'un
+  outil à part, `src/captures.mjs`, qui ne touche aucune mesure) ; une largeur qui a un défaut ne se déclare pas, et reste « non mesurée ».
   Même règle pour une image que la machine n'a pas pu juger (non chargée, sans adresse, intégrée à la page, type
   non lu) : le point reste ouvert jusqu'à `"images": {"signalements_juges": "…"}`. L'ergonomie, le socle et la vérification manuelle
   d'accessibilité attendent aussi ce constat (`--constats`). Un parcours déclaré sans avoir été fait n'est pas détectable ;

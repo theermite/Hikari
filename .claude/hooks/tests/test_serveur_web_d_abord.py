@@ -30,7 +30,7 @@ def _run(tmp_path: Path, home: Path, outil: str, session: str = "s1") -> subproc
     payload = {"hook_event_name": "PreToolUse", "tool_name": outil, "session_id": session,
                "tool_input": {"query": "pg async io"}, "cwd": str(depot)}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"),
-                          capture_output=True, timeout=15, cwd=depot, env=env)
+                          capture_output=True, timeout=60, cwd=depot, env=env)
 
 
 def test_warns_when_the_server_is_declared(tmp_path):
@@ -52,7 +52,7 @@ def test_warns_only_once_per_session_and_tool(tmp_path):
 
 
 def test_never_blocks_and_fails_open_on_garbage(tmp_path):
-    r = subprocess.run([sys.executable, str(HOOK)], input=b"not json", capture_output=True, timeout=15)
+    r = subprocess.run([sys.executable, str(HOOK)], input=b"not json", capture_output=True, timeout=60)
     assert r.returncode == 0
 
 

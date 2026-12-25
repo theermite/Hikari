@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Hook files obey the same size limit they enforce on everyone else.
 
 Quality.md: source file WARNING at 300 lines, BLOCKING above 500. The hooks

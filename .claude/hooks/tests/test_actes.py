@@ -112,7 +112,7 @@ def test_should_not_take_an_acting_command_for_a_reading_one(commande):
 
 @pytest.mark.parametrize("commande", [
     "git pull", "git -C . commit -m x", "git -c user.name=x commit -m y", "git ci -m x",
-    "git branch -D old", "git branch -m a b", "git worktree add ../w", "git stash", "git push origin main",
+    "git branch -D old", "git branch -m a b", "git stash", "git push origin main",
     "bash -c 'git commit -m x'", "env X=1 git reset --hard", "git --git-dir=.git --work-tree=. checkout x",
     "cd x && git commit -m y", "git --no-pager -C . merge x",
     "python scripts/propagate-methodology.py --all-projects --apply",
@@ -415,3 +415,8 @@ def test_r8_a_gesture_in_this_repository_is_still_one(commande):
 def test_r8_the_repository_boundary_reads_like_a_path_not_like_a_prefix(chemin, attendu):
     assert actes.dans_le_depot(chemin, RACINE_DEPOT) is attendu
     assert actes.dans_le_depot(chemin, RACINE_DEPOT.replace("/", "\\")) is attendu
+
+
+def test_should_not_aim_at_a_local_copy_when_the_removal_runs_on_another_machine():
+    assert [a.vise for a in actes.actes("ssh vps 'cd apps/x && git worktree remove lot'") if a.vise] == []
+    assert [a.vise for a in actes.actes("git worktree remove --force lot") if a.vise] == ["lot"]

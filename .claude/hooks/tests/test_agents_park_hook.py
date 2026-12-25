@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Le parc d'experts se verifie AVANT le commit, pas apres la derive.
 
 Ne 2026-09-06. `scripts/check-agents-park.py` existait, rendait vert, et n'etait

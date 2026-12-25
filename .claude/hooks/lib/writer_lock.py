@@ -1,7 +1,9 @@
 """Un seul écrivain par dépôt: un battement de cœur, pas une serrure.
 
 Doctrine § 4: « trois collisions réelles entre sessions, faute de règle ». Chaque séance qui écrit
-laisse son identité et l'heure dans `.claude/state/writer-lock.json`; une autre qui arrive la voit.
+laisse son identité et l'heure; une autre qui arrive la voit. La note est rangée dans le dossier interne de git de la copie
+touchée (`.git`, ou `.git/worktrees/<nom>`): jamais suivie ni visible, elle ne gêne pas `git worktree remove` et part avec la
+copie. Dans `.claude/state/`, elle salissait la copie d'un projet qui n'ignore pas ce dossier (relectures du 2026-12-24).
 
 Pourquoi un battement et pas une serrure: Jay travaille volontairement sur plusieurs séances à la
 fois. Interdire toute écriture concurrente retirerait cette capacité. Le coût réel d'une collision est
@@ -10,6 +12,12 @@ fou bloque donc ces gestes-là seulement (voir `touche_etat_partage`).
 
 Limite connue: la lecture-modification-écriture du fichier n'est pas atomique entre deux processus;
 au pire un battement est perdu et rétabli au suivant (30 s). C'est un avis, pas une preuve.
+Limites de durée: une copie VISITÉE (pas l'arbre de la séance) se libère cinq minutes après la dernière écriture, même si la
+séance y revient plus tard; l'arbre de la séance reste pris tant que son journal bouge, même si elle n'y écrit plus.
+Les notes de l'ancien rangement (`.claude/state/`) ne sont pas lues: pendant la bascule, deux versions du garde s'ignorent.
+Limites de portée (septième relecture, 2026-12-25): un geste dans un AUTRE dépôt (`cd ../projet && git commit` depuis le voisin)
+n'est pas jugé, alors que la forme est courante; un dossier donné par une variable ou `$(…)` non plus; `git -c
+submodule.recurse=true` ne compte pas comme un geste sur les sous-modules.
 """
 
 from __future__ import annotations
@@ -19,6 +27,7 @@ import time
 from pathlib import Path
 
 import actes
+import copies
 from session_state import read_state, write_state
 
 NOM = "writer-lock"
@@ -26,6 +35,11 @@ TTL_S = 300        # une séance dont ni le dernier battement ni le journal n'on
 HEARTBEAT_S = 30   # on ne réécrit pas le fichier à chaque appel d'outil
 
 _AUTORISATION = re.compile(r"#\s*WRITER-OK:\s*\S")
+
+
+def lieu_des_notes(racine: Path) -> Path:
+    """Où noter les écrivains de cette copie: son dossier git, sinon la copie elle-même."""
+    return Path(copies.dossier_git(str(racine)) or racine)
 
 
 def _entree(brut) -> dict:
@@ -49,7 +63,10 @@ def _vivacite(entree: dict) -> float:
 
 
 def _ecrivains(racine: Path, maintenant: float) -> dict[str, dict]:
-    brut = read_state(NOM, repo_root=Path(racine)).get("ecrivains", {})
+    try:
+        brut = read_state(NOM, repo_root=lieu_des_notes(racine)).get("ecrivains", {})
+    except OSError:      # dossier des notes impossible à créer: aucune note ici, et le garde le dit en voulant noter
+        brut = {}
     entrees = {sid: _entree(v) for sid, v in brut.items()}
     return {sid: e for sid, e in entrees.items() if maintenant - _vivacite(e) < TTL_S}
 
@@ -67,7 +84,7 @@ def battre(racine: Path, session: str, maintenant: float | None = None, journal:
     if maintenant - avant["t"] < HEARTBEAT_S and (avant["certain"] or not certain):
         return False
     ecrivains[session] = {"t": maintenant, "journal": journal, "certain": certain or avant["certain"]}
-    write_state(NOM, {"ecrivains": ecrivains}, repo_root=Path(racine))
+    write_state(NOM, {"ecrivains": ecrivains}, repo_root=lieu_des_notes(racine))
     return True
 
 
@@ -97,9 +114,9 @@ def autre_ecrivain(racine: Path, session: str, maintenant: float | None = None) 
     return {"session": sid, "il_y_a_s": int(maintenant - t), "certain": certain}
 
 
-def touche_etat_partage(commande: str, racine: str | None = None) -> bool:
+def touche_etat_partage(commande: str, racine: str | None = None, depart: str = "") -> bool:
     """Le geste change l'historique, la branche ou l'arbre de travail que l'autre séance utilise, dans ce dépôt."""
-    return actes.touche_etat_partage(commande, racine)
+    return actes.touche_etat_partage(commande, racine, depart)
 
 
 def autorise_par_jay(commande: str) -> bool:

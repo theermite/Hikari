@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Les notes globales de Jay remontent — sinon elles dorment.
 
 Ne le 2026-09-07. En rangeant les reserves de propagation j'ai ouvert

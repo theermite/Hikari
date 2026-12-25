@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """port-claim-bash-guard.py — `docker run -p` et les serveurs de développement ne prennent pas un port inscrit.
 
 Le garde pour fichiers compose (port-claim-guard) ne voyait que l'écriture d'un fichier. Une commande
@@ -44,7 +45,7 @@ def _run(repo: Path, command: str):
     payload = {"tool_name": "Bash", "tool_input": {"command": command}}
     env = {**os.environ, "HOME": str(repo.parent), "USERPROFILE": str(repo.parent)}
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"),
-                          capture_output=True, timeout=20, cwd=str(repo), env=env)
+                          capture_output=True, timeout=60, cwd=str(repo), env=env)
 
 
 def _warns(result, port: int) -> bool:

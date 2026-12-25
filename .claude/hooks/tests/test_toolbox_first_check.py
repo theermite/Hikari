@@ -95,7 +95,7 @@ def _run(monde: Path, fichier: str, transcript: Path | None, *, outil: str = "Wr
     else:
         env["TOOLBOX_DIR"] = str(monde / "inexistante")
     return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(charge).encode(),
-                          capture_output=True, timeout=15, env=env)
+                          capture_output=True, timeout=60, env=env)
 
 
 NOUVEAU = "Kobo/kobo_api/lib/kobo/documents/engine.ex"

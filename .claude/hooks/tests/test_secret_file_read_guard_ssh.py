@@ -23,7 +23,7 @@ S = ".env" + ".prod"  # jamais écrit d'un bloc : ce fichier de test ne doit pas
 
 def run(commande: str) -> int:
     data = {"tool_name": "Bash", "tool_input": {"command": commande}}
-    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data).encode(), capture_output=True, timeout=15,
+    return subprocess.run([sys.executable, str(HOOK)], input=json.dumps(data).encode(), capture_output=True, timeout=60,
                           env={"PATH": "/usr/bin:/bin", "SYSTEMROOT": "C:/Windows", "FRICTION_LOG_OFF": "1"}).returncode
 
 

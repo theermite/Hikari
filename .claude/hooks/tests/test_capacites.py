@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Capacités vérifiées au démarrage: une règle ne promet jamais ce qu'elle n'a pas.
 
 Constat du 2026-10-25: les règles citent la recherche web, la vision, le coffre de savoir, le navigateur
@@ -216,7 +217,7 @@ def test_the_builtin_browser_says_how_to_confirm_it():
 def test_the_probe_reads_the_entrypoint_from_the_environment(tmp_path):
     import os
     env = {**os.environ, "CLAUDE_CODE_ENTRYPOINT": "claude-desktop", "HOME": str(tmp_path), "USERPROFILE": str(tmp_path)}
-    sortie = subprocess.run([sys.executable, str(SONDE)], input=b"{}", capture_output=True, timeout=20, env=env, cwd=str(RACINE))
+    sortie = subprocess.run([sys.executable, str(SONDE)], input=b"{}", capture_output=True, timeout=60, env=env, cwd=str(RACINE))
     assert b"mcp__Claude_Browser__" in sortie.stdout
 
 

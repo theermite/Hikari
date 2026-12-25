@@ -54,8 +54,7 @@ from transcript_reader import iter_spoken_text  # noqa: E402
 from model_trace import SKIP_LINE, record_clearance  # noqa: E402
 from review_gap import ecart_sans_code_propage as _ecart_sans_code_propage  # noqa: E402
 
-# Legitimate reasons to ship without a fresh pair of eyes. Closed on purpose: an
-# open motif field becomes "pas le temps" within a week.
+# Closed on purpose: an open motif field becomes "pas le temps" within a week.
 SKIP_MOTIFS = (
     "rollback",  # going back to a state already reviewed and shipped
     "hotfix-production-down",  # service is down; review follows immediately after
@@ -68,8 +67,7 @@ _MARKER = re.compile(
     r"[^\n]*?verdict\s*:\s*(?P<verdict>PASS|FAIL)",
     re.IGNORECASE,
 )
-# L'empreinte que le feu vert declare couvrir : « sur <empreinte> », entre la
-# date et le verdict. Sept caracteres au moins, comme git les abrege.
+# L'empreinte que le feu vert declare couvrir, sept caracteres au moins, comme git les abrege.
 _SUR_COMMIT = re.compile(r"\bsur\s+(?P<commit>[0-9a-f]{7,40})\b", re.IGNORECASE)
 _SKIP = SKIP_LINE   # la meme forme que la trace des modeles : la dispense ouvre sa ligne
 
@@ -147,7 +145,9 @@ def _is_forced_push(segment):
 def _program_name(token):
     return token.replace("\\", "/").rsplit("/", 1)[-1].lower()
 
-TRANSCRIPT_LOOKBACK = 30
+# The whole session, not its last messages: a verdict said again is dropped as an echo of an original that a window
+# no longer held, so « say it again » could not work (2026-12-25). The commit named by the verdict is what bounds it.
+TRANSCRIPT_LOOKBACK = sys.maxsize
 
 
 _CODE = re.compile(r"```.*?```|`[^`]*`", re.DOTALL)
@@ -265,8 +265,6 @@ def _missing_brief_message():
     )
 
 
-# A heredoc delimiter always carries a letter (EOF, PY, SQL). Requiring one keeps
-# an arithmetic shift — `$((5 << 2))` — from being read as a heredoc.
 # These read a file or print an argument; they never run it. Everything else that
 # carries a quoted command — `bash -c`, `sh -c`, `ssh <host>` — does run it.
 # Blocking a `grep` over the propagation script is a false stop (2026-08-11), and
@@ -364,10 +362,7 @@ def head_courant(racine=None):
     None n'est pas un refus : un garde-fou qui bloque ce qu'il ne sait pas lire
     se fait debrancher, et emporte la detection reelle avec lui.
     """
-    # Lu depuis la RACINE du depot, jamais depuis le dossier courant du
-    # processus. Sinon un `cd` hors depot suffit a rendre l'empreinte illisible,
-    # donc a desactiver le controle entier — le repli redevient la porte de
-    # sortie qu'il ne doit pas etre (relecture croisee, 2026-09-07).
+    # Lu depuis la RACINE du depot : un `cd` hors depot rendrait l'empreinte illisible, donc le controle muet (2026-09-07).
     try:
         racine = racine or find_repo_root()
     except Exception:
@@ -397,7 +392,9 @@ def _couvre_le_code_actuel(texte, head, racine=None, tolerer_documentation=False
     lu = _spoken(texte)
     if dispense:   # l'empreinte d'une dispense est sur la ligne de la dispense, pas ailleurs dans le message
         lu = next((ligne for ligne in lu.split("\n") if _SKIP.match(ligne)), "")
-    trouve = _SUR_COMMIT.search(lu)
+    # la version relue est celle de la ligne du verdict; une autre empreinte citee dans le message ne la remplace pas
+    marque = None if dispense else find_marker(texte)
+    trouve = (marque and _SUR_COMMIT.search(marque.group(0))) or _SUR_COMMIT.search(lu)
     if not trouve and dispense:
         return (
             "BLOCKED: the dispense names no commit — une dispense sans empreinte leverait le garde "

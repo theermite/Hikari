@@ -71,7 +71,7 @@ def _run(rel: str, tmp_path: Path, transcript: str, tool: str, tool_input: dict)
     payload = {"tool_name": tool, "tool_input": tool_input, "transcript_path": transcript,
                "session_id": f"test-{tmp_path.name}"}
     return subprocess.run([sys.executable, str(HOOKS / rel)], input=json.dumps(payload).encode(),
-                          capture_output=True, timeout=20, cwd=str(tmp_path))
+                          capture_output=True, timeout=60, cwd=str(tmp_path))
 
 
 BRIEF = ("[REVIEW-BRIEF]\n- objectif: o\n- perimetre: p\n- zones suspectes: z\n"

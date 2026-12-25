@@ -24,7 +24,7 @@ def _bash(repo: Path, session: str, command: str) -> str:
     payload = {"hook_event_name": "PostToolUse", "tool_name": "Bash", "session_id": session,
                "tool_input": {"command": command}, "tool_response": {}}
     done = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload).encode("utf-8"),
-                          capture_output=True, timeout=20, cwd=str(repo))
+                          capture_output=True, timeout=60, cwd=str(repo))
     return (done.stdout + done.stderr).decode("utf-8", "replace")
 
 

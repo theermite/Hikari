@@ -1,3 +1,4 @@
+# PAR-DEPOT
 """Aucun prénom de proche dans ce qui se propage vers des dépôts qui peuvent être publics.
 
 Pourquoi : le script de propagation copie `.claude/` tel quel, y compris vers des dépôts
