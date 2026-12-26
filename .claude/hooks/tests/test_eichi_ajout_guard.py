@@ -13,6 +13,8 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
+import pytest
+
 HOOK = Path(__file__).resolve().parents[1] / "guards" / "eichi-ajout-guard.py"
 FICHIER = "D:/Essai-Eichi/Eichi/17-Developpement-Logiciel-Architecture/Phoenix.md"  # chemin d'essai: jamais le vrai fichier de Jay
 URL = "https://hexdocs.pm/phoenix/1.8.0/overview.html"
@@ -287,3 +289,28 @@ def test_un_extrait_traversant_un_lien_markdown_ou_une_ligature_ou_une_cesure_es
     j = journal_de(tmp_path, entrees_web(WEB, {"url": URL}, enveloppe(URL, page)))
     for extrait in ("Il faut lire le Centre pour comprendre pourquoi", "le workflow est efficient et neurodiverse chez nous"):
         assert lancer(ajout(extrait=extrait), j).returncode == 0, extrait
+
+
+# --- une leçon de la mémoire devient du savoir (carte de la méthode, 2026-11-19) --------------------
+
+LECON = "Un proxy montre sa propre adresse, jamais celle du visiteur : lire l'en-tête transmis."
+
+
+def _shinzo(tmp_path: Path) -> str:
+    (tmp_path / "05-Memoire").mkdir()
+    (tmp_path / "05-Memoire/derriere-un-proxy.md").write_text(f"---\nname: x\n---\n{LECON}\n", encoding="utf-8")
+    return str(tmp_path / "Eichi/14-Systemes-Informatique/reseau.md")
+
+
+def _lecon(chemin: str, source: str = "souvenir: derriere-un-proxy", extrait: str | None = "jamais celle du visiteur : lire l'en-tête") -> dict:
+    return edit(f"{marque(source=source, extrait=extrait)}\n{PROSE}", chemin=chemin)
+
+
+def test_une_lecon_de_la_memoire_est_une_source_quand_son_extrait_y_est(tmp_path):
+    assert lancer(_lecon(_shinzo(tmp_path)), journal(tmp_path, None)).returncode == 0
+
+
+@pytest.mark.parametrize("change", [{"source": "souvenir: jamais-ecrit"}, {"source": "souvenir: ../Eichi/x"}, {"source": "souvenir:"},
+                                    {"extrait": "une phrase que ce souvenir ne porte absolument pas"}, {"extrait": None}])
+def test_une_lecon_introuvable_ou_mal_citee_est_refusee(tmp_path, change):
+    assert refuse(lancer(_lecon(_shinzo(tmp_path), **change), journal(tmp_path, None)))

@@ -94,8 +94,19 @@ def _config(args: list[str]) -> tuple[bool, bool]:
     return any(a in _CONFIG_LECTURE for a in args), False
 
 
+def _export(args: list[str]) -> tuple[bool, bool]:
+    """Écrit un fichier de sortie, ne touche ni l'historique ni l'index: rien que l'autre séance utilise."""
+    return False, False
+
+
+def _symbolic_ref(args: list[str]) -> tuple[bool, bool]:
+    lecture = sum(not a.startswith("-") for a in args) == 1 and not {"-d", "--delete"} & set(args)
+    return lecture, not lecture
+
+
 _CLASSEURS = {"branch": _branch, "tag": _tag, "reflog": _reflog, "stash": _stash, "worktree": _worktree, "submodule": _submodule, "remote": _remote,
-              "config": _config, "add": lambda args: (False, False)}
+              "config": _config, "add": _export, "archive": _export, "format-patch": _export, "bundle": _export,
+              "symbolic-ref": _symbolic_ref}
 
 
 def classer(sous: str, args: list[str]) -> tuple[bool, bool]:

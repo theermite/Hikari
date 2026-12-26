@@ -45,3 +45,38 @@ deploy of the session has had no check since.*
   échoue, on revient seul à la version vérifiée et on le lui dit en langage simple.
 - **Le registre des ports et de l'infrastructure** est écrit par le pilote de Shinkofa-Infra ; les autres le lui demandent,
   dans le même geste que la mise en ligne.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode) -->
+## Une IA qui répond à des gens (Jay 2026-11-18)
+
+Avant d'ouvrir une telle fonction, puis à chaque changement de modèle ou de savoir : `python <Kata>/scripts/reponses_ia.py <dossier>`.
+Le dossier porte des questions de référence écrites **avant** de voir les réponses, chacune avec sa source et sa date, dont des
+questions où l'IA doit admettre sa limite. Une réponse fausse ne sort pas ; le code cherche des mots, pas un sens, donc le rapport se lit en entier. Un taux ne se cite qu'à partir de vingt questions et si une
+personne est d'accord avec la mesure neuf fois sur dix. Jamais la question réelle d'un utilisateur.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+## Les contrôles ne tournent pas sur la machine de production
+
+Un exécuteur posé sur le serveur en service partage ses secrets et sa mémoire avec les plateformes. Le lieu normal est l'exécuteur
+jetable du petit serveur (étiquette `vps1` : un conteneur neuf par contrôle, détruit après ; Shinkofa-Infra, README « Disposable CI
+runners »). La passe hebdomadaire nomme les projets encore ailleurs (`garde_lib/lieu_ci.py`). Un contrôle qui a besoin de Docker n'y tourne pas.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+## Le retour du terrain
+
+Une plateforme ouverte à des gens porte le bouton d'avis de la Toolbox (« Widget d'avis », deux clics). À chaque passe hebdomadaire du projet,
+le pilote lit les avis neufs, sans donnée intime, et chacun reçoit une suite écrite : brique ajoutée au plan, leçon, ou « non » avec sa raison.
+Un avis lu et resté sans suite est un défaut du pilote. Sans bouton d'avis, le rapport le dit : on ne sait pas si l'outil sert.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+## Chaque point charnière laisse une trace montrable
+
+Un outil livré, un gain mesuré, une panne comprise : la séance prépare un brouillon de publication (capture ou courte vidéo, ce que ça change pour
+quelqu'un, comment c'est fait) dans la fiche du projet. **Préparer est du travail ; publier est un arrêt** : Jay relit et décide. La mention IA suit
+l'annexe `Provenance-Du-Contenu`. Jamais le nom ni l'écran d'un utilisateur.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+## Un service extérieur se branche avec sa sortie
+
+Avant de brancher un fournisseur (modèle d'IA, paiement, courriel, hébergement, domaine) : ce qui s'arrête s'il tombe, le repli, et si ce repli a été
+**essayé** ou seulement écrit. La liste vit dans Shinzo, `02-Projets/Kata/Fournisseurs-Et-Repli.md`. Un repli jamais essayé compte comme absent.

@@ -44,7 +44,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 from common import block, pass_through, read_hook_input  # noqa: E402
-from eichi_ajout import GABARIT, MARQUE, adresse_a_lire, cle_url, extrait_dans, marques, probleme  # noqa: E402
+from eichi_ajout import GABARIT, MARQUE, adresse_a_lire, cle_url, extrait_dans, marques, probleme, souvenir_cite  # noqa: E402
 from transcript_reader import entry_message, iter_entries  # noqa: E402
 
 _CHEMIN = re.compile(r"(?:^|/)eichi/\d\d-[^/]+/.+\.md$")
@@ -172,7 +172,21 @@ def _extrait_lu(marque: dict, lues: list[tuple[str, str]]) -> bool:
     return any(url == cible and extrait_dans(marque["extrait"], texte) for url, texte in lues)
 
 
-def _juger(ajoute: str, transcript: str) -> str | None:
+def _souvenir_infidele(marque: dict, chemin: str) -> str | None:
+    """Une leçon se vérifie dans son fichier de `05-Memoire/`, à côté d'Eichi : aucune lecture web n'est en jeu."""
+    nom = souvenir_cite(marque["source"])
+    if nom is None:
+        return None
+    entier = Path(chemin).as_posix()
+    fichier = Path(entier[:entier.lower().rindex("eichi/")]) / "05-Memoire" / f"{nom}.md"
+    if not fichier.is_file():
+        return f"le souvenir « {nom} » n'existe pas dans 05-Memoire."
+    if not extrait_dans(marque["extrait"], fichier.read_text(encoding="utf-8", errors="replace")):
+        return f"l'extrait « {marque['extrait']} » n'est pas dans le souvenir « {nom} »."
+    return None
+
+
+def _juger(ajoute: str, transcript: str, chemin: str) -> str | None:
     """La raison du refus, ou None."""
     trouvees = marques(ajoute)
     if not trouvees:
@@ -183,6 +197,8 @@ def _juger(ajoute: str, transcript: str) -> str | None:
     for m in trouvees:
         if (pb := probleme(m, date.today())):
             return f"marque refusée : {pb}."
+        if (pb := _souvenir_infidele(m, chemin)):
+            return pb
         if lues is not None and adresse_a_lire(m["source"]) and not _extrait_lu(m, lues):
             return (f"l'extrait « {m['extrait']} » ne se retrouve dans aucune lecture de {m['source']} faite dans cette séance "
                     "(page jamais lue, lecture en échec, ou extrait qui n'est pas dans la page).")
@@ -198,7 +214,7 @@ def main() -> None:
         return pass_through()
     if _mots_neufs(tool, entree) < MOTS_MINI or _DISPENSE.search(texte_ajoute(tool, entree)):
         return pass_through()
-    raison = _juger(texte_ajoute(tool, entree), str(data.get("transcript_path") or ""))
+    raison = _juger(texte_ajoute(tool, entree), str(data.get("transcript_path") or ""), chemin)
     return _refus(chemin, raison) if raison else pass_through()
 
 

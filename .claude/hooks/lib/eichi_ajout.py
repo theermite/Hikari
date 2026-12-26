@@ -26,8 +26,9 @@ MARQUE = re.compile(
     r"(?:\|\s*extrait:\s*(?P<extrait>\"[^\"]*\"|«[^»]*»)\s*)?"
     r"\|\s*rédigé par:\s*(?P<auteur>[^\]]*?)\s*\]")
 _URL = re.compile(r"^https?://[^\s/]+\.[^\s/]+\S*$", re.I)
+_SOUVENIR = re.compile(r"^souvenir:\s*([a-z0-9][a-z0-9-]*)$", re.I)
 _AUTRE = re.compile(r"^(?:doi:\s*10\.\d{4,9}/\S+|arxiv:\s*\d{4}\.\d{4,5}|isbn[\s:-]*[\d-]{10,17})$", re.I)
-GABARIT = ('[AJOUT AAAA-MM-JJ | source: <https://… ou doi:10… ou arXiv:… ou ISBN …> | extrait: "<6 mots ou plus copiés de la page lue>" '
+GABARIT = ('[AJOUT AAAA-MM-JJ | source: <https://… ou doi:10… ou arXiv:… ou ISBN … ou souvenir: nom-du-fichier> | extrait: "<6 mots ou plus copiés de la page lue>" '
            '| rédigé par: <modèle local | Takumi>]')
 MOTS_EXTRAIT_MINI = 6
 
@@ -50,6 +51,12 @@ def adresse_a_lire(source: str) -> str | None:
         return f"https://doi.org/{doi.group(1)}"
     arxiv = re.match(r"arxiv:\s*(\d{4}\.\d{4,5})$", source, re.I)
     return f"https://arxiv.org/abs/{arxiv.group(1)}" if arxiv else None
+
+
+def souvenir_cite(source: str) -> str | None:
+    """Le nom du souvenir d'où vient une leçon (carte de la méthode, 2026-11-19 : les leçons entrent dans Eichi avec les mêmes gardes)."""
+    trouve = _SOUVENIR.match(source)
+    return trouve.group(1) if trouve else None
 
 
 def est_url(source: str) -> bool:
@@ -91,10 +98,10 @@ def probleme(marque: dict, aujourdhui: date) -> str | None:
     if (aujourdhui - jour).days not in range(0, 3):
         return f"date {jour} : doit être celle d'aujourd'hui ({aujourdhui}), à deux jours près, jamais dans le futur"
     source = marque["source"]
-    if not (_URL.match(source) or _AUTRE.match(source)):
-        return f"source « {source} » inatteignable : il faut une adresse, un DOI, un arXiv ou un ISBN"
+    if not (_URL.match(source) or _AUTRE.match(source) or souvenir_cite(source)):
+        return f"source « {source} » inatteignable : il faut une adresse, un DOI, un arXiv, un ISBN ou un souvenir"
     if not marque["auteur"]:
         return "« rédigé par » est vide"
-    if adresse_a_lire(source) and len(mots(marque["extrait"])) < MOTS_EXTRAIT_MINI:
+    if (adresse_a_lire(source) or souvenir_cite(source)) and len(mots(marque["extrait"])) < MOTS_EXTRAIT_MINI:
         return f"« extrait » manquant ou trop court (au moins {MOTS_EXTRAIT_MINI} mots copiés de la page lue)"
     return None

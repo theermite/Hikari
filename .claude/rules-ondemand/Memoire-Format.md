@@ -71,3 +71,10 @@ qu'un souvenir manque à un sommaire.
 <!-- source: Memory.md#13 -->
 **Without hook**: write the file at the Shinzo path with the schema, then commit
 + push Shinzo by hand.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode) -->
+## Une leçon qui sert à tous entre dans Eichi
+
+Un souvenir valable hors de son projet s'ajoute à la fiche du sujet, avec `source: souvenir: <nom-du-fichier>` et un extrait recopié du
+souvenir (le garde le vérifie). La fiche dit **où la leçon vaut**. Les familles d'erreur qui reviennent sont comptées à la passe
+hebdomadaire : une famille revenue veut dire que la leçon ne tient pas, on change de méthode.

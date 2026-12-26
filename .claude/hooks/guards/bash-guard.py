@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 from agent_moments import parse_commit  # noqa: E402
 from shell_parse import simple_commands  # noqa: E402
+import droits  # noqa: E402
 from git_push_guard import (  # noqa: E402
     check_force_push_main,
     check_force_push_warn,
@@ -349,16 +350,29 @@ def check_dependency_version(raw):
     return None
 
 
+def check_droits(command, cwd):
+    """Un accès que Jay a fermé pour ce projet. Retour: (refus, avis), l'un des deux au plus."""
+    verdict = droits.juger_commande(command, droits.racine_du_projet(cwd))
+    if not verdict:
+        return None, None
+    return (f"BLOCKED: {verdict[1]}", None) if verdict[0] == "refus" else (None, verdict[1])
+
+
 def main():
     raw, command, cwd = read_input()
-
     for msg in [check_secrets(raw), check_destructive(raw), check_no_verify(command), check_git_add_broad(command, cwd), check_force_push_main(command)]:
         if msg:
             print(msg, file=sys.stderr)
             common.trace_refus(msg)  # l'entrée est déjà lue par common.read_hook_input: jamais relire le texte brut
             sys.exit(2)
 
-    for msg in [check_refactor_file_count(raw), check_deploy(raw, command), check_db_migration(raw), check_dependency_version(raw), check_conventional_commit(command, raw), check_co_authored_by(command, raw), check_force_push_warn(command), check_vitest_oom(command)]:
+    droit_refuse, droit_avis = check_droits(command, cwd)   # après les secrets et les suppressions : une panne ici ne les éteint pas
+    if droit_refuse:
+        print(droit_refuse, file=sys.stderr)
+        common.trace_refus(droit_refuse)
+        sys.exit(2)
+
+    for msg in [check_refactor_file_count(raw), check_deploy(raw, command), check_db_migration(raw), check_dependency_version(raw), check_conventional_commit(command, raw), check_co_authored_by(command, raw), check_force_push_warn(command), check_vitest_oom(command), droit_avis]:
         if msg:
             common.warn(msg)   # stderr for Jay AND additionalContext for the model (a stderr-only warning is never seen by it)
 

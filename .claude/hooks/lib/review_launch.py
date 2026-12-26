@@ -17,13 +17,14 @@ _BRIEF_FIELDS = (
     ("perimetre", r"p[ée]rim[èe]tre"),
     ("zones suspectes", r"zones?\s+suspectes?"),
 )
+MESURE = "[BANC-RELECTURE]"      # a run launched to measure the reviewer, never to clear a change
 _REFUTE_WORD = re.compile(r"r[ée]fut|contredi", re.IGNORECASE)
 
 
 def brief_from_prompt(prompt) -> str:
     """The `[REVIEW-BRIEF]` a launch prompt carries, rewritten in the guards' four-line form,
     or "" when a field is missing or the prompt never asks to refute."""
-    if not isinstance(prompt, str) or not _REFUTE_WORD.search(prompt):
+    if not isinstance(prompt, str) or prompt.lstrip().startswith(MESURE) or not _REFUTE_WORD.search(prompt):
         return ""
     lines = []
     for name, pattern in _BRIEF_FIELDS:

@@ -270,3 +270,22 @@ improvisation. Preuve : le commit qui s'écarte cite la ligne de conception modi
 
 **Typer le travail à l'entrée** (Jay 2026-11-18) : l'annonce du chantier nomme le type, pris dans la liste `types` de
 `rules-ondemand/methode.json` ; le type donne les fiches à lire, et l'annexe `Tests-Et-Mesures` la preuve attendue.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+## Le niveau de contrôle suit le modèle (Jay 2026-11-18)
+
+`rules-ondemand/modeles.json` dit, par modèle, les classes de risque où il est admis pour rédiger et pour relire, avec sa preuve datée. Plus le modèle est
+faible, plus la consigne est étroite et plus le contrôle est du code : essais cachés écrits avant, fichiers nommés, une brique à la fois. Un modèle sans
+mesure n'est pas admis. **Tenu par du code pour les relecteurs** (`guards/model-ban-guard.py` refuse un relecteur non admis) ; la rédaction tient par
+discipline, le lancement d'un agent ne disant pas sa classe de risque.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+## Le cycle de vie d'un projet
+
+La fiche du projet dans Shinzo porte deux lignes, chacune seule sur sa ligne :
+
+    **Cycle** : en service | en pause | archivé — AAAA-MM-JJ, qui a décidé
+    **Usage** : qui l'utilise, à quelle fréquence, depuis quand
+
+La passe hebdomadaire nomme les projets sans travail depuis 90 jours et sans décision écrite, et ceux qui n'ont pas de critère d'usage. Garder, mettre en
+pause ou archiver est la décision de Jay ; la ligne la retient, et le signalement s'arrête. Archiver déplace, ne supprime jamais.

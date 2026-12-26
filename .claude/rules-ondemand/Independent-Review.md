@@ -191,7 +191,10 @@ Jay sets after the first measurement. Until a score and Jay's margin exist, Deep
 Opus is run on the SAME planted module, blind to the list, so both scores compare; Takumi plants the defects
 and launches the runs, never the reviewer. The list of planted defects is written and committed BEFORE the
 runs (its commit hash goes in the memory). A remark counts only if it cites the right `path:line` and the right
-mechanism; doubtful cases are decided by Jay or by a session that did not plant the defects. Re-measure when the model version changes. **Not yet code**: the guard does not read the scores.
+mechanism; doubtful cases are decided by Jay or by a session that did not plant the defects. Re-measure when the model version changes.
+**The tools** (2026-12-25): `scripts/banc.py relecture <folder>` scores the runs; a run launched to measure opens its prompt with
+`[BANC-RELECTURE]` and asks for the remarks only, **never a verdict line** (the guards would read it as a real one; its brief is already ignored by `lib/review_launch.py`); admissions live in `rules-ondemand/modeles.json`, read by `guards/model-ban-guard.py`. First run: `docs/Bancs/relecture-2026-12-25`
+(11/12 each, one doubtful case each left to decide: a single short file is too easy to separate reviewers, so it changes no admission).
 
 ## A FAIL is not a warning — it opens an obligation (BLOCKING)
 

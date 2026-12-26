@@ -34,3 +34,10 @@ error boundaries · loading skeletons · touch ≥44×44px · Feedback Widget ·
 
 *[Amendé 2026-12-25 : le mode d'emploi entre au socle. Décision de Jay (carte de la méthode, 2026-11-18) : « une
 application sans mode d'emploi est une grave erreur », même pour une application faite pour lui.]*
+
+<!-- source: ajout 2026-12-25 (carte de la méthode) -->
+## Les droits du projet (carte de la méthode, Jay 2026-11-19)
+
+À l'ouverture d'un projet, `.claude/droits.json` dit quels accès ses séances peuvent utiliser (serveur, paiement, courriel, diffusion,
+domaines, Telegram, Twitch). Takumi écrit le brouillon, **Jay le valide**, le code refuse ensuite ce qui est fermé. Forme et limites :
+`hooks/lib/droits.py`. Sans fichier, rien n'est refusé ; un brouillon non validé avertit seulement.

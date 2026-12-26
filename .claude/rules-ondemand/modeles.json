@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "doc": "Profil de capacite par modele (Jay 2026-11-18 : plus le modele est faible, plus les regles doivent etre tenues par du code ; le relecteur doit avoir ete mesure). `rediger` et `relire` : les classes de risque de rules/03-Qualite.md 2 bis ou le modele est admis. Une liste vide veut dire : pas admis tant qu'aucune mesure ne le montre. `relire` est lu par hooks/guards/model-ban-guard.py, qui refuse de lancer un relecteur avec un modele non admis ; `rediger` tient par discipline, car le lancement d'un agent ne dit pas la classe. Une ligne ne change qu'avec une mesure datee (scripts/banc.py) ou une decision de Jay. Une nouvelle version d'un modele se remesure.",
+  "modeles": [
+    {"id": "opus", "rediger": ["critique", "sensible", "standard", "outillage"], "relire": ["critique", "sensible", "standard", "outillage"],
+     "preuve": "decision de Jay du 2026-11-24"},
+    {"id": "sonnet", "rediger": ["sensible", "standard", "outillage"], "relire": [],
+     "preuve": "redaction : 13 controles sur 13 le 2026-12-25, une seule brique ; relecture : exclu par decision de Jay (2026-10-28, maintenue le 2026-11-24)"},
+    {"id": "haiku", "rediger": ["outillage"], "relire": [],
+     "preuve": "redaction : 13 controles sur 13 le 2026-12-25, une seule brique, consigne detaillee et essais caches ; relecture : exclu, meme decision"},
+    {"id": "deepseek", "rediger": [], "relire": [],
+     "preuve": "non mesure : compte vide depuis le 2026-12-08 ; admission en attente de la mesure et de la marge que Jay fixera"},
+    {"id": "qwen3-8b", "rediger": [], "relire": [],
+     "preuve": "0 controle sur 13 le 2026-12-25 : ne code pas a ce niveau ; sert a chercher par le sens (bge-m3) et a corriger une dictee"}
+  ]
+}

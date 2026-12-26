@@ -442,13 +442,53 @@ def test_should_judge_every_copy_of_the_repository_wherever_it_is(voisines):
             _notes(copie).unlink(missing_ok=True)
 
 
-def test_should_leave_a_foreign_neighbour_repository_alone(voisines):
-    racine = voisines[0]
+def _voisin(racine: Path) -> Path:
     autre = racine.parent / "autre"
     autre.mkdir()
     subprocess.run(["git", "init", "-q"], cwd=autre, check=True, capture_output=True)
+    return autre
+
+
+@pytest.mark.parametrize("forme", ["git -C {autre} commit -m x", 'cd "{autre}" && git commit -m x', "cd ../autre && git push"])
+def test_should_refuse_a_commit_in_a_neighbour_where_another_session_writes(voisines, forme):
+    racine = voisines[0]
+    autre = _voisin(racine)
     _ecrit(autre, "A", autre / "a.txt")
+    r = _lancer(racine, "B", "Bash", {"command": forme.format(autre=autre.as_posix())})
+    assert r.returncode == 2 and "AUTRE ÉCRIVAIN" in r.stderr, r.stderr
+
+
+def test_should_allow_a_commit_in_a_neighbour_where_nobody_writes(voisines):
+    racine = voisines[0]
+    autre = _voisin(racine)
     assert _lancer(racine, "B", "Bash", {"command": f"git -C {autre.as_posix()} commit -m x"}).returncode == 0
+
+
+@pytest.mark.parametrize("geste", ["archive HEAD -o ../x.tar", "format-patch -1 -o ../nu", "bundle create ../x.bundle --all", "symbolic-ref HEAD"])
+def test_should_let_a_session_read_or_export_a_busy_neighbour(voisines, geste):
+    racine = voisines[0]
+    autre = _voisin(racine)
+    _ecrit(autre, "A", autre / "a.txt")
+    assert _lancer(racine, "B", "Bash", {"command": f"git -C ../autre {geste}"}).returncode == 0
+
+
+def test_should_still_refuse_to_move_the_head_of_a_busy_neighbour(voisines):
+    racine = voisines[0]
+    autre = _voisin(racine)
+    _ecrit(autre, "A", autre / "a.txt")
+    assert _lancer(racine, "B", "Bash", {"command": "git -C ../autre symbolic-ref HEAD refs/heads/x"}).returncode == 2
+
+
+def test_should_exempt_shinzo_however_its_name_is_typed(tmp_path):
+    assert writer_lock.depot_exempte(tmp_path / "shinzo") and not writer_lock.depot_exempte(tmp_path / "shinzo-as19")
+
+
+def test_should_count_a_write_into_a_neighbour_for_the_session_working_there(voisines):
+    racine = voisines[0]
+    autre = _voisin(racine)
+    assert _ecrit(racine, "B", autre / "b.txt").returncode == 0
+    assert _lancer(autre, "A", "Bash", {"command": "git commit -m x"}).returncode == 2
+    assert _lancer(racine, "C", "Bash", {"command": "git commit -m y"}).returncode == 0     # rien d'écrit ici
 
 
 @pytest.mark.parametrize("commande", ["git worktree add ../neuve -b neuve", f"git worktree remove {LOT}", "git worktree prune"])

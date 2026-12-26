@@ -15,9 +15,9 @@ au pire un battement est perdu et rétabli au suivant (30 s). C'est un avis, pas
 Limites de durée: une copie VISITÉE (pas l'arbre de la séance) se libère cinq minutes après la dernière écriture, même si la
 séance y revient plus tard; l'arbre de la séance reste pris tant que son journal bouge, même si elle n'y écrit plus.
 Les notes de l'ancien rangement (`.claude/state/`) ne sont pas lues: pendant la bascule, deux versions du garde s'ignorent.
-Limites de portée (septième relecture, 2026-12-25): un geste dans un AUTRE dépôt (`cd ../projet && git commit` depuis le voisin)
-n'est pas jugé, alors que la forme est courante; un dossier donné par une variable ou `$(…)` non plus; `git -c
-submodule.recurse=true` ne compte pas comme un geste sur les sous-modules.
+Limites de portée: un dossier donné par une variable ou `$(…)` n'est pas jugé; `git -c submodule.recurse=true` ne compte pas
+comme un geste sur les sous-modules. Un autre projet touché depuis le voisin est jugé depuis le 2026-12-25, par `cd` et `-C`
+seulement: `--git-dir`, `GIT_DIR=` et `env -C` passent encore.
 """
 
 from __future__ import annotations
@@ -99,7 +99,7 @@ DEPOTS_EXEMPTES = frozenset({"Shinzo"})
 
 
 def depot_exempte(racine: Path) -> bool:
-    return Path(racine).name in DEPOTS_EXEMPTES
+    return Path(racine).name.lower() in {nom.lower() for nom in DEPOTS_EXEMPTES}     # Windows ignore la casse
 
 
 def autre_ecrivain(racine: Path, session: str, maintenant: float | None = None) -> dict | None:

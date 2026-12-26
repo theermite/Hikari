@@ -15,12 +15,16 @@ word about it »): a prompt, a commit message or a doc may say « fable » freel
 | Write, Edit, MultiEdit | an agent `.md`, a `SKILL.md`, a `.claude/commands/*.md` or a `settings*.json` sets `model` to fable |
 | Bash | `--model fable`, `--fallback-model fable`, `claude config set model fable`, `model=`/`"model":` fable (API body, env var such as ANTHROPIC_MODEL) |
 
+Also (map of the method, 2026-12-25): a reviewer agent launched on a model that `rules-ondemand/modeles.json` does not admit
+(`relire` empty or model unknown) is refused; a prompt that OPENS with `[BANC-RELECTURE]` is a measure, not a review, and passes.
+
 KNOWN LIMITS: a model chosen with `/model` in the interface is invisible to hooks; a value
 built at run time (`'fa' + 'ble'`) passes; a script file launched by Bash is not opened.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -47,6 +51,24 @@ _CONFIG_PATHS = (
     re.compile(r"/\.claude/commands/.+\.md$", re.I),  # a slash command sets its model
     re.compile(r"/\.claude/settings[^/]*\.json$", re.I),
 )
+
+
+MODELES = Path(__file__).resolve().parents[2] / "rules-ondemand" / "modeles.json"
+
+
+def _relecteur_non_admis(tool_input: dict) -> str | None:
+    """Le modèle demandé pour un relecteur, quand aucune mesure ne l'admet. Sans modèle demandé, le profil de l'agent décide."""
+    modele = str(tool_input.get("model") or "").lower()
+    if not modele or "review" not in str(tool_input.get("subagent_type") or "").lower():
+        return None
+    if str(tool_input.get("prompt") or "").lstrip().startswith("[BANC-RELECTURE]"):
+        return None
+    try:
+        profils = json.loads(MODELES.read_text(encoding="utf-8"))["modeles"]
+        admis = [m["id"] for m in profils if m["relire"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        admis = ["opus"]      # profil illisible : on garde la décision de Jay, jamais une porte ouverte
+    return None if any(nom in modele for nom in admis) else modele
 
 
 def _sets_fable(text: str) -> bool:
@@ -95,6 +117,9 @@ def main() -> None:
         pass_through()
     if is_forbidden(str(data.get("tool_name") or ""), tool_input):
         block(MESSAGE)
+    if tool_input and data.get("tool_name") in ("Agent", "Task") and (modele := _relecteur_non_admis(tool_input)):
+        block(f"« {modele} » n'est pas admis comme relecteur (rules-ondemand/modeles.json) : relance sans modèle, ou avec opus. "
+              "Pour le mesurer, le texte de lancement commence par [BANC-RELECTURE] et demande les remarques seules, sans ligne [REVIEW] (les gardes la liraient comme un vrai verdict).")
     pass_through()
 
 

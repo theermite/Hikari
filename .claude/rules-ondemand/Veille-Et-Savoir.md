@@ -70,3 +70,10 @@ et RU, indulgente pour EN, FR et DE (un texte latin sans mot-outil ni accent cou
 **Mesure d'un essai (2026-10-31)** : sur « PostgreSQL 18 asynchronous I/O », la recherche chinoise a trouvé
 deux mesures indépendantes (gain de 1 % sur RDS, échec au démarrage avec `io_uring` sur un vieux noyau) que
 les sources anglaises, qui répétaient « jusqu'à 3 fois », ne montraient pas.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+## Eichi tenu entre deux veilles
+
+`python <Kata>/scripts/eichi_tenue.py <Shinzo>` relit les pages que citent les fiches volatiles les plus proches de leur échéance et propose, avec un modèle
+local gratuit, un fait par page. Le code n'accepte que ce qu'il sait prouver (phrase présente mot pour mot, nombres compris) et range l'ajout dans
+« Ajouts à relire ». Ce n'est pas une veille : la date de la fiche n'avance pas. La passe hebdomadaire nomme les fiches en retard.

@@ -85,8 +85,8 @@ GABARIT_RE = re.compile(r"^\s*<[^>]+>")
 # fichiers de session, et le compteur perdait donc de vrais blocages
 # PostToolUse. J'avais mesure UN seul canal (le resultat d'outil) avant de
 # declarer la liste close. Une liste fermee ne vaut que par l'etendue de ce
-# qu'on a regarde — d'ou le test qui relit de VRAIS transcripts et echoue sur
-# toute forme non couverte (`test_hook_blocks_shapes.py`).
+# qu'on a regarde — d'ou la passe hebdomadaire de Kata, qui relit de VRAIS
+# transcripts et alerte sur toute forme non couverte (`scripts/garde_lib/journaux.py`).
 EVENEMENT_RE = re.compile(r'^(?:(?:Pre|Post)ToolUse:|BLOCKED:|WARNING:|\[bash "|\[HOOK=|\[command hook \d+\]: )')
 
 STATE_REL = ".claude/state/hook-blocks.jsonl"

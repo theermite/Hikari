@@ -95,7 +95,9 @@ def _monde(tmp_path: Path, externes=(VECTO, PHOTO, ERMITE)) -> Path:
     (depot / ".git").mkdir(parents=True)
     cible = depot / ".claude/rules-ondemand"
     cible.mkdir(parents=True)
-    shutil.copy(MANIFESTE, cible / "annexes.json")
+    # sans les exemptions : le registre ignore `/Temp/claude/`, et le dépôt factice peut y être posé (`--basetemp`)
+    registre = json.loads(MANIFESTE.read_text(encoding="utf-8")) | {"exemptions": []}
+    (cible / "annexes.json").write_text(json.dumps(registre), encoding="utf-8")
     for f in externes:
         p = tmp_path / f
         p.parent.mkdir(parents=True, exist_ok=True)

@@ -311,11 +311,6 @@
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/annexes-gate.py",
-            "description": "Block work until the annex it requires has been read (registry: .claude/rules-ondemand/annexes.json)"
-          },
-          {
-            "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/obsidian-mandatory-read.py",
             "description": "Block first state-mutating tool until 4 Obsidian project notes are loaded via vault_read"
           },
@@ -392,11 +387,16 @@
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" lifecycle/cdc-read-before-code.py",
             "description": "Warn once per session when code is written before the project's CDC was read (Jay 2026-11-01)"
-          },
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__stripe__.*|mcp__konstelo-(mail|mailing|ovh|telegram|twitch)__.*|PowerShell|Write|Edit|MultiEdit",
+        "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/writer-lock.py",
-            "description": "One writer per repository: warn when another session wrote recently, block shared-state gestures"
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/_run.sh\" guards/droits-projet.py",
+            "description": "Refuse un acces que Jay a ferme pour ce projet (.claude/droits.json), previent si le fichier valide est retouche (carte, 2026-12-25)"
           }
         ]
       }

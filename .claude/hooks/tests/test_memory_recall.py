@@ -51,14 +51,50 @@ def test_finds_the_memory_that_forbade_the_command(tmp_path):
     assert "taskkill" in trouves[0]["ligne"].lower()
 
 
-def test_matches_on_several_shared_words(tmp_path):
-    trouves = mod.souvenirs_pertinents("psql -c 'DELETE FROM table miroir'", _index(tmp_path))
-    assert any("miroir" in t["ligne"].lower() for t in trouves)
+def test_should_read_the_index_the_generator_really_writes(tmp_path):
+    """Muet du 2026-11-02 au 2026-12-25 : le sommaire avait change de forme, et ces tests lisaient une copie faite a la main."""
+    import sys
+    sys.path.insert(0, str(HOOK.parents[1] / "lib"))
+    import memory_index
+    (tmp_path / "feedback-never-broad-taskkill.md").write_text(
+        "---\nname: feedback-never-broad-taskkill\ndescription: un taskkill large a coupe le terminal\nmetadata:\n  type: feedback\n---\n\nx\n", encoding="utf-8")
+    memory_index.ecrire_index(tmp_path)
+    trouves = mod.souvenirs_pertinents("taskkill /IM node.exe /F", tmp_path / mod.INDEX.name)
+    assert [t["fichier"] for t in trouves] == ["feedback-never-broad-taskkill.md"]
+
+
+def test_should_look_at_the_program_launched_not_at_words_in_passing(tmp_path):
+    index = _index(tmp_path)
+    assert mod.souvenirs_pertinents("python -c 'print(1)' taskkill terminal", index) == []
+    assert mod.souvenirs_pertinents("git commit -m 'taskkill a coupe le terminal'", index) == []
+    assert mod.souvenirs_pertinents("ssh poste 'taskkill /IM node.exe'", index)
+
+
+def test_should_ask_for_a_second_word_when_many_memories_name_the_program(tmp_path):
+    chemin = tmp_path / "README.md"
+    chemin.write_text("\n".join(f"- [Docker {i}](docker-{i}.md) — docker compose {mot}." for i, mot in enumerate(("build", "volume", "logs", "reseau"))), encoding="utf-8")
+    assert mod.souvenirs_pertinents("docker ps", chemin) == []
+    assert mod.souvenirs_pertinents("docker compose build", chemin)[0]["fichier"] == "docker-0.md"
+
+
+def test_should_know_a_program_with_a_two_letter_name(tmp_path):
+    chemin = tmp_path / "README.md"
+    chemin.write_text("- [Lire la conclusion](gh-run-watch.md) — apres un gh run watch, lire la conclusion.", encoding="utf-8")
+    assert mod.souvenirs_pertinents("gh run watch 12", chemin)
+
+
+def test_should_forget_what_was_recalled_in_another_session(tmp_path, monkeypatch):
+    monkeypatch.setattr(mod.session_state, "state_dir", lambda *_: tmp_path)
+    data = {"tool_name": "Bash", "tool_input": {"command": "taskkill /IM node.exe"}}
+    index = _index(tmp_path)
+    assert mod.build_decision({**data, "session_id": "aaaa1111"}, index=index)
+    assert mod.build_decision({**data, "session_id": "aaaa1111"}, index=index) is None
+    assert mod.build_decision({**data, "session_id": "bbbb2222"}, index=index)
 
 
 def test_stays_silent_on_an_ordinary_command(tmp_path):
     # Se taire est la bonne reponse la plupart du temps.
-    for commande in ("git status", "ls -la", "pytest -q", "echo bonjour"):
+    for commande in ("git status", "ls -la", "pytest -q", "echo bonjour", "cd /un/dossier && ls"):
         assert mod.souvenirs_pertinents(commande, _index(tmp_path)) == [], commande
 
 
@@ -133,3 +169,31 @@ def test_garbage_input_never_raises(tmp_path):
     for junk in ({}, {"tool_name": "Bash"}, {"tool_name": "Bash", "tool_input": None}):
         assert mod.build_decision(junk, index=_index(tmp_path),
                                   deja_rappele=lambda _: True) is None
+
+
+def test_should_recall_the_memories_about_a_wrapper_that_has_its_own_traps(tmp_path):
+    index = tmp_path / "README.md"
+    index.write_text("- [appel-wsl-toujours-borne](appel-wsl-toujours-borne.md) — Un appel wsl sans limite de temps reste vivant ; toujours borner\n", encoding="utf-8")
+    for commande in ("wsl -e bash -c 'make build'", "wsl make build", "wsl --shutdown", "cd /x && wsl.exe make"):
+        assert [t["fichier"] for t in mod.souvenirs_pertinents(commande, index)] == ["appel-wsl-toujours-borne.md"], commande
+    for commande in ("echo 'wsl make'", "timeout 60 wsl make", "grep wsl notes.md"):
+        assert mod.souvenirs_pertinents(commande, index) == [], commande
+
+
+def test_should_recall_wsl_behind_a_shell_keyword_and_stay_fast_on_a_twisted_command():
+    import time
+    for commande in ("if wsl make; then x; fi", "for i in 1; do wsl make; done", "! wsl make"):
+        assert mod._wsl_sans_limite(commande), commande
+    debut = time.perf_counter()
+    for piege in ("-;" * 50_000, "a=;" * 50_000, "-" * 100_000, "timeout " * 20_000, " " * 100_000):
+        mod._WSL.search(piege + "wsl")
+    assert time.perf_counter() - debut < 5
+
+
+def test_should_not_take_a_shell_word_for_a_program(tmp_path):
+    index = tmp_path / "README.md"
+    index.write_text("- [backup for a channel](a.md) — export the profile, wait and exit for good, set and seq\n", encoding="utf-8")
+    for commande in ("for d in a b; do git -C $d status; done", "export PATH=x; ls", "seq 3; wait; exit 0", "set -e; ls"):
+        assert mod.souvenirs_pertinents(commande, index=index) == [], commande
+        assert mod.est_routine(commande), commande
+    assert not mod.est_routine("git -C /depot push --force") and not mod.est_routine("git -C") and not mod.est_routine("for d in a; do rm -r $d; done")

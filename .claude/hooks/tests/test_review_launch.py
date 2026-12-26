@@ -55,3 +55,9 @@ def test_should_tell_where_a_brief_is_never_lost_when_it_is_missing():
     message = _guard()._missing_brief_message()
     assert "reviewer's own prompt" in message
     assert "SendMessage" in message
+
+
+def test_should_give_no_brief_to_a_run_launched_to_measure_the_reviewer():
+    for nom, champ in (("Agent", "prompt"), ("SendMessage", "message")):
+        blocks = _call(nom, subagent_type="Cross Model Reviewer Master", **{champ: "\n[BANC-RELECTURE]\n" + BRIEF})
+        assert brief_from_blocks(blocks) == ""

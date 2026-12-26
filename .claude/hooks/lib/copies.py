@@ -1,8 +1,9 @@
 """Quelle copie de travail un geste touche-t-il? Une copie (`git worktree`) a sa branche, son index et ses fichiers.
 
-Le chemin est rendu complet, puis on remonte à son `.git`. Un dépôt étranger rangé dans le projet se juge aussi à part. Une
-copie compte si elle partage le dépôt de la séance, où qu'elle soit rangée: dans son dossier (`.claude/worktrees/<nom>`), à côté (`../<nom>`), ou le dépôt principal vu d'une copie. Juger
-« ce qui est sous ma racine » a échoué deux fois (relectures du 2026-12-24): une copie voisine n'était jamais jugée.
+Le chemin est rendu complet, puis on remonte à son `.git`. Tout arbre git autre que celui de la séance se juge sur ses
+propres écrivains: ses copies, où qu'elles soient, un dépôt rangé dans le projet, et le dépôt d'un autre projet. Juger « ce
+qui est sous ma racine » a échoué trois fois: une copie voisine n'était jamais jugée, puis `cd ../projet && git commit`
+passait depuis le voisin (2026-12-25).
 [TOOLBOX] cherché: worktree, copie de travail, écrivain -> rien
 """
 
@@ -79,16 +80,11 @@ def dans_le_depot(chemin: str, racine: str | None) -> bool:
 
 
 def autre_copie(chemin: str, racine: str) -> str | None:
-    """L'autre arbre git qui porte ce chemin et se juge à part: une copie du même dépôt, où qu'elle soit, ou un dépôt rangé
-    dans `racine` (fork, sous-module). None s'il est à `racine`, dans un dépôt voisin étranger, ou nulle part."""
+    """L'autre arbre git qui porte ce chemin et se juge à part: une copie du même dépôt, un dépôt rangé dans `racine` (fork,
+    sous-module) ou le dépôt d'un AUTRE projet. None s'il est à `racine` ou dans aucun dépôt."""
     base, c = _normaliser(racine), _complet(chemin, racine)
     copie = _copie_de(c, base) if c else None
-    if copie is None or _meme(copie, base):
-        return None
-    if copie.lower().startswith(base.lower() + "/"):
-        return copie
-    commun = _depot_commun(copie)
-    return copie if commun and _meme(commun, _depot_commun(base) or "") else None
+    return None if copie is None or _meme(copie, base) else copie
 
 
 def _inscrites(copie: str) -> list[str]:

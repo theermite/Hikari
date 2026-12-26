@@ -154,3 +154,5 @@ Une interface nouvelle a une vraie maquette (`/concevoir`, étape 6bis). Le rest
 maquette légère : une capture annotée de l'écran modifié, que Jay valide d'un coup d'œil avant le code. Cette validation est l'arrêt « choix de goût » de la règle 01 § 2 : elle
 porte sur ce qui se voit, jamais sur la manière de le coder. La maquette validée fait foi. À la fin, Takumi compare l'écran à la maquette par captures ; Jay ne revoit que si l'écart est un choix
 de goût.
+
+La maquette vit dans `docs/` de son projet ; la liste de toutes les maquettes se génère (`python <Kata>/scripts/index_maquettes.py`), jamais à la main.

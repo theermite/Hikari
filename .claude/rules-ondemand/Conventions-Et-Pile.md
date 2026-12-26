@@ -97,3 +97,21 @@ justify and document.
 the framework patterns as our projects use them, and examples of code that held. The session reads it before writing code;
 when it is missing, the first brick that writes code creates it from the existing code. Why: the AI knows Elixir less well
 than Python or TypeScript, and its first draft is less reliable there.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+**La fiche se fabrique, elle ne se rédige pas** : `python <Kata>/scripts/consigne_pile.py <projet> --ecrire` écrit les versions, les commandes, les
+dossiers et les modules qui ont tenu (leur test, inchangés depuis deux mois). La séance n'ajoute que les tournures et les pièges. Une fiche existante n'est jamais écrasée.
+
+<!-- source: ajout 2026-12-25 (carte de la méthode, sujets utiles) -->
+## Les environnements de Jay
+
+| Où | Ce qu'il faut savoir avant d'agir |
+|---|---|
+| La tour (Windows 11) | Git Bash et PowerShell. Le disque `D:` est lent : borner, découper, jamais fouiller tout le disque. Un appel WSL porte toujours une limite de temps. |
+| Docker de la tour | celui de Git Bash vit dans WSL, qui s'éteint et emporte les conteneurs ; ce n'est pas celui de PowerShell |
+| Le serveur de production | par son alias, jamais par son adresse ; rien de lourd quand il est chargé ; registre des ports lu avant |
+| Le petit serveur | contrôles jetables et surveillance ; pas de données d'utilisateurs |
+| Téléphone et tablette | une preuve d'application mobile se fait sur un vrai appareil, ou le rapport dit « pas essayé sur un appareil » ; Safari se charge avec son moteur |
+
+On mesure l'instrument avant de mesurer, et on redémarre avant de diagnostiquer une carte graphique. Les pièges vécus sont dans les souvenirs : le rappel
+automatique les remonte quand la commande lance le programme concerné.
